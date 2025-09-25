@@ -107,6 +107,10 @@ En cuanto a la Jerarquía: `[Next,Previous,First_Child,Parent]`. Esto muestra lo
 
 ## Características
 
+`ancho = im.shape[1]`: Devuelve el ancho de la imagen `im`.
+
+`alto = im.shape[0]`: Devuelve el alto de la imagen `im`.
+
 `area = cv2.contourArea(contornos)`: Area de una figura dado su contorno.
 
 `cerco_convexo = cv2.convexHull(contorno)`: Crea el cerco convexo de un contorno.
@@ -129,6 +133,22 @@ y = int(M["m01"]/M["m00"])
 `sub = cv2.subtract(im1,im2)`: Resta ambas. Si se pasa de 0, se queda en 0.
 
 `absdif = cv2.absdiff(im1,im2)`: Resta ambas y le realiza el absoluto.
+
+## Transformar Imágenes [(11_Transformaciones)]()
+
+`T_tras = np.float32([[1,0,-180],[0,1,100]])`: Crea una matriz de Transformación con una traslación.
+
+`T_rot = cv2.getRotationMatrix2D((ancho//2,alto//2),angulo,escala)`: Crea una matriz de Transformación con una rotación. Los parámetros son: Centro de la rotación `ancho//2,alto//2`, `angulo` y `escala`).
+
+`im_tras = cv2.warpAffine(im,T_tras,(ancho,alto))`: Aplica a la imagen una matriz de Transformación y deja igual el alto y el ancho de la ventana.
+
+`im_resize = cv2.resize(im,(ancho_querido,alto_querido), interpolation=cv2.INTER_CUBIC)`: Escala la imagen sin mantener la relación entre la altura y el ancho.
+
+`im_altura = imutils.resize(im, height=50)`: Escala la imagen manteniendo la relación altura-ancho.
+
+`im_ancho = imutils.resize(im, width = 500)`: Escala la imagen manteniendo la relación altura-ancho.
+
+`im_recorte = im[150:300,200:400]`: Recorta la imagen.
 
 # Comunes
 
