@@ -117,6 +117,15 @@ y = int(M["m01"]/M["m00"])
 
 `x,y,w,h = cv2.boundingRect(contorno)`: Devuelve el rectángulo que envuelve el contorno en los cuales los puntos de las esquinas diagonáles son `P1 = (x,y)` y `P2 = (x+w,y+h)`.
 
+## Juntar Imágenes [(9_Juntar_Imagenes)]()
+
+`add = cv2.add(im1,im2)`: Suma ambas. Si se pasa de 255, se queda en 255.
+
+`add_weight = cv2.addWeighted(im1,alpha1,im2,0.5,beta)`: Cada imagen la multiplica por el numero de su derecha (`alpha1` / alpha2) y le suma el último número `beta`.
+
+`sub = cv2.subtract(im1,im2)`: Resta ambas. Si se pasa de 0, se queda en 0.
+
+`absdif = cv2.absdiff(im1,im2)`: Resta ambas y le realiza el absoluto.
 
 # Comunes
 
