@@ -28,9 +28,15 @@
 
 # Imágenes
 
-## Cambiar Colores
+## Colores
+
+### Cambiar Colores [(6_Colores.py)](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Tutorial/6_Colores.py)
+
+`rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)`: OpenCV funciona en BGR. Esto cambia de BGR a RGB.
 
 `im_gray = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)`: Cambiar de BGR a Escala de Grises.
+
+`hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)`: Cambia de BGR a HSV.
 
 ## Filtros [(3_Filtros.py)](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Tutorial/3_Filtros.py)
 
