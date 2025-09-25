@@ -150,6 +150,8 @@ y = int(M["m01"]/M["m00"])
 
 `im_recorte = im[150:300,200:400]`: Recorta la imagen.
 
+`im_flip = cv2.flip(im,a)`: Realiza el espejo de la imagen `im`. Si `a` es `0`, `1` o `-1`, realiza el espejo horizontal, vertical o ambas respectivamente.
+
 # Comunes
 
 `cv2.imshow("Nombre", im)`: Se habre una ventana llamada `Nombre` en la cual se muestra la imagen `im`
