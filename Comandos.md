@@ -28,31 +28,6 @@
 
 # Imágenes
 
-## Colores
-
-### Cambiar Colores [(6_Colores.py)](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Tutorial/6_Colores.py)
-
-`rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)`: OpenCV funciona en BGR. Esto cambia de BGR a RGB.
-
-`im_gray = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)`: Cambiar de BGR a Escala de Grises.
-
-`hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)`: Cambia de BGR a HSV.
-
-### Detectar Colores [(7_Detectar_Colores)](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Tutorial/7_Detectar_Colores.py)
-
-Umbrales entre los que tienen que estar los valores de cada pixel para obtenerlo. `0 <= H <= 179`, `0 <= S <= 255` y `0 <= V <= 255`
-```python
-umb_abajo = np.array([0,100,20],np.uint8)
-umb_arriba = np.array([8,255,255],np.uint8)
-```
-
-`maskR_1=cv2.inRange(hsv,umb_abajo,umb_arriba)`: Crea una matriz binaria. Los valores que se encuentran entre los umbrales se ponen a 1. Los que no, a 0.
-
-`maskR = cv2.add(maskR_1,maskR_2)`: Junta varias máscaras.
-
-`mask_aplicada = cv2.bitwise_and(im, im, mask= maskR)`: Aplica la máscara `maskR` a la imagen `im`.
-
-
 ## Filtros [(3_Filtros.py)](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Tutorial/3_Filtros.py)
 
 `im_blur = cv2.GaussianBlur(im, (n,m), sigma)`: Aplica en `im` un filtro Gaussiano de tamaño `n*m` y de desviación típica `sigma`.
@@ -96,6 +71,50 @@ def evento_mouse(evento, x, y, flags, parameters):
 `_,toz=cv2.threshold(im_gray,umbral,255,cv2.THRESH_TOZERO)`: Deja igual todos los tonos mayores a `umbral` y a 0 los menores.
 
 `_,toz_inv=cv2.threshold(im_gray,umbral,255,cv2.THRESH_TOZERO_INV)`: Deja igual todos los tonos menores a `umbral` y a 0 los mayores.
+
+## Colores
+
+### Cambiar Colores [(6_Colores.py)](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Tutorial/6_Colores.py)
+
+`rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)`: OpenCV funciona en BGR. Esto cambia de BGR a RGB.
+
+`im_gray = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)`: Cambiar de BGR a Escala de Grises.
+
+`hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)`: Cambia de BGR a HSV.
+
+### Detectar Colores [(7_Detectar_Colores.py)](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Tutorial/7_Detectar_Colores.py)
+
+Umbrales entre los que tienen que estar los valores de cada pixel para obtenerlo. `0 <= H <= 179`, `0 <= S <= 255` y `0 <= V <= 255`
+```python
+umb_abajo = np.array([0,100,20],np.uint8)
+umb_arriba = np.array([8,255,255],np.uint8)
+```
+
+`maskR_1=cv2.inRange(hsv,umb_abajo,umb_arriba)`: Crea una matriz binaria. Los valores que se encuentran entre los umbrales se ponen a 1. Los que no, a 0.
+
+`maskR = cv2.add(maskR_1,maskR_2)`: Junta varias máscaras.
+
+`mask_aplicada = cv2.bitwise_and(im, im, mask= maskR)`: Aplica la máscara `maskR` a la imagen `im`.
+
+## Contornos [(8_Detectar_Contornos.py)](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Tutorial/8_Detectar_Contornos.py)
+
+`contornos,_ = cv2.findContours(im_bin, cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)`: Obtiene los contornos de una imagen binarizada `im_bin`.
+
+`cv2.drawContours(im,contornos, -1 ,(B,G,R), gros)`: Dibuja todos (-1) los contornos en `BGR` con grosor `gros` en la imagen `im`.
+
+## Características
+
+`area = cv2.contourArea(contornos)`: Area de una figura dado su contorno.
+
+`cerco_convexo = cv2.convexHull(contorno)`: Crea el cerco convexo de un contorno.
+
+Coordenadas del punto medio de un contorno.
+```python
+M = cv2.moments(contorno)
+x = int(M["m10"]/M["m00"])
+y = int(M["m01"]/M["m00"])
+```
+
 
 # Comunes
 
