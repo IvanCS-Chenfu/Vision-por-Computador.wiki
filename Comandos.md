@@ -27,7 +27,41 @@
 `cap.isOpened()`: Devuelve "true" cuando la cámara esta abierta.
 
 # Imágenes
-## Actuar
+
+## Cambiar Colores
+
+`im_gray = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)`: Cambiar de BGR a Escala de Grises.
+
+## Filtros [(3_Filtros.py)](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Tutorial/3_Filtros.py)
+
+`im_blur = cv2.GaussianBlur(im, (n,m), sigma)`: Aplica en `im` un filtro Gaussiano de tamaño `n*m` y de desviación típica `sigma`.
+
+`im_canny = cv2.Canny(im_gray, 100, 200)`: Aplica en una imagen gris `im_gray` un filtro Canny (bordes). `100 y 200`¿?¿?¿?¿?.
+
+## Dibujos en Imagenes [(4_Figuras_Click.py)](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Tutorial/4_Figuras_Click.py)
+
+`cv2.line(im,(PX1, PY1),(PX2,PY2), (B, G, R), gros)`: Pinto en `im` una linea que va del punto `P1` al `P2` del color `BGR` y del grosor `gros`.
+
+`cv2.rectangle(im,(PX1, PY1),(PX2,PY2), (B, G, R), gros)`: Pinto en `im` un rectángulo cuyas esquinas diagonales sean `P1` y `P2`, el color sea `BGR` y el grosor sea `gros`.
+
+`cv2.circle(im,(CX, CY), r, (B, G, R), gros)`: Pinto en `im` un círculo con centro en `C`,  el color sea `BGR` y el grosor sea `gros`.
+
+`cv2.putText(im,"Text", (PX, PY), cv2.FONT_HERSHEY_SCRIPT_COMPLEX, tam, (B, G, R), gros)`: Pinto en `im` en texto `text` empezando desde el punto `P`. Los demás parámetros son la fuente, el tamaño de la letra, el color y el grosor.
+
+## Obtener el Punto Clicado [(4_Figuras_Click.py)](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Tutorial/4_Figuras_Click.py)
+
+Función necesaria la cual se llamada cada vez que se clica en la imagen.
+```python
+def evento_mouse(evento, x, y, flags, parameters):
+    if evento == cv2.EVENT_LBUTTONDOWN:
+        print(f"coordenadas en x: {x}, y: {y}")
+```
+
+`cv2.namedWindow("Nombre")`: Asignar el nombre de la ventana.
+
+`cv2.setMouseCallback("Nombre", evento_mouse)`: Asignar la ventana a la función anterior.
+
+`cv2.imshow("Nombre", im)`: Se muestra la imagen en la cual se podrá clicar para obterner las coordenadas de la misma.
 
 # Comunes
 
