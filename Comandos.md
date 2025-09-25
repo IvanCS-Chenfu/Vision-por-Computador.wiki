@@ -121,7 +121,7 @@ y = int(M["m01"]/M["m00"])
 
 `add = cv2.add(im1,im2)`: Suma ambas. Si se pasa de 255, se queda en 255.
 
-`add_weight = cv2.addWeighted(im1,alpha1,im2,0.5,beta)`: Cada imagen la multiplica por el numero de su derecha (`alpha1` / alpha2) y le suma el último número `beta`.
+`add_weight = cv2.addWeighted(im1,alpha1,im2,0.5,beta)`: Cada imagen la multiplica por el numero de su derecha (`alpha1` / `alpha2`) y le suma el último número `beta`.
 
 `sub = cv2.subtract(im1,im2)`: Resta ambas. Si se pasa de 0, se queda en 0.
 
