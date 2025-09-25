@@ -38,6 +38,21 @@
 
 `hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)`: Cambia de BGR a HSV.
 
+### Detectar Colores [(7_Detectar_Colores)](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Tutorial/7_Detectar_Colores.py)
+
+Umbrales entre los que tienen que estar los valores de cada pixel para obtenerlo. `0 <= H <= 179`, `0 <= S <= 255` y `0 <= V <= 255`
+```python
+umb_abajo = np.array([0,100,20],np.uint8)
+umb_arriba = np.array([8,255,255],np.uint8)
+```
+
+`maskR_1=cv2.inRange(hsv,umb_abajo,umb_arriba)`: Crea una matriz binaria. Los valores que se encuentran entre los umbrales se ponen a 1. Los que no, a 0.
+
+`maskR = cv2.add(maskR_1,maskR_2)`: Junta varias máscaras.
+
+`mask_aplicada = cv2.bitwise_and(im, im, mask= maskR)`: Aplica la máscara `maskR` a la imagen `im`.
+
+
 ## Filtros [(3_Filtros.py)](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Tutorial/3_Filtros.py)
 
 `im_blur = cv2.GaussianBlur(im, (n,m), sigma)`: Aplica en `im` un filtro Gaussiano de tamaño `n*m` y de desviación típica `sigma`.
