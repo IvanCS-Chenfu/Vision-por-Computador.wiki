@@ -1,12 +1,12 @@
 # Cámara
-## Utilizar Cámara
+## Utilizar Cámara [(1_Abrir_Camara.py)](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Tutorial/1_Abrir_Camara.py)
 `cap = cv2.VideoCapture(0)`: Abre la cámara.
 
 `ret, frame = cap.read()`: Obtiene el frame de la cámara y un booleano `ret` que indica si se ha conseguido leer el frame.
 
 `cap.release()`: Necesario para liberar la cámara.
 
-## Guardar Video
+## Guardar Video [(2_Guardar_Video.py)](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Tutorial/2_Guardar_Video.py)
 `Video = "Nombre.mp4"`: Asignar un nombre al video.
 
 `fourcc = cv2.VideoWriter_fourcc(*"mp4v")`: Asignar formato `mp4` al video.
