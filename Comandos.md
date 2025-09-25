@@ -115,6 +115,8 @@ x = int(M["m10"]/M["m00"])
 y = int(M["m01"]/M["m00"])
 ```
 
+`x,y,w,h = cv2.boundingRect(contorno)`: Devuelve el rectángulo que envuelve el contorno en los cuales los puntos de las esquinas diagonáles son `P1 = (x,y)` y `P2 = (x+w,y+h)`.
+
 
 # Comunes
 
