@@ -40,7 +40,7 @@
 
 `cv2.rectangle(im,(PX1, PY1),(PX2,PY2), (B, G, R), gros)`: Pinto en `im` un rectángulo cuyas esquinas diagonales sean `P1` y `P2`, el color sea `BGR` y el grosor sea `gros`.
 
-`cv2.circle(im,(CX, CY), r, (B, G, R), gros)`: Pinto en `im` un círculo con centro en `C`,  el color sea `BGR` y el grosor sea `gros`.
+`cv2.circle(im,(CX, CY), r, (B, G, R), gros)`: Pinto en `im` un círculo con centro en `C`,  el color sea `BGR` y el grosor sea `gros`. Si `gros` es `-1`, el círculo se llena.
 
 `cv2.putText(im,"Text", (PX, PY), cv2.FONT_HERSHEY_SCRIPT_COMPLEX, tam, (B, G, R), gros)`: Pinto en `im` en texto `text` empezando desde el punto `P`. Los demás parámetros son la fuente, el tamaño de la letra, el color y el grosor.
 
