@@ -126,6 +126,10 @@ y = int(M["m01"]/M["m00"])
 
 `x,y,w,h = cv2.boundingRect(contorno)`: Devuelve el rectángulo que envuelve el contorno en los cuales los puntos de las esquinas diagonáles son `P1 = (x,y)` y `P2 = (x+w,y+h)`.
 
+`epsilon = beta*cv2.arcLength(contorno,True)`: Parámetro que sirve para la precisión de la aproximación siguiente. `Beta` es un parámetro que debemos variar y `True` es debido a si `contorno` es una curva cerrada. 
+
+`approx = cv2.approxPolyDP(contorno,epsilon,True)`: Aproxima un contorno a un polígono. La longitud de `approx` es el número de vértices.
+
 ## Juntar Imágenes [(9_Juntar_Imagenes)]()
 
 `add = cv2.add(im1,im2)`: Suma ambas. Si se pasa de 255, se queda en 255.
