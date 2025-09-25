@@ -34,6 +34,8 @@
 
 `im_canny = cv2.Canny(im_gray, 100, 200)`: Aplica en una imagen gris `im_gray` un filtro Canny (bordes). `100 y 200`¿?¿?¿?¿?.
 
+`im_mb = cv2.medianBlur(im,13)`: ¿?¿?¿
+
 ## Dibujos en Imagenes [(4_Figuras_Click.py)](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Tutorial/4_Figuras_Click.py)
 
 `cv2.line(im,(PX1, PY1),(PX2,PY2), (B, G, R), gros)`: Pinto en `im` una linea que va del punto `P1` al `P2` del color `BGR` y del grosor `gros`.
