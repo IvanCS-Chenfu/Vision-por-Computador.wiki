@@ -63,6 +63,19 @@ def evento_mouse(evento, x, y, flags, parameters):
 
 `cv2.imshow("Nombre", im)`: Se muestra la imagen en la cual se podrá clicar para obterner las coordenadas de la misma.
 
+## Binarización de una Imagen
+### Umbralización [(5_Umbralizacion.py)](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Tutorial/5_Umbralizacion.py)
+
+`_,binarizada=cv2.threshold(im_gray,umbral,255,cv2.THRESH_BINARY)`: Pone a `255` todos los tonos mayores a `umbral` y a 0 los menores.
+
+`_,binarizada_inv=cv2.threshold(im_gray,umbral,255,cv2.THRESH_BINARY_INV)`: Pone a `255` todos los tonos menores a `umbral` y a 0 los mayores.
+
+`_,truncada=cv2.threshold(im_gray,umbral,255,cv2.THRESH_TRUNC)`: Mantiene la imagen igual excepto los tonos mayores al `umbral`, los cuales se ponen en el color del `umbral`.
+
+`_,toz=cv2.threshold(im_gray,umbral,255,cv2.THRESH_TOZERO)`: Deja igual todos los tonos mayores a `umbral` y a 0 los menores.
+
+`_,toz_inv=cv2.threshold(im_gray,umbral,255,cv2.THRESH_TOZERO_INV)`: Deja igual todos los tonos menores a `umbral` y a 0 los mayores.
+
 # Comunes
 
 `cv2.imshow("Nombre", im)`: Se habre una ventana llamada `Nombre` en la cual se muestra la imagen `im`
