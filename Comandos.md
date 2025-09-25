@@ -98,7 +98,9 @@ umb_arriba = np.array([8,255,255],np.uint8)
 
 ## Contornos [(8_Detectar_Contornos.py)](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Tutorial/8_Detectar_Contornos.py)
 
-`contornos,_ = cv2.findContours(im_bin, cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)`: Obtiene los contornos de una imagen binarizada `im_bin`.
+`contornos,jerarquia = cv2.findContours(im_bin, cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)`: Obtiene los contornos de una imagen binarizada `im_bin`.
+El segundo parámetro es el Modo: `RETR_LIST`, `RETR_EXTERNAL`, `RETR_CCOMP`y `RETR_TREE`.
+El tercer parámetro es el Método: `CHAIN_APPROX_NONE` y `CHAIN_APPROX_SIMPLE`
 
 `cv2.drawContours(im,contornos, -1 ,(B,G,R), gros)`: Dibuja todos (-1) los contornos en `BGR` con grosor `gros` en la imagen `im`.
 
