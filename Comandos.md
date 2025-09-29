@@ -165,3 +165,10 @@ y = int(M["m01"]/M["m00"])
 `cv2.destroyAllWindows()`: Cierra todas las ventanas.
 
 `cv2.waitKey(n)`: espera `n` milisegundos a que el usuario presione una tecla. Si la presiona, devuelve el código ASCII de la misma y si no la prisiona, sigue el programa. Si `n` es 0, el tiempo de espera es infinito.
+
+```python
+cv2.namedWindow('Ventana')
+cv2.createTrackbar('Nombre','Ventana',u_bajo,u_alto,callback)
+val = cv2.getTrackbarPos('Nombre','Ventana')
+```
+Crea una barra en una Ventana y se obtiene el valor de la barra. `Nombre` es el nombre de la barra, `Ventana` es en nombre de la ventana, `u_alto` y `u_bajo` son los umbrales superior e inferior de la barra, y `callback` es una función que se llamará cuando se accione la barra.
