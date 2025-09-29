@@ -172,3 +172,7 @@ cv2.createTrackbar('Nombre','Ventana',valor_ini,max,callback)
 val = cv2.getTrackbarPos('Nombre','Ventana')
 ```
 Crea una barra en una Ventana y se obtiene el valor de la barra. `Nombre` es el nombre de la barra, `Ventana` es en nombre de la ventana, `valor_ini` es el valor inicial de la barra, `max` es el umbral superior de la barra, y `callback` es una función que se llamará cuando se accione la barra.
+
+
+# Cosas a Futuro
+- Tesseract y Pytesseract
