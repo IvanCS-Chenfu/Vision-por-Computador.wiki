@@ -1,4 +1,4 @@
 - [Imágenes Computador](https://github.com/IvanCS-Chenfu/OpenCV/wiki)
    - [Instalación]()
-   - [Comandos]()
+   - [Comandos](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Comandos)
 - [Home](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
