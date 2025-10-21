@@ -1,3 +1,3 @@
-- [Imágenes Computador](https://github.com/IvanCS-Chenfu/ROS2/wiki)
+- [Imágenes Computador](https://github.com/IvanCS-Chenfu/OpenCV/wiki)
    - [Comandos Terminal]()
 - [Home](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
