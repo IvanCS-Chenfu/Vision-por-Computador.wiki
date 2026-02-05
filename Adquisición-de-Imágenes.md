@@ -30,10 +30,21 @@
 
 
 # 1. Adquisición de la Imágen
+<p align="center">
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/b82c756c-cbde-4495-9e77-d48ae07cacfa" />
+   <img height="250" alt="image" src="https://github.com/user-attachments/assets/83821f3d-f736-4497-85ee-5aea5464061b" />
+</p>
 
 # 2. Técnicas de Iluminación
 ## 2.1. Explicación
+Las cámaras captan la luz reflejada de los objetos. Si controlamos la luz, controlamos la forma en la que la cámara va a ver ese objeto. Al ojo humano le es fácil ver un objeto de la misma forma teniendo distintas fuentes de luz, sin embargo, a una cámara le es mucho más difícil y costoso (muchos filtros de software).
+
+<p align="center">
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/a3f4d282-a113-447e-b26e-0c35f5b51dcb" />
+</p>
+
 ## 2.2. Apertura y Velocidad de Obturación
+Dependiendo de la cantidad de luz que entre en la cámara y de las fotos que pueda hacer por segundo, se verá mejor o peor la imagen.
 ## 2.3. Tipos de Iluminación
 ## 2.4. Tipos de Fuentes
  
