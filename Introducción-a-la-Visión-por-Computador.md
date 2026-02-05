@@ -31,7 +31,7 @@
 </p>
 
 ## 2.2. Color
-- Cámara: El sensor utilizado es sensible a la cantidad de rojo, azul y verde que entra. Esto se puede conseguir de varias formas las cuales veremos en [Asquisición de Imágenes]().
+- Cámara: El sensor utilizado es sensible a la cantidad de rojo, azul y verde que entra. Esto se puede conseguir de varias formas las cuales veremos en [Asquisición de Imágenes](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Adquisici%C3%B3n-de-Im%C3%A1genes#43-De-Estado-S%C3%B3lido).
 
 - Explicación Digital: El mecanismo es prácticamente igual que utilizando. Como la cámara es sensible a 3 colores en vez de a la cantidad de luz, en vez de tener un valor para cada pixel tendremos 3 valores (tendremos finalmente 3 matrices bidimensionales para cada imagen).
 
@@ -41,5 +41,41 @@
 
 # 3. Factores que Intervienen en una Imágen
 ## 3.1. Al Obtener la Imagen
+
+- Iluminación de la Escena.
+- La Geometría del Objeto.
+- Color y Textura del Objeto.
+- Distorsión de los Sistemas de Adquisición: En algunas lentes se puede apreciar un error y alargar los extremos al realizar la fotografía (por eso las fotos se hacen desde el centro).
+- Ruido Externo.
+
 ## 3.2. Al Procesar la Imagen
+- Gran Cantidad de Datos: Una imagen muy simple puede ocupar más que 100 páginas de texto.
+
+<p align="center">
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/ba48b830-7762-419e-ac49-13b866fc6b6d" />
+</p>
+
+- Gran Capacidad de Procesamiento: Puede obtener información muy precisa en grandes cantidades y a una gran velocidad. El ojo humano procesa una imagen de forma relativa, sin embargo, un ordenador lo hace de forma absoluta.
+
+<p align="center">
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/be756e85-37e9-442f-a514-3d08c1e7ad3a" />
+</p>
+
+- Espectro de la Luz: Nosotros solo observamos en el espectro visible, sin embargo, una cámara puede ser sensible a cualquier frecuencia del espectro de la luz. 
+
+<p align="center">
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/f708e6c6-cc79-42d5-aaf4-cd0cecc3314a" />
+</p>
+
 # 4. Etapas de un Proceso de Visión por Computador
+- Todos los Niveles
+
+<p align="center">
+   <img width="1056" height="626" alt="image" src="https://github.com/user-attachments/assets/0a3589ba-473e-4c59-a254-4cddad870d4e" />
+</p>
+
+- Nivel Bajo (Adquisición y Digitalización)
+
+<p align="center">
+   <img width="1059" height="675" alt="image" src="https://github.com/user-attachments/assets/9106d3c2-ff6c-49f9-a697-65be21f64724" />
+</p>
