@@ -4,5 +4,6 @@
    - [Adquisición de Imágenes](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Adquisici%C3%B3n-de-Im%C3%A1genes) 
    - [Geometría para la Formación de Imágenes](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Geometr%C3%ADa-para-la-Formaci%C3%B3n-de-Im%C3%A1genes)
    - [Herramientas Matemáticas](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Herramientas-Matem%C3%A1ticas)
+   - [Procesamiento de Imágenes](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Procesamiento-de-Im%C3%A1genes)
    - [Comandos](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Comandos)
 - [Home](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
