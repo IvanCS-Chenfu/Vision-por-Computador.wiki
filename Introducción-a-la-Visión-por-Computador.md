@@ -71,11 +71,11 @@
 - Todos los Niveles
 
 <p align="center">
-   <img width="1056" height="626" alt="image" src="https://github.com/user-attachments/assets/0a3589ba-473e-4c59-a254-4cddad870d4e" />
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/0a3589ba-473e-4c59-a254-4cddad870d4e" />
 </p>
 
 - Nivel Bajo (Adquisición y Digitalización)
 
 <p align="center">
-   <img width="1059" height="675" alt="image" src="https://github.com/user-attachments/assets/9106d3c2-ff6c-49f9-a697-65be21f64724" />
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/9106d3c2-ff6c-49f9-a697-65be21f64724" />
 </p>
