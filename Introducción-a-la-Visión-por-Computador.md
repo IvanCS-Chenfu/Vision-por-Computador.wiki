@@ -79,3 +79,8 @@
 <p align="center">
    <img height="300" alt="image" src="https://github.com/user-attachments/assets/9106d3c2-ff6c-49f9-a697-65be21f64724" />
 </p>
+
+
+
+# [Bibliografía](https://github.com/user-attachments/files/25093461/Tema.1.pdf)
+
