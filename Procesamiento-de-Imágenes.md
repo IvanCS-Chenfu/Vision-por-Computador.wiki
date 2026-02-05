@@ -30,7 +30,7 @@
 Mejorar la imagen inicial para evitar problemas y mejorar a la hora de procesarla. Se puede realizar tanto en espacial como en el dominio frecuencial.
 
 <p align="center">
-   <img height="175" alt="image" src="https://github.com/user-attachments/assets/e275fc00-5fee-43b2-914f-092283455cf9" />
+   <img height="250" alt="image" src="https://github.com/user-attachments/assets/e275fc00-5fee-43b2-914f-092283455cf9" />
 </p>
 
 ## 1.2. Fuentes de Ruido
