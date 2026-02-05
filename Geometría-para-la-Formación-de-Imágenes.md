@@ -185,14 +185,192 @@ Despejaríamos " $z$ " en " $W(3)$ " y utilizaríamos dicha " $z$ " en las otras
 
 # 5. Modelo de Cámara
 ## 5.1. Parámetros a Utilizar
+- Número de pixeles del plano imagen en el eje " $x$ " e " $y$ " (número de filas y columnas).
+
+$$
+Nc_x
+$$
+
+$$
+Nc_y
+$$
+
+- Número de píxeles muestreados en el eje " $x$ " (de todos los pixeles hay algunos muestreados y otros que no).
+
+$$
+Nf_x
+$$
+
+- Tamaño desde el centro de cada píxel a uno de sus lados.
+
+$$
+d_x
+$$
+
+$$
+d_y
+$$
+
+- Tamaño efectivo (píxeles muestreados) de cada píxel.
+
+$$
+dp_x = \frac{Nc_x}{Nf_x}*d_x 
+$$
+
+$$
+dp_y = d_y
+$$
+
+- Tamaño del plano imagen.
+
+$$
+Tm_x = Nc_x * d_x
+$$
+
+$$
+Tm_y = Nc_y * d_y
+$$
+
 ## 5.2. Procedimiento
+- La distancia se mide desde el centro del plano imagen y los píxeles se empiezan a contar desde una de las esquinas.
+
+$$
+x'' = -x' + \frac{Tm_x}{2}
+$$
+
+$$
+y'' = -y' + \frac{Tm_y}{2}
+$$
+
+<p align="center">
+   <img height="175" alt="image" src="https://github.com/user-attachments/assets/6ef79796-bd08-44e6-96c6-95ab46b5bc58" />
+</p>
+
+- Hacemos un escalado pasando de centímetros a píxeles (pero puede haber pixeles decimales).
+
+$$
+x''' = \frac{x''}{dp_x}
+$$
+
+$$
+y''' = \frac{y''}{dp_y}
+$$
+
+<p align="center">
+   <img height="175" alt="image" src="https://github.com/user-attachments/assets/d8c56abb-2cda-4917-946a-1cc64c03af46" />
+</p>
+
+- Los píxeles se cuentan desde arriba hasta abajo. Los píxeles son números enteros.
+
+$$
+columna = round(x''')
+$$
+
+$$
+fila = Nc_y - round(y''')
+$$
+
+<p align="center">
+   <img height="175" alt="image" src="https://github.com/user-attachments/assets/953b6adf-887b-4875-935f-4870797c8abb" />
+</p>
 
 # 6. Calibración de Cámaras
 ## 6.1. Explicación
+Obtener automáticamente los parámetros geométricos (intrínsecos y extrínsecos) que intervienen en el proceso de formación de imágenes.
+
+- Parámetros intrínsecos: Geometría y óptica del conjunto de la cámara y la tarjeta de adquisición (distancia focal, coeficientes de distorsión...)
+
+- Parámetros extrínsecos: Definen la orientación y posición de la cámara respecto a un sistema de referencia conocido.
+
 ## 6.2. Proceso
+- Tenemos una rejilla en el espacio la cual forma puntos.
+
+- Se toman varias fotos de la rejilla desde distintas posiciones y ángulos.
+
+- Estos puntos son leídos por la cámara
+
+- Se establece una correspondencia (por métodos numéricos minimizando el error) entre puntos tridimensionales y sus proyecciones
+
 ## 6.3. Depende de
+
+- El modelo de la cámara.
+
+- Número y distribución de los puntos.
+
+- Método numérico empleado.
+
 ## 6.4. Características del Calibrado
+
+- El operador debe intervenir mínimamente.
+
+- Debe ser muy precisa.
+
+- Debe ser eficiente, una rejilla grande hace que la resolución sea costosa en el tiempo.
+
+- Debe ser aplicable no solo a un tipo de cámara u óptica.
+
 ## 6.5. Metodo Transformación Lineal Directa
+### 6.5.1. Declaración de las Matrices
+
+<p align="center">
+   <img height="200" alt="image" src="https://github.com/user-attachments/assets/f0b479a2-5c77-4f87-897b-9c6197023dca" />
+</p>
+
+M es el producto entre la matriz de transformación (la cámara se sitúa a una distancia y con una orientación distinta del sistema) y una matriz de cambio de escala y referencia (debido al tamaño de los píxeles y a centrar el plano imagen).
+
+<p align="center">
+   <img height="100" alt="image" src="https://github.com/user-attachments/assets/8ad912b8-1a16-44e5-b2ee-1053c16abbbf" />
+
+</p>
+
+Escribimos " $x'$ " e " $y'$ " con los parámetros de " $M$ ".
+
+<p align="center">
+   <img height="350" alt="image" src="https://github.com/user-attachments/assets/361c7b76-2bf6-40aa-b4aa-c4cdc4689dfb" />
+</p>
+
+Un posible problema de lo anterior es que " $M = 0$ ", impidiendo solucionar la ecuación. Para evitarlo, dividimos todo entre " $m_{34}$ ".
+
+<p align="center">
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/2ed38435-1e3d-4938-b7f8-ec6a4b5c15ea" />
+</p>
+
+Tenemos 11 incógnitas por lo que mínimo necesitaremos 6 puntos en la rejilla para poder calibrarlo. De cada punto deberemos saber tanto su posición tridimensional ( $X$ , $Y$ , $Z$ ) como su posición en el plano imagen (" $x'$ ", " $y'$ " ). Con esto obtendremos las 11 incógnitas. 
+
+<p align="center">
+   <img height="250" alt="image" src="https://github.com/user-attachments/assets/4dfe01b1-b381-422c-9df3-e7d669228c1f" />
+</p>
+
+La matriz " $𝑊$ " tiene una longitud de " $2 ∗ n$ " siendo " $𝑛$ " el número de puntos, por lo que, si tenemos más de 6 puntos, necesitaremos ayuda de la pseudoinversa.
+
+$$
+X = (W^T * W)^{-1} * W^T * C
+$$
+
+Una vez obtenidos todos los " $L_i$ ", nuestra matriz " $M$ " (la cual queremos ortonormal) será:
+
+<p align="center">
+   <img height="200" alt="image" src="https://github.com/user-attachments/assets/0342cf73-d466-4850-a1c1-d0fdcf91757a" />
+</p>
+
+### 6.5.2. Obtención de los Parámetros Intrínsecos
+Obtenida " $M$ ", finalmente calcularemos los parámetros intrínsecos y extrínsecos. 
+
+<p align="center">
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/2ce4f8e5-d998-4adc-9445-d43ea7d338d4" />
+</p>
+
+Sabiendo que:
+
+<p align="center">
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/64ae8520-0e3c-4e97-b833-1766091e5edd" />
+</p>
+
+El cálculo de la distancia focal está explicado en el campus:
+
+<p align="center">
+   <img height="60" alt="image" src="https://github.com/user-attachments/assets/3b836282-7a57-4d9b-8397-e42c0a4a905b" />
+</p>
 
 # [Bibliografía](https://github.com/user-attachments/files/25093930/Tema.3.pdf)
 
