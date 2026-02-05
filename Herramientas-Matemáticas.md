@@ -4,7 +4,7 @@
    - [1.1. Explicación](#11-Explicación)
    - [1.2. Tipos](#12-Tipos)
 
-- [2. Histogramas]()
+- [2. Histogramas](#2-Histogramas)
    - [2.1. Explicación](#21-Explicación)
    - [2.2. Ejemplos](#22-Ejemplos)
    
@@ -30,8 +30,15 @@
 
 # 1. Relaciones entre Píxeles
 ## 1.1. Explicación
-## 1.2. Tipos
+Queremos obtener un objeto entero. Para ello miremos el valor de grises de un pixel y obtendremos tanto ese pixel como los pixeles del alrededor que tengan un valor de gris parecido. Esto solo es para explicar como se llaman dichas relaciones. En un futuro se utilizarán.
 
+## 1.2. Tipos
+- Vecindad: Un pixel es vecino de otro si se encuentra al lado de la siguiente forma:
+   - 4-Vecinos
+   - 8-Vecinos
+- Conectividad: A parte de ser vecinos, dos pixeles están conectados si tienen un valor de gris parecido. Los pixeles en azul son aquellos que tienen un valor de gris parecido.
+
+- Distancia: La distancia de un pixel y otro depende de si son 4-vecinos u 8-vecinos.
 # 2. Histogramas
 ## 2.1. Explicación
 ## 2.2. Ejemplos
