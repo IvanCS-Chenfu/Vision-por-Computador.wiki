@@ -357,7 +357,7 @@ Una vez obtenidos todos los " $L_i$ ", nuestra matriz " $M$ " (la cual queremos 
 Obtenida " $M$ ", finalmente calcularemos los parámetros intrínsecos y extrínsecos. 
 
 <p align="center">
-   <img height="300" alt="image" src="https://github.com/user-attachments/assets/2ce4f8e5-d998-4adc-9445-d43ea7d338d4" />
+   <img height="225" alt="image" src="https://github.com/user-attachments/assets/2ce4f8e5-d998-4adc-9445-d43ea7d338d4" />
 </p>
 
 Sabiendo que:
