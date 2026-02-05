@@ -29,8 +29,8 @@
 
 - [8. Método del Perceptrón](#8-Método-del-Perceptrón)
    - [8.1. Dos Clases](#81-Dos-Clases)
-   - [8.2. Elección de "c"](#82- Elección-de-"c")
-   - [8.3. Con "M" Clases](#83-Con-"M"-Clases)
+   - [8.2. Elección de "c"](#82-Elección-de-c)
+   - [8.3. Con "M" Clases](#83-Con-M-Clases)
 
 # 1. Definiciones
 
