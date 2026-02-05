@@ -55,3 +55,5 @@
 ## 6.4. Características del Calibrado
 ## 6.5. Metodo Transformación Lineal Directa
 
+# [Bibliografía](https://github.com/user-attachments/files/25093930/Tema.3.pdf)
+
