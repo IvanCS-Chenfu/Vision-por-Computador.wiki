@@ -6,6 +6,7 @@
    - [Herramientas Matemáticas](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Herramientas-Matem%C3%A1ticas)
    - [Procesamiento de Imágenes](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Procesamiento-de-Im%C3%A1genes)
    - [Segmentación de Imágenes](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Segmentaci%C3%B3n-de-Im%C3%A1genes)
-   - [Representación y Descripción]()
+   - [Representación y Descripción](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Representaci%C3%B3n-y-Descripci%C3%B3n)
+   - [Reconocimiento de Patrones]()
    - [Comandos](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Comandos)
 - [Home](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
