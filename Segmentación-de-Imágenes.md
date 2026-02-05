@@ -16,7 +16,7 @@
 Proceso el cual divide una imagen en regiones cuyos píxeles poseen atributos similares. Nos encontramos ya en el nivel medio del procesamiento de imágenes.
 
 <p align="center">
-   <img height="275" alt="image" src="https://github.com/user-attachments/assets/8d66eea6-d538-4b0a-8d90-a7250149156a" />
+   <img height="325" alt="image" src="https://github.com/user-attachments/assets/8d66eea6-d538-4b0a-8d90-a7250149156a" />
 </p>
 
 # 2. Técnicas de Segmentación
