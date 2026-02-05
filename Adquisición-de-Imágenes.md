@@ -58,3 +58,5 @@
 # 6. Sistemas
 ## 6.1. Transporte
 ## 6.2. Sistemas de Visión
+
+# [Bibliografía](https://github.com/user-attachments/files/25093907/Tema.2.pdf)
