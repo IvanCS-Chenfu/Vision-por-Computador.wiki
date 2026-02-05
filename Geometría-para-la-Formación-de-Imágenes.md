@@ -30,6 +30,13 @@
 
 # 1. Elementos que Intervienen en la Formación de Imágenes
 ## 1.1. Componentes
+- Lente: Se encarga de concentrar todos los haces de luz que proceden del mismo punto.
+
+- Plano Sensor: Plano en el cual se proyecta la imagen para su obtención analógica o digital (CMOS o CDD).
+
+
+<img width="694" height="487" alt="image" src="https://github.com/user-attachments/assets/57dfb80e-a95e-4e0c-9fd9-8ab2b4251232" />
+
 ## 1.2. Funcionamiento Global
 
 # 2. Modelo de Lentes
