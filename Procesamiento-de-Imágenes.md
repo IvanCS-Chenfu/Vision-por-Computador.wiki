@@ -30,7 +30,7 @@
 Mejorar la imagen inicial para evitar problemas y mejorar a la hora de procesarla. Se puede realizar tanto en espacial como en el dominio frecuencial.
 
 <p align="center">
-   <img width="1628" height="418" alt="image" src="https://github.com/user-attachments/assets/e275fc00-5fee-43b2-914f-092283455cf9" />
+   <img height="175" alt="image" src="https://github.com/user-attachments/assets/e275fc00-5fee-43b2-914f-092283455cf9" />
 </p>
 
 ## 1.2. Fuentes de Ruido
@@ -49,13 +49,13 @@ Mejorar la imagen inicial para evitar problemas y mejorar a la hora de procesarl
    - Impulso ("Salt and Pepper").
 
 <p align="center">
-   <img width="1262" height="713" alt="image" src="https://github.com/user-attachments/assets/a0335c68-eb97-4793-9719-b64e43dad355" />
+   <img height="275" alt="image" src="https://github.com/user-attachments/assets/a0335c68-eb97-4793-9719-b64e43dad355" />
 </p>
 
 - Ruido Periódico Espacial
 
 <p align="center">
-   <img width="1020" height="747" alt="image" src="https://github.com/user-attachments/assets/26fa15f8-7463-4813-bb72-f94d0c22bc27" />
+   <img height="275" alt="image" src="https://github.com/user-attachments/assets/26fa15f8-7463-4813-bb72-f94d0c22bc27" />
 </p>
 
 # 2. Suavizado de Imágenes
@@ -64,27 +64,27 @@ Mejorar la imagen inicial para evitar problemas y mejorar a la hora de procesarl
 - Aritmética: Se realiza una convolución con una máscara en la que todas sus celdas sean iguales y su suma sea igual a 1.
 
 <p align="center">
-   <img width="587" height="559" alt="image" src="https://github.com/user-attachments/assets/f77da63e-ab62-401e-8a8a-e49ca4028bbc" />
+   <img height="200" alt="image" src="https://github.com/user-attachments/assets/f77da63e-ab62-401e-8a8a-e49ca4028bbc" />
 </p>
 
 - Aritmética Modificada: Se aplica solo en ciertos píxeles que cumplan una condición.
 
 <p align="center">
-   <img width="1400" height="833" alt="image" src="https://github.com/user-attachments/assets/ee6d6e93-d98d-437f-be5c-6b8755a8dde8" />
+   <img height="350" alt="image" src="https://github.com/user-attachments/assets/ee6d6e93-d98d-437f-be5c-6b8755a8dde8" />
 </p>
 
 ### 2.1.2. Filtrado Gaussiano
 La máscara empleada no tiene todas sus celdas iguales, sino que le da más valor a las céntricas como si de una campana de gauss se tratase. El tamaño depende de "\sigma"
 
 <p align="center">
-   <img width="1875" height="615" alt="image" src="https://github.com/user-attachments/assets/a6151b99-2f64-4889-b6bb-b0a8080eac00" />
+   <img height="225" alt="image" src="https://github.com/user-attachments/assets/a6151b99-2f64-4889-b6bb-b0a8080eac00" />
 </p>
 
 ### 2.1.3. Filtros Estadísticos
 - Mediana: Colocas tanto un pixel como los de su alrededor de menor a mayor. De esa lista, eliges la del centro.
 
 <p align="center">
-   <img width="1707" height="529" alt="image" src="https://github.com/user-attachments/assets/01f03a50-9b56-463d-b8b3-ab3e1b3a8e7f" />
+   <img height="200" alt="image" src="https://github.com/user-attachments/assets/01f03a50-9b56-463d-b8b3-ab3e1b3a8e7f" />
 </p>
 
 ### 2.1.4. Filtros Adaptables
@@ -92,7 +92,7 @@ La máscara empleada no tiene todas sus celdas iguales, sino que le da más valo
 Dependiendo del entorno de vecindad de un píxel se le aplicará un filtro u otro.
 
 <p align="center">
-   <img width="1239" height="216" alt="image" src="https://github.com/user-attachments/assets/6fc2f0af-1c11-47e6-bb91-da289aaa434e" />
+   <img height="75" alt="image" src="https://github.com/user-attachments/assets/6fc2f0af-1c11-47e6-bb91-da289aaa434e" />
 </p>
 
 - $f(x,y)$ : el valor de gris de un píxel situado en $(x, y)$ .
@@ -105,47 +105,47 @@ Dependiendo del entorno de vecindad de un píxel se le aplicará un filtro u otr
 Se obtienen "N" imágenes de la misma forma. Cada una de estas imágenes tendrá un ruido diferente, pero mantendrán la esencia de la foto. Al hacer una media entre todas las fotos obtendremos esa esencia sin errores.
 
 <p align="center">
-   <img width="1242" height="661" alt="image" src="https://github.com/user-attachments/assets/ec509919-0e45-46ed-ae88-aba866208f7f" />
+   <img height="250" alt="image" src="https://github.com/user-attachments/assets/ec509919-0e45-46ed-ae88-aba866208f7f" />
 </p>
 
 ## 2.2. Dominio Frecuencial
 Pasaremos nuestra imagen al dominio frecuencial, le aplicaremos un filtro (normalmente tendremos que centrar la imagen) y devolveremos la imagen al dominio espacial.
 
 <p align="center">
-   <img width="1473" height="803" alt="image" src="https://github.com/user-attachments/assets/da080cb5-7c1f-4000-a669-296de07a769e" />
+   <img height="325" alt="image" src="https://github.com/user-attachments/assets/da080cb5-7c1f-4000-a669-296de07a769e" />
 </p>
 
 ### 2.2.1. Filtros Paso Bajo
 - Ideal
 
 <p align="center">
-   <img width="1504" height="453" alt="image" src="https://github.com/user-attachments/assets/bf6e1303-f12d-48f1-839e-3e06d909ce3d" />
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/bf6e1303-f12d-48f1-839e-3e06d909ce3d" />
 </p>
 
 - Butterworth
 
 <p align="center">
-   <img width="1504" height="453" alt="image" src="https://github.com/user-attachments/assets/39e57a6d-e6cf-4242-b874-877b056813a9" />
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/39e57a6d-e6cf-4242-b874-877b056813a9" />
 </p>
 
 ### 2.2.2. Filtros Rechazo Banda
 - Ideal
 
 <p align="center">
-   <img width="1564" height="545" alt="image" src="https://github.com/user-attachments/assets/cb81763b-5915-4488-80bc-19999967cdcd" />
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/cb81763b-5915-4488-80bc-19999967cdcd" />
 </p>
 
 - Butterworth
 
 <p align="center">
-   <img width="861" height="560" alt="image" src="https://github.com/user-attachments/assets/07ab3241-76c6-4d9d-95ba-25299a55e579" />
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/07ab3241-76c6-4d9d-95ba-25299a55e579" />
 </p>
 
 ### 2.2.3. Otros Filtros
 Se pueden aplicar filtros no centrados en la imagen:
 
 <p align="center">
-   <img width="1057" height="606" alt="image" src="https://github.com/user-attachments/assets/3886a2eb-094b-419d-b1c6-a90e196d2e0f" />
+   <img height="250" alt="image" src="https://github.com/user-attachments/assets/3886a2eb-094b-419d-b1c6-a90e196d2e0f" />
 </p>
 
 # 3. Realce de Imágenes
@@ -155,8 +155,8 @@ Aumenta el contraste redistribuyendo los niveles de grises de una imagen.
 Aplicar LUTs.
 
 <p align="center">
-   <img width="1298" height="760" alt="image" src="https://github.com/user-attachments/assets/7c1bd3a9-18d1-4d39-9b5f-4f9d07b1f42b" />
-   <img width="1085" height="666" alt="image" src="https://github.com/user-attachments/assets/9c5e326f-c583-4d46-9968-d0c276a428d6" />
+   <img height="275" alt="image" src="https://github.com/user-attachments/assets/7c1bd3a9-18d1-4d39-9b5f-4f9d07b1f42b" />
+   <img height="275" alt="image" src="https://github.com/user-attachments/assets/9c5e326f-c583-4d46-9968-d0c276a428d6" />
 </p>
 
 
@@ -165,7 +165,7 @@ Aplicar LUTs.
 Igualación de Histograma: Se intenta aprovechar todo el rango de niveles de grises. Si un histograma está muy centrado a la izquierda (imagen muy oscura) o a la derecha (imagen muy clara) se intentan repartir por todo el rango de grises.
 
 <p align="center">
-   <img width="1590" height="754" alt="image" src="https://github.com/user-attachments/assets/07c20340-267d-4a81-812b-524a9c92b43b" />
+   <img height="275" alt="image" src="https://github.com/user-attachments/assets/07c20340-267d-4a81-812b-524a9c92b43b" />
 </p>
 
 Crearemos una LUT explicita para la imagen que queremos realizar. Esta LUT se realizará de la siguiente forma:
@@ -185,7 +185,7 @@ Queremos que una imagen tenga un histograma específico.
 - Utilizaremos la inversa de la LUT que hemos aplicado a la imagen con el histograma requerido. Esta se aplicará sobre la imagen igualada proveniente de nuestra imagen inicial.
 
 <p align="center">
-   <img width="1057" height="606" alt="image" src="https://github.com/user-attachments/assets/3886a2eb-094b-419d-b1c6-a90e196d2e0f" />
+   <img height="250" alt="image" src="https://github.com/user-attachments/assets/3886a2eb-094b-419d-b1c6-a90e196d2e0f" />
 </p>
 
 ## 3.5. Realce Local
@@ -193,7 +193,7 @@ Aplicamos lo anterior pero solo a una zona de la imagen
 - Si hay mucho contraste me quedo con la media y si hay poco contraste le doy más contraste.
 
 <p align="center">
-   <img width="1078" height="757" alt="image" src="https://github.com/user-attachments/assets/2c9f721d-4979-4794-a6eb-c629d7983b2c" />
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/2c9f721d-4979-4794-a6eb-c629d7983b2c" />
 </p>
 
 - Aumento de nitidez: Tengo una imagen, la suavizo, la resto por la imagen original, entonces, le sumo a la imagen original la resta.
@@ -206,7 +206,7 @@ Los contornos y cambios abruptos se asocian con las altas frecuencias. Si querem
 Las discontinuidades son representadas por pixeles en los que alrededor suyo existe una variación brusca en los niveles de grises. Las discontinuidades no son perfectas (escalón), sino que se realizan de forma gradual. Para realizar una buena detección de la discontinuidad deberemos eliminar el ruido en un principio.
 
 <p align="center">
-   <img width="1609" height="769" alt="image" src="https://github.com/user-attachments/assets/2862c188-4d58-4e1d-baf3-daa388ee2ba7" />
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/2862c188-4d58-4e1d-baf3-daa388ee2ba7" />
 </p>
 
 ## 4.2. Derivada
@@ -217,20 +217,20 @@ Proporciona información de la velocidad de variación de los niveles de grises.
 - Segunda Derivada: Es "0" en todos los puntos menos al comienzo y al final de una transición. (La discontinuidad es un paso por cero de un máximo a un mínimo relativo y viceversa)
 
 <p align="center">
-   <img width="759" height="814" alt="image" src="https://github.com/user-attachments/assets/0d240f75-818a-4f19-9714-e5f97b9e6ea7" />
+   <img height="350" alt="image" src="https://github.com/user-attachments/assets/0d240f75-818a-4f19-9714-e5f97b9e6ea7" />
 </p>
 
 ## 4.3. Gradiente
 Vector formado por las derivadas parciales. Su dirección apunta a la máxima variación de los niveles de grises (perpendicular a la dirección de la discontinuidad). Son interesantes el módulo y la dirección del vector gradiente.
 
 <p align="center">
-   <img width="1687" height="188" alt="image" src="https://github.com/user-attachments/assets/58aeb25e-3833-4f34-8d70-e339594baf92" />
+   <img height="75" alt="image" src="https://github.com/user-attachments/assets/58aeb25e-3833-4f34-8d70-e339594baf92" />
 </p>
 
 Procedimiento: Tenemos una imagen normal y aplicando la máscara gradiente obtenemos la imagen gradiente. Vemos que valores superan un umbral, los volvemos a "1" y todos los demás los volvemos a "0" obteniendo una imagen binaria ("1" representa discontinuidad y "0" no). Finalmente adelgazamos los píxeles haciendo que nuestra discontinuidad sea del tamaño de 1 píxel.
 
 <p align="center">
-   <img width="1536" height="803" alt="image" src="https://github.com/user-attachments/assets/7758f3da-9747-4e99-9edf-2b8968821834" />
+   <img height="325" alt="image" src="https://github.com/user-attachments/assets/7758f3da-9747-4e99-9edf-2b8968821834" />
 </p>
 
 Tipos de Máscara Gradiente: Relación inmunidad ante el ruido, coste computacional y precisión de la localización. Cuanto mayor es el tamaño menor es la inmunidad ante el ruido y la precisión, pero mayor es el coste. Por otro lado, por convolución podremos obtener una máscara que suavice y a la vez detecte discontinuidades.
@@ -238,70 +238,70 @@ Tipos de Máscara Gradiente: Relación inmunidad ante el ruido, coste computacio
 - Diferencia: Poco coste computacional pero sensible al ruido.
 
 <p align="center">
-   <img width="869" height="535" alt="image" src="https://github.com/user-attachments/assets/b9d38a8c-f339-4ae6-b30c-74d00d4b0e9c" />
+   <img height="225" alt="image" src="https://github.com/user-attachments/assets/b9d38a8c-f339-4ae6-b30c-74d00d4b0e9c" />
 </p>
 
 - Operador de PreWitt: Mayor coste computacional pero más inmune al ruido.
 
 <p align="center">
-   <img width="1792" height="493" alt="image" src="https://github.com/user-attachments/assets/38a007d5-378b-4e5e-a501-c57670f29f68" />
+   <img height="200" alt="image" src="https://github.com/user-attachments/assets/38a007d5-378b-4e5e-a501-c57670f29f68" />
 </p>
 
 - Operador de Sobel
 
 <p align="center">
-   <img width="1894" height="504" alt="image" src="https://github.com/user-attachments/assets/4b17c02f-d556-475b-afe4-affcbc25ff23" />
+   <img height="200" alt="image" src="https://github.com/user-attachments/assets/4b17c02f-d556-475b-afe4-affcbc25ff23" />
 </p>
 
 - Operador de Frei-Chen
 
 <p align="center">
-   <img width="1049" height="496" alt="image" src="https://github.com/user-attachments/assets/5da56f52-2131-4e89-9281-42125395147e" />
+   <img height="200" alt="image" src="https://github.com/user-attachments/assets/5da56f52-2131-4e89-9281-42125395147e" />
 </p>
 
 - Suavizar y encontrar Discontinuidades: Existen 2, con media y con gausiana (DroG).
 
 <p align="center">
-   <img width="1861" height="619" alt="image" src="https://github.com/user-attachments/assets/91b5d66b-bd9e-4dd3-ae0a-ee01c75986af" />
-   <img width="1753" height="547" alt="image" src="https://github.com/user-attachments/assets/3abb61d0-1eae-4233-875f-37298736aff1" />
+   <img height="225" alt="image" src="https://github.com/user-attachments/assets/91b5d66b-bd9e-4dd3-ae0a-ee01c75986af" />
+   <img height="225" alt="image" src="https://github.com/user-attachments/assets/3abb61d0-1eae-4233-875f-37298736aff1" />
 </p>
 
 Adelgazamiento: Me sitúo en un píxel y miro la dirección del vector gradiente en ese punto. Si el módulo de su vector gradiente es menor que alguno de sus dos vecinos en la dirección del gradiente, lo ponemos a "0". 
 
 <p align="center">
-   <img width="642" height="584" alt="image" src="https://github.com/user-attachments/assets/7139977e-9203-4a7e-a617-0cdb41875851" />
+   <img height="225" alt="image" src="https://github.com/user-attachments/assets/7139977e-9203-4a7e-a617-0cdb41875851" />
 </p>
 
 ## 4.4. Laplaciana
 Prácticamente igual que lo anterior, pero utilizando la segunda derivada en vez de la primera. No es un vector así que no obtendremos información acerca de la dirección del contorno. Extremadamente sensible al ruido.
 
 <p align="center">
-   <img width="1352" height="230" alt="image" src="https://github.com/user-attachments/assets/5e5c4d8f-8aea-4ad1-b457-242ad8c48796" />
+   <img height="75" alt="image" src="https://github.com/user-attachments/assets/5e5c4d8f-8aea-4ad1-b457-242ad8c48796" />
 </p>
 
 Tipos de Máscara:
 - 4 vecinos
 
 <p align="center">
-   <img width="1841" height="404" alt="image" src="https://github.com/user-attachments/assets/252ec46b-a14f-4464-9add-f603113b754d" />
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/252ec46b-a14f-4464-9add-f603113b754d" />
 </p>
 
 - 8 Vecinos
 
 <p align="center">
-   <img width="540" height="424" alt="image" src="https://github.com/user-attachments/assets/7d6ada0d-ba72-4113-8e0e-920d686647ae" /></p>
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/7d6ada0d-ba72-4113-8e0e-920d686647ae" /></p>
 </p>
 
 Suavizar y encontrar Discontinuidades mediante Gaussiana (LoG):
 
 <p align="center">
-   <img width="1778" height="617" alt="image" src="https://github.com/user-attachments/assets/0b3e0998-6ce7-4409-8d58-70fecfd32390" />
+   <img height="225" alt="image" src="https://github.com/user-attachments/assets/0b3e0998-6ce7-4409-8d58-70fecfd32390" />
 </p>
 
 Dominio Frecuencial:
 
 <p align="center">
-   <img width="1393" height="197" alt="image" src="https://github.com/user-attachments/assets/62d7bdff-9df2-4d13-b0bb-1a919651eb8c" />
+   <img height="75" alt="image" src="https://github.com/user-attachments/assets/62d7bdff-9df2-4d13-b0bb-1a919651eb8c" />
 </p>
 
 
