@@ -16,7 +16,7 @@
 Proceso el cual divide una imagen en regiones cuyos píxeles poseen atributos similares. Nos encontramos ya en el nivel medio del procesamiento de imágenes.
 
 <p align="center">
-   <img height="250" alt="image" src="https://github.com/user-attachments/assets/e275fc00-5fee-43b2-914f-092283455cf9" />
+   <img height="275" alt="image" src="https://github.com/user-attachments/assets/8d66eea6-d538-4b0a-8d90-a7250149156a" />
 </p>
 
 # 2. Técnicas de Segmentación
@@ -33,7 +33,7 @@ Incorporamos pixeles a los puntos anteriores: El siguiente píxel tiene que cump
 Veremos si a 45º, 90º y 135º respecto a la dirección del vector gradiente, el píxel cumple las condiciones de similitud.
 
 <p align="center">
-   <img height="250" alt="image" src="https://github.com/user-attachments/assets/e275fc00-5fee-43b2-914f-092283455cf9" />
+   <img height="250" alt="image" src="https://github.com/user-attachments/assets/761e3bb1-3834-4386-bf5d-3ddd1ace5167" />
 </p>
 
 Selección del siguiente punto: Entre los candidatos anteriores se selecciona aquél con el gradiente máximo. Si no hay candidatos, se salta a un píxel más alejado. Finalmente volveremos al paso anterior para obtener el
@@ -67,7 +67,7 @@ $$
 Ahora, cada punto será representado por una sinusoide en el espacio de Hough. Si varias sinusoides cortan en un mismo punto pertenecen a la misma recta.
 
 <p align="center">
-   <img height="250" alt="image" src="https://github.com/user-attachments/assets/e275fc00-5fee-43b2-914f-092283455cf9" />
+   <img height="250" alt="image" src="https://github.com/user-attachments/assets/387af1b6-ed50-4aec-9e0d-cfcc5697db6b" />
 </p>
 
 - Círculos: Sabemos que la ecuación de un círculo es el siguiente:
@@ -83,7 +83,7 @@ Sabiendo el radio de nuestra circunferencia, cada píxel representa un círculo 
 Esta tabla representa la dirección del contorno del prototipo con la distancia desde ese punto de contorno al centroide y el ángulo que hace la tangente del contorno con la recta del punto al centroide. 
 
 <p align="center">
-   <img height="250" alt="image" src="https://github.com/user-attachments/assets/e275fc00-5fee-43b2-914f-092283455cf9" />
+   <img height="275" alt="image" src="https://github.com/user-attachments/assets/86dd598d-2427-49a4-95a7-3d6e10f42846" />
 </p>
 
 Sabiendo las discontinuidades de nuestra imagen iremos aplicando la tabla a cada píxel y calculando donde estarían los centroides. Si todos los posibles centroides coinciden en el mismo punto, ese contorno es igual al prototipo.
@@ -93,7 +93,7 @@ Sabiendo las discontinuidades de nuestra imagen iremos aplicando la tabla a cada
 Conseguir uno o varios umbrales (niveles de grises) que nos permitan clasificar los píxeles en regiones.
 
 <p align="center">
-   <img height="250" alt="image" src="https://github.com/user-attachments/assets/e275fc00-5fee-43b2-914f-092283455cf9" />
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/1d469086-e2a6-47a2-b7bc-cf78c11f8d95" />
 </p>
 
 ### 2.2.1. Global Básica
@@ -103,14 +103,14 @@ Estimamos un umbral, aplicamos la LUT y calculamos la media de los niveles de gr
 Utilizaremos el histograma como dos funciones de densidad de probabilidad y asumiremos que estas son gaussianas. Determino un umbral arbitrariamente y calculo la desviación típica y la media de ambas gaussianas Intento maximizar lo siguiente.
 
 <p align="center">
-   <img height="250" alt="image" src="https://github.com/user-attachments/assets/e275fc00-5fee-43b2-914f-092283455cf9" />
+   <img height="250" alt="image" src="https://github.com/user-attachments/assets/7820b8ae-b01b-4ebc-af7b-5ba2acfb4179" />
 </p>
 
 ### 2.2.3. Adaptativa Básica
 Divido la imagen en subimágenes y les aplico a cada una el método de umbralización global básico.
 
 <p align="center">
-   <img height="250" alt="image" src="https://github.com/user-attachments/assets/e275fc00-5fee-43b2-914f-092283455cf9" />
+   <img height="200" alt="image" src="https://github.com/user-attachments/assets/0b03465d-44e1-4061-a188-348defa34a99" />
 </p>
 
 ### 2.2.4. Adaptativa Estadística
@@ -124,14 +124,14 @@ Para que se considere primer borde, el valor absoluto del gradiente deberá ser 
 Para que se considere último borde, el valor absoluto del gradiente deberá ser mayor que un umbral y la laplaciana cambiará de signos de forma contraria a como lo hizo en el primer borde. 
 
 <p align="center">
-   <img height="250" alt="image" src="https://github.com/user-attachments/assets/e275fc00-5fee-43b2-914f-092283455cf9" />
+   <img height="325" alt="image" src="https://github.com/user-attachments/assets/f594a0d5-9fb8-4fde-b496-9413df1cd72c" />
 </p>
 
 ### 2.2.6. Conexión de Regiones
 En un principio tendremos una imagen binarizada (el fondo será "0" y los objetos serán "1"). Se irán mirando los píxeles de arriba debajo de izquierda a derecha. De cada píxel "p" se mirará su vecino superior "a" y el de la izquierda "z". 
 
 <p align="center">
-   <img height="250" alt="image" src="https://github.com/user-attachments/assets/e275fc00-5fee-43b2-914f-092283455cf9" />
+   <img height="75" alt="image" src="https://github.com/user-attachments/assets/6a9a5613-0f3a-40f5-9a48-5fea50967e32" />
 </p>
 
 - Si "a" y "z" son "0", entonces, se le asigna una etiqueta nueva a "p"
@@ -168,13 +168,13 @@ Se eligen "N" superpíxeles y se divide la imagen en "N" cuadrados de tamaños i
 centros de los superpíxeles. A cada píxel de la imagen se calculará su distancia (tanto de color como espacial) a cada uno de los centros de los superpíxeles).
 
 <p align="center">
-   <img height="250" alt="image" src="https://github.com/user-attachments/assets/e275fc00-5fee-43b2-914f-092283455cf9" />
+   <img height="75" alt="image" src="https://github.com/user-attachments/assets/930ef7e2-d4ed-49d6-8f72-d217e5c31605" />
 </p>
 
 "m" es un parámetro de compactación. Cada píxel se unirá con el superpixel cuya distancia al centro sea menor. Finalmente se recalculan los nuevos centros de los superpíxeles, se le da un color medio y se realiza un proceso iterativo con los nuevos centros. Cuando el color no varía mucho, se termina el proceso iterativo.
 
 <p align="center">
-   <img height="250" alt="image" src="https://github.com/user-attachments/assets/e275fc00-5fee-43b2-914f-092283455cf9" />
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/b7008599-70a0-4830-bfc3-55ee2b63def1" />
 </p>
 
 ## 2.4. Regiones de Interés
