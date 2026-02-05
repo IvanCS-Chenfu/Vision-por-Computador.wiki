@@ -5,5 +5,7 @@
    - [Geometría para la Formación de Imágenes](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Geometr%C3%ADa-para-la-Formaci%C3%B3n-de-Im%C3%A1genes)
    - [Herramientas Matemáticas](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Herramientas-Matem%C3%A1ticas)
    - [Procesamiento de Imágenes](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Procesamiento-de-Im%C3%A1genes)
+   - [Segmentación de Imágenes](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Segmentaci%C3%B3n-de-Im%C3%A1genes)
+   - [Representación y Descripción]()
    - [Comandos](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Comandos)
 - [Home](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
