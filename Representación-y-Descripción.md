@@ -344,7 +344,7 @@ Se utilizarán 8 máscaras y utilizando el operador "Hit or Miss", cuando alguna
 A cada celda a "1" de la figura se le hace un "hit or miss" con 8 máscaras. Con que solo una de ellas acierte (solo será en caso de que sea un extremo), se mantendrá.
 
 <p align="center">
-   <img height="125" alt="image" src="https://github.com/user-attachments/assets/206f160e-0619-4c8e-964a-166b50ed188f" />
+   <img height="225" alt="image" src="https://github.com/user-attachments/assets/206f160e-0619-4c8e-964a-166b50ed188f" />
 </p>
 
 ## 6.4. Poda
@@ -357,13 +357,13 @@ A cada celda a "1" de la figura se le hace un "hit or miss" con 8 máscaras. Con
 - Obtenemos los puntos finales:
 
 <p align="center">
-   <img height="100" alt="image" src="https://github.com/user-attachments/assets/4ccb16af-6df7-45c2-b99c-9fd9229f7339" />
+   <img height="60" alt="image" src="https://github.com/user-attachments/assets/4ccb16af-6df7-45c2-b99c-9fd9229f7339" />
 </p>
 
 - Creamos " $X_3$ " haciendo tres dilataciones de los puntos finales con una matriz 3x3 de unos y haciendo la intersección de lo que nos ha dado con la figura inicial.
 
 <p align="center">
-   <img height="50" alt="image" src="https://github.com/user-attachments/assets/05b06155-f1b7-4ec7-8f45-2a15a0be4789" />
+   <img height="40" alt="image" src="https://github.com/user-attachments/assets/05b06155-f1b7-4ec7-8f45-2a15a0be4789" />
 </p>
 
 - Finalmente unimos " $X_3$ " y " $X_1$ "
