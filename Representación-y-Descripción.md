@@ -287,7 +287,7 @@ ejemplos). En los recuadros azules:
 Una de las celdas de la máscara será la principal. Esta celda se pondrá sobre cada píxel de la imagen. Si todos los bits de la máscara coinciden con todos los bits de la imagen sobre los que están colocados, la celda donde se encuentra la celda principal de la máscara se marcará.
 
 <p align="center">
-   <img height="350" alt="image" src="https://github.com/user-attachments/assets/2bdbaceb-f4a0-4ec0-bd77-2912bcdeb3e3" />
+   <img height="400" alt="image" src="https://github.com/user-attachments/assets/2bdbaceb-f4a0-4ec0-bd77-2912bcdeb3e3" />
 </p>
 
 ## 5.3. Erosión
@@ -295,21 +295,21 @@ Si en la máscara hay un bloque blanco, da igual que bloque haya en la imagen, p
 (tienen que coincidir todas las celdas a "1" de la máscara y de la imagen). Si cumple eso, se marcará esa celda en la nueva imagen. En la imagen derecha, han hecho algo raro con los colores (el objeto inicial y la máscara tiene en blanco los bits a 1, pero la solución tiene en negro los bits a 1).
 
 <p align="center">
-   <img height="175" alt="image" src="https://github.com/user-attachments/assets/bfa3ce80-4b73-4f1d-bb6d-00466a8f0a53" />
+   <img height="225" alt="image" src="https://github.com/user-attachments/assets/bfa3ce80-4b73-4f1d-bb6d-00466a8f0a53" />
 </p>
 
 ## 5.4. Dilatación
 Si al menos una celda a “1” de la máscara coincide con una celda a "1" de la imagen, se pone ese bit a "1".
 
 <p align="center">
-   <img height="175" alt="image" src="https://github.com/user-attachments/assets/c0be7004-d2bf-4435-949f-d3450b84b7b1" />
+   <img height="225" alt="image" src="https://github.com/user-attachments/assets/c0be7004-d2bf-4435-949f-d3450b84b7b1" />
 </p>
 
 ## 5.5. Apertura y Cierre
 La apertura es una dilatación después de una erosión y el cierre lo contrario.
 
 <p align="center">
-   <img height="425" alt="image" src="https://github.com/user-attachments/assets/a7310fa9-405d-430f-846b-d3bd7563a78f" />
+   <img height="475" alt="image" src="https://github.com/user-attachments/assets/a7310fa9-405d-430f-846b-d3bd7563a78f" />
 </p>
 
 # 6. Algoritmos Morfológicos
