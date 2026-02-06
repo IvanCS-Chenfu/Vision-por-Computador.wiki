@@ -271,7 +271,7 @@ Esta función bidimensional se divide entre 2 funciones unidimensionales.
 Estas funciones son módulo → ángulo y módulo → radio.
 
 <p align="center">
-   <img height="350" alt="image" src="https://github.com/user-attachments/assets/03d58df8-0ef5-465c-aaa4-480065f43dcb" />
+   <img height="450" alt="image" src="https://github.com/user-attachments/assets/03d58df8-0ef5-465c-aaa4-480065f43dcb" />
 </p>
 
 # 5. Opeadores Morfológicos
