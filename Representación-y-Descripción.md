@@ -199,37 +199,37 @@ Son todas las propiedades que no se ven afectadas por deformaciones de la regió
 - Tenemos todos los puntos de la región.
 
 <p align="center">
-   <img height="75" alt="image" src="https://github.com/user-attachments/assets/6a9cfb83-de74-4f6e-b4d3-c26074e2540b" />
+   <img height="30" alt="image" src="https://github.com/user-attachments/assets/6a9cfb83-de74-4f6e-b4d3-c26074e2540b" />
 </p>
 
 - Calculamos la media y se la restamos a cada punto.
 
 <p align="center">
-   <img height="150" alt="image" src="https://github.com/user-attachments/assets/bb4c2cc4-2d45-4f9a-a695-70b29d769b73" />
+   <img height="100" alt="image" src="https://github.com/user-attachments/assets/bb4c2cc4-2d45-4f9a-a695-70b29d769b73" />
 </p>
 
 - Creamos la matriz de covarianza.
 
 <p align="center">
-   <img height="300" alt="image" src="https://github.com/user-attachments/assets/dd5dadd1-b2e8-4303-a5e1-1cf9561158e0" />
+   <img height="225" alt="image" src="https://github.com/user-attachments/assets/dd5dadd1-b2e8-4303-a5e1-1cf9561158e0" />
 </p>
 
 - Calculamos los autovalores y autovectores de dicha matriz de covarianza.
 
 <p align="center">
-   <img height="75" alt="image" src="https://github.com/user-attachments/assets/efa4735f-b785-477c-b24a-f14a852b6894" />
+   <img height="30" alt="image" src="https://github.com/user-attachments/assets/efa4735f-b785-477c-b24a-f14a852b6894" />
 </p>
 
 - La excentricidad del objeto (cociente entre autovalores) puede ser un descriptor.
 
 <p align="center">
-   <img height="75" alt="image" src="https://github.com/user-attachments/assets/581f8398-2ee4-4408-a0ee-a4f40ab0ea61" />
+   <img height="50" alt="image" src="https://github.com/user-attachments/assets/581f8398-2ee4-4408-a0ee-a4f40ab0ea61" />
 </p>
 
 - Podremos girar el objeto para ponerlo paralelo a los ejes.
 
 <p align="center">
-   <img height="175" alt="image" src="https://github.com/user-attachments/assets/97854694-8087-40be-8f27-5c7a015cec19" />
+   <img height="130" alt="image" src="https://github.com/user-attachments/assets/97854694-8087-40be-8f27-5c7a015cec19" />
 </p>
 
 ## 4.5. Textura
