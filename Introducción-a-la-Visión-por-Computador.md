@@ -11,6 +11,8 @@
    - [3.2. Al Procesar la Imagen](#32-Al-Procesar-la-Imagen)
 
 - [4. Etapas de un Proceso de Visión por Computador](#4-Etapas-de-un-Proceso-de-Visión-por-Computador)
+
+- [5. Código](#5-Código)
  
 # 1. Obtener Distancia con Imágenes
 - Error: Plasma una imagen 2D de un espacio 3D. No tenemos profundidad.
@@ -81,6 +83,7 @@
 </p>
 
 
-
 # [Bibliografía](https://github.com/user-attachments/files/25093461/Tema.1.pdf)
 
+
+# 5. Código
