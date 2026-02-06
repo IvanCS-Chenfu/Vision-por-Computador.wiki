@@ -348,15 +348,38 @@ A cada celda a "1" de la figura se le hace un "hit or miss" con 8 máscaras. Con
 </p>
 
 ## 6.4. Poda
-▪ Creamos “𝑋1” haciendo 3 adelgazamientos de “𝑋” pero con las
-máscaras “𝐸
-𝑛
-”
-▪ Obtenemos los puntos finales:
-▪ Creamos “𝑋3” haciendo tres dilataciones de los puntos finales con
-una matriz 3x3 de unos y haciendo la intersección de lo que nos ha
-dado con la figura inicial.
-▪ Finalmente unimos “𝑋3” y “𝑋1”
+- Creamos " $X_1$ " haciendo 3 adelgazamientos de "X" pero con las máscaras " $E^n$ ".
+
+<p align="center">
+   <img height="325" alt="image" src="https://github.com/user-attachments/assets/8d66eea6-d538-4b0a-8d90-a7250149156a" />
+</p>
+
+- Obtenemos los puntos finales:
+
+<p align="center">
+   <img height="325" alt="image" src="https://github.com/user-attachments/assets/8d66eea6-d538-4b0a-8d90-a7250149156a" />
+</p>
+
+- Creamos " $X_3$ " haciendo tres dilataciones de los puntos finales con una matriz 3x3 de unos y haciendo la intersección de lo que nos ha dado con la figura inicial.
+
+<p align="center">
+   <img height="325" alt="image" src="https://github.com/user-attachments/assets/8d66eea6-d538-4b0a-8d90-a7250149156a" />
+</p>
+
+- Finalmente unimos " $X_3$ " y " $X_1$ "
+
+<p align="center">
+   <img height="325" alt="image" src="https://github.com/user-attachments/assets/8d66eea6-d538-4b0a-8d90-a7250149156a" />
+</p>
+
 ## 6.5. Cerco Convexo
+
+Haciendo operaciones “hit or miss” con las máscaras siguientes y añadiendo lo obtenido a la figura inicial. Esta operación se repetirá con una máscara hasta que la figura no varíe más. En ese momento se pasará a la siguiente máscara.
+
+<p align="center">
+   <img height="325" alt="image" src="https://github.com/user-attachments/assets/8d66eea6-d538-4b0a-8d90-a7250149156a" />
+</p>
+
+Para mejorar el resultado se limita el crecimiento a las coordenadas máximas y mínimas de la figura inicial.
 
 # [Bibliografía](https://github.com/user-attachments/files/25096269/Tema.7.pdf)
