@@ -377,7 +377,7 @@ A cada celda a "1" de la figura se le hace un "hit or miss" con 8 máscaras. Con
 Haciendo operaciones “hit or miss” con las máscaras siguientes y añadiendo lo obtenido a la figura inicial. Esta operación se repetirá con una máscara hasta que la figura no varíe más. En ese momento se pasará a la siguiente máscara.
 
 <p align="center">
-   <img height="450" alt="image" src="https://github.com/user-attachments/assets/1ddc1baa-f7fc-4236-ba9f-ae9fc7702b80" />
+   <img height="500" alt="image" src="https://github.com/user-attachments/assets/1ddc1baa-f7fc-4236-ba9f-ae9fc7702b80" />
 </p>
 
 Para mejorar el resultado se limita el crecimiento a las coordenadas máximas y mínimas de la figura inicial.
