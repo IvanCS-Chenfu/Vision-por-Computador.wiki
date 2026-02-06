@@ -119,7 +119,7 @@ Problema: Si la figura tiene muchas concavidades la función puede estar multiva
 A todos los pixeles que forman la figura se le calcula la distancia mínima a cada píxel de la frontera. Si un píxel tiene la misma distancia a 2 píxeles diferentes de la frontera y esta es la distancia mínima, el píxel pertenece al esqueleto de la región.
 
 <p align="center">
-   <img height="300" alt="image" src="https://github.com/user-attachments/assets/769ba80d-2d18-45b7-b5fc-d7947116f419" />
+   <img height="225" alt="image" src="https://github.com/user-attachments/assets/769ba80d-2d18-45b7-b5fc-d7947116f419" />
 </p>
 
 ### 2.4.2. Algoritmo de Zhan y Suen
