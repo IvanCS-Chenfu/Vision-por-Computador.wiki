@@ -319,24 +319,24 @@ Se le harán "n" erosiones a la figura inicial. " $n_{máx}$ " es aquella la cua
 Siempre se utilizará la misma máscara. 
 
 <p align="center">
-   <img height="125" alt="image" src="https://github.com/user-attachments/assets/485c2bb3-3f7c-4f6a-b30c-3b6415332b4d" />
+   <img height="60" alt="image" src="https://github.com/user-attachments/assets/485c2bb3-3f7c-4f6a-b30c-3b6415332b4d" />
 </p>
 
 <p align="center">
-   <img height="125" alt="image" src="https://github.com/user-attachments/assets/fc1a0942-afe0-4c56-bdce-751e6e7d8185" />
+   <img height="85" alt="image" src="https://github.com/user-attachments/assets/fc1a0942-afe0-4c56-bdce-751e6e7d8185" />
 </p>
 
 Utilizando el esqueleto se pueden hacer " $n_{máx}$ " dilataciones para obtener la figura inicial.
 
 <p align="center">
-   <img height="300" alt="image" src="https://github.com/user-attachments/assets/1d67d462-a45f-4897-a268-fdf41626187a" />
+   <img height="400" alt="image" src="https://github.com/user-attachments/assets/1d67d462-a45f-4897-a268-fdf41626187a" />
 </p>
 
 ## 6.2. Adelgazamiento
 Se utilizarán 8 máscaras y utilizando el operador "Hit or Miss", cuando alguna de las máscaras coincida completamente con la imagen, esa celda se convertirá en "0".
 
 <p align="center">
-   <img height="300" alt="image" src="https://github.com/user-attachments/assets/065d97b4-2f61-4cf4-b166-c59bc4566876" />
+   <img height="400" alt="image" src="https://github.com/user-attachments/assets/065d97b4-2f61-4cf4-b166-c59bc4566876" />
 </p>
 
 ## 6.3. Puntos Finales
