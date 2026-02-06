@@ -27,6 +27,8 @@
    - [6.1. Transporte](#61-Transporte)
    - [6.2. Sistemas de Visión](#62-Sistemas-de-Visión)
 
+- [7. Código](#7-Código)
+   - [7.1. Detección de Colores](#71-Detección de Colores)
 
 
 # 1. Adquisición de la Imágen
@@ -300,3 +302,15 @@ Establece un valor discreto (entre el 0 y el 1 o entre el 0 y el 255) a cada val
 </p>
 
 # [Bibliografía](https://github.com/user-attachments/files/25093907/Tema.2.pdf)
+
+
+
+
+# 7. Código
+## 7.1. Detección de Colores
+
+
+<p align="center">
+   <img width="571" height="324" alt="image" src="https://github.com/user-attachments/assets/ac43023c-0841-4f93-b14a-92610d19da26" />
+</p>
+
