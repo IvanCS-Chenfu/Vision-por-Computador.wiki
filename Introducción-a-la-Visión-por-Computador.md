@@ -13,6 +13,10 @@
 - [4. Etapas de un Proceso de Visión por Computador](#4-Etapas-de-un-Proceso-de-Visión-por-Computador)
 
 - [5. Código](#5-Código)
+   - [5.1. Leer y Escribir Imágenes](#51-Leer-y-Escribir-Imágenes)
+   - [5.2. Leer y Escribir Videos](#52-Leer-y-Escribir-Videos)
+   - [5.3. Manipular Píxeles](#52-Manipular-Píxeles)
+   - [5.4. RGB y Gray](#54-RGB-y-Gray)
  
 # 1. Obtener Distancia con Imágenes
 - Error: Plasma una imagen 2D de un espacio 3D. No tenemos profundidad.
@@ -87,3 +91,168 @@
 
 
 # 5. Código
+## 5.1. Leer y Escribir Imágenes
+En el código [read_write_im.py](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/Introducci%C3%B3n%20a%20la%20Visi%C3%B3n%20por%20Computador/read_write_im.py) se realiza lo siguiente.
+
+Se obtiene el "Path" de una imagen
+```python
+root = os.getcwd()
+imgPath = os.path.join(root, 'Nombre_Imagen.png')
+```
+
+Se obtiene la imagen (matriz de numpy)
+```python
+img = cv.imread(imgPath)
+```
+
+Se muestra la imagen
+```python
+cv.imshow('titulo_de_imagen',img)
+```
+
+Se guarda esa imagen en un path dado y con otro nombre.
+```python
+root = os.getcwd()
+imgPath = os.path.join(root, 'Nombre_Imagen_Guardar.png')
+cv.imwrite(outPath, img)
+```
+
+También se muestran ciertos datos de la imagen
+```pyhton
+# Tipo de Datos
+tipo_dato = img.dtype
+
+# Valores máximos y mínimos
+max = img.max()
+min = img.min()
+
+# Tamaño
+tam = img.shape
+tam_x = img.shape[0]
+tam_y = img.shape[1]
+tam_z = img.shape[2]
+```
+
+## 5.2. Leer y Escribir Videos
+En el código [read_write_video.py](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/Introducci%C3%B3n%20a%20la%20Visi%C3%B3n%20por%20Computador/read_write_video.py) se realiza lo siguiente.
+
+Una vez obtenido el "Path" de un video, se obtiene el objeto de dicho video. Si ```videoPath``` es un número, estamos abriendo una webcam del ordenador.
+```python
+video = cv.VideoCapture(videoPath)
+```
+
+Se muestra cada frame del video (o los frames mostrados por la webcam) y se guardan en un array.
+```python
+frames = [] # Array para guardar el video
+
+if not video.isOpened(): # Da "false" cuando no encuentra la cámara
+    exit()
+
+ret = True
+while ret:          
+    ret, frame = video.read()   # Obtiene un booleano (ret) que dice si se ha leido bien la imagen (al terminar el video devuelve false). Obtiene cada imagen del video (frame)
+    
+    fps = 30.0
+    delay = int(1000/(fps*2))   # Tiempo de espera en "ms" entre frames (se multiplica x2 para que cuadre)
+    
+    if ret:
+        cv.imshow('Nombre_Video',frame)     # Muestra cada imagen del video (formando el video)
+        frames.append(frame)                # Guarda cada frame del video
+    
+    if cv.waitKey(delay) == ord('q'):       # si el usuario pulsa "q", sale del bucle (se para el video)
+        break
+```
+
+Finalmente se guarda el video (los frames obtenidos) en un nuevo "Path".
+```python
+fourcc = cv.VideoWriter_fourcc(*'XVID')     # Formato del video (MP4)
+fps = 30.0                                  # FPS que quiero guardarlo
+frame_size = (640,480)                      # Tamaño del Frame a guardar
+
+out = cv.VideoWriter(outPath,fourcc,fps,frame_size)     # Objeto del video a Guardar
+
+# Se lee el video que queremos guardar y guardamos cada uno de sus frames
+for frame in frames:
+
+    out.write(frame)    # Guardamos (o sobrescribimos) los frames en el path mencionado
+        
+out.release()       # Obligatorio cerrar el objeto del video a guardar
+```
+
+Es oligatorio siempre cerrar el objeto del video (para no dejar la webcam abierta)
+```python
+video.release()     # Obligatorio cerrar el objeto del video
+cv.destroyAllWindows()  # Cerrar todas las ventanas
+```
+
+## 5.3. Manipular Píxeles
+En el código [manipular_pixeles.py](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/Introducci%C3%B3n%20a%20la%20Visi%C3%B3n%20por%20Computador/manipular_pixeles.py) se realiza lo siguiente.
+
+Se muestra como OpenCV utiliza color BGR (la matriz "Blue" primer, "Green" segundo y "Red" tercero) mientras que MatPlotLib usa RGB.
+
+<p align="center">
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/f7559c84-7a85-4c17-8a9c-5411e1394b52" />
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/51835316-a677-4dcb-b910-faad6e15ea6f" />
+</p>
+
+Se obtienen subimagenes de la imagen principal
+```python
+ojos = im_RGB[274:372, 203:602]  # Los pixeles en MatPlotLib están alreves "[y,x]"
+```
+
+<p align="center">
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/bbee7916-ce0d-47bb-8169-16893122f88a" />
+</p>
+
+Se edita la imagen principal
+```python
+im_RGB[311, 347] = (255, 0, 0)
+im_RGB[274:372, 203:602] = (0, 255, 0)
+```
+<p align="center">
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/37e2cc2e-c3cb-4fb0-9ce8-882944420e89" />
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/3ff70e14-974d-4411-9357-d8a95f39acd8" />
+</p>
+
+## 5.4. RGB y Gray
+En el código [RGB_gray.py](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/Introducci%C3%B3n%20a%20la%20Visi%C3%B3n%20por%20Computador/RGB_gray.py) se realiza lo siguiente.
+
+Se muestran como los colores son matrices con distintos valores.
+```python
+tam = (100,100)
+
+zeros = np.zeros(tam)
+ones = np.ones(tam)
+
+b = cv.merge((zeros,zeros,255*ones))
+g = cv.merge((zeros,255*ones,zeros))
+r = cv.merge((255*ones,zeros,zeros))
+
+bg = cv.merge((zeros,255*ones,255*ones))
+gr = cv.merge((255*ones,255*ones,zeros))
+br = cv.merge((255*ones,zeros,255*ones))
+
+negro = cv.merge((zeros,zeros,zeros))
+blanco = cv.merge((255*ones,255*ones,255*ones))
+```
+
+<p align="center">
+   <img height="350" alt="image" src="https://github.com/user-attachments/assets/55a27c9d-b5b3-4ebc-9c84-b64403c65afd" />
+</p>
+
+Se separa la imagen RGB en submatrices R, G y B. 
+```python
+r,g,b = cv.split(im_RGB)
+```
+
+<p align="center">
+   <img height="350" alt="image" src="https://github.com/user-attachments/assets/925dcd64-dd11-4f6f-bb40-d5210d719acc" />
+</p>
+
+Se pasa una imagen a escala de grises
+```python
+im_gray = cv.cvtColor(im,cv.COLOR_BGR2GRAY)
+```
+<p align="center">
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/5fba20e2-4cff-45b3-9689-abb0d6effdba" />
+</p>
