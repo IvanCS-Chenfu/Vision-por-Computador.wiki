@@ -149,7 +149,7 @@ Los tests son los siguientes:
 Es exactamente igual que el código cadena explicado anteriormente. Para saber como de grande será la rejilla a utilizar (para utilizar más o menos dígitos en el código cadena) se utilizará aquella rejilla que haga que la excentricidad de la nueva figura sea aproximada a la de la figura original. El orden de la rejilla se calcula multiplicando por dos la suma de filas y columnas de la rejilla
 
 <p align="center">
-   <img height="350" alt="image" src="https://github.com/user-attachments/assets/7a792f0d-9076-43d8-bafd-b3b1f1c60331" />
+   <img height="425" alt="image" src="https://github.com/user-attachments/assets/7a792f0d-9076-43d8-bafd-b3b1f1c60331" />
 </p>
 
 ## 3.3. Descriptores de Fourier
