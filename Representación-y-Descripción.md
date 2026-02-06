@@ -184,7 +184,7 @@ píxel "i" del contorno, los descriptores que se pueden obtener son los momentos
 Seguir los siguientes pasos:
 
 <p align="center">
-   <img height="375" alt="image" src="https://github.com/user-attachments/assets/a4146339-0987-4dce-acff-bbe7fbc086e8" />
+   <img height="450" alt="image" src="https://github.com/user-attachments/assets/a4146339-0987-4dce-acff-bbe7fbc086e8" />
 </p>
 
 ## 4.3. Descriptores Topológicos
