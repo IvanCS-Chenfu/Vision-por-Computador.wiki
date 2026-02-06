@@ -250,7 +250,7 @@ Se crea una matriz en la cual cada elemento " $a_{ij}$ " indica cuantos pixeles 
 Con los elementos de esta matriz calcularemos la probabilidad de que un píxel de nivel de gris "i" tenga abajo-derecha un píxel de valor de gris "j".
 
 <p align="center">
-   <img height="125" alt="image" src="https://github.com/user-attachments/assets/5d7e2d04-6be8-460c-ad5f-59d465f26497" />
+   <img height="85" alt="image" src="https://github.com/user-attachments/assets/5d7e2d04-6be8-460c-ad5f-59d465f26497" />
 </p>
 
 Con esto se pueden calcular todos los descriptores siguientes:
@@ -263,7 +263,7 @@ Con esto se pueden calcular todos los descriptores siguientes:
 El espectro se puede expresar en polares por lo que:
 
 <p align="center">
-   <img height="225" alt="image" src="https://github.com/user-attachments/assets/4ba530e9-aa0a-4282-b4a5-164ee6032460" />
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/4ba530e9-aa0a-4282-b4a5-164ee6032460" />
 </p>
 
 Esta función bidimensional se divide entre 2 funciones unidimensionales.
