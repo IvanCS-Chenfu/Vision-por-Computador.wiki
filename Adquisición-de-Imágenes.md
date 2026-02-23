@@ -128,11 +128,17 @@ Está basado en cómo nuestro ojo interpreta el color. Se pinta sobre un fondo n
 - R: Nivel de Rojo del pixel.
 - G: Nivel de Verde del pixel.
 - B: Nivel de Azul del pixel.
+
+<p align="center">
+   <img height="300" alt="RGB" src="https://github.com/user-attachments/assets/cc9eed6d-d4cd-4b24-bb9d-a13aa89b59cf" />
+</p>
+
 - Intensidad: $0.3 ∗ R + 0.59 ∗ G + 0.11 ∗ B$
 
 <p align="center">
-   <img height="250" alt="image" src="https://github.com/user-attachments/assets/c8fe3d0c-d340-4d26-b7dd-d60f376f38ae" />
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/5fba20e2-4cff-45b3-9689-abb0d6effdba" />
 </p>
+
 
 ## 3.2. CMY
 Es útil para impresoras ya que se pinta sobre un fondo blanco (todo a 0).
