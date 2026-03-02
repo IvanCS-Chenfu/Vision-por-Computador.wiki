@@ -207,3 +207,15 @@ Es igual al anterior pero en vez de que cada match sea entre 2 descirptores cuya
 
 ## 6.3. FLANN
 En vez de comparar todo con todo, FLANN hace una búsqueda aproximada de vecinos (ANN: Approximate Nearest Neighbors). Es más rápido.
+
+## 6.4. Homografía
+A parte de existir un parecido el cuanto a descriptores, los keypoints deberán estar situados geometricamente de forma parecida en ambas imagenes (ya que si en la imagen se repiten patrones en varios sitios, los descriptores pueden ser iguales). Estos keypoints deberán seguir una homografía.
+
+RANSAC (Random Sample Consensus) hace lo siguiente:
+1. Elige aleatoriamente 4 matches (mínimo necesario para homografía).
+2. Calcula una homografía provisional.
+3. Proyecta todos los puntos usando esa H.
+4. Mide error de reproyección.
+5. Cuenta cuántos puntos cumplen error < threshold.
+6. Repite muchas veces.
+7. Se queda con la H que tenga más inliers (matches que cumplen la homografía).
