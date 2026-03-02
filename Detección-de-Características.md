@@ -8,9 +8,9 @@
 
 # 1. SIFT
 ## 1.1. Introducción
-El algoritmo SIFT (Scale-Invariant Feature Transform) es un algoritmo de detección y descripción de características locales en imágenes).
+El algoritmo SIFT (Scale-Invariant Feature Transform) es un algoritmo de detección y descripción de características locales en imágenes.
 
-Detecta puntos clabe (keypoints) en una imagen y los describe de manera que sean invariantes a escala, rotación, cambios de iluminación y perspectiva.
+Detecta puntos clave (keypoints) en una imagen y los describe de manera que sean invariantes a escala, rotación, cambios de iluminación y perspectiva.
 
 ## 1.2. Funcionamiento
 1. Crea múltiples versiones suavizadas de la imagen usando filtros Gaussianos.
@@ -40,8 +40,30 @@ Cada pixel se compara con 8 vecinos de la misma escala (misma imagen), 9 vecinos
 4. Asignar la orientación de un entorno. Para ello se emplea el gradiente local (en un entorno) obteniendo bordes, esquinas, texturas, patrones... Se crea un histograma en intervalos de 10º y en cada intervalo (bin) se suma el valor de la magnitud del gradiente (es decir, si un borde está a 15º y la magnitud del gradiente en ese pixel es de 2, se suma 2 al intervalo 10º-20º). Respecto al bin con mayor valor es el que se rota el sistema de referencia local y se calculan los descriptores relativos a dicha orientación.
 
 5. Se contruye el vector del descripto de 128 dimensiones. Se toma una ventana 16 x 16 y se divide en 4 x 4 subregiones. En cada subregión se calcula un histograma de 8 orientaciones (4 x 4 x 8 = 128).
+
 # 2. SURF
 # 3. FAST Corner
+## 3.1. Introducción
+El algoritmo FAST (Features from Accelerated Segment Test) es un algoritmo de detección de esquinas extremadamente rápido.
+
+Es muy útil para tiempo real debido a su bajo coste computacional, su velocidad y a la posibilidad de ejecutarlo en un hardware limitado.
+
+## 3.2. Funcionamiento
+1. Se consideran 16 pixeles alrededor de un pixel formando un círculo de radio 3.
+
+<p align="center">
+   <img height="250" alt="image" src="https://github.com/user-attachments/assets/497e07f2-f525-43fd-9518-ac92627a1f44" />
+</p>
+
+2. Se declara un umbral.
+
+3. Si un número "N" de píxeles conscutivos son más "brillantes" que el pixel del centro más el umbral ( $I(p) + t$ ) se considera esquina (también si son menos "brillantes" que el píxel del centro menos el umbral).
+
+<p align="center">
+   <img height="250" alt="image" src="https://github.com/user-attachments/assets/443bb467-8c1b-4dc2-bc10-92cddb9e3b29" />
+</p>
+
+
 # 4. BRIEF
 # 5. ORB
 # 6. Emparejamiento
