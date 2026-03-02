@@ -42,6 +42,40 @@ Cada pixel se compara con 8 vecinos de la misma escala (misma imagen), 9 vecinos
 5. Se contruye el vector del descripto de 128 dimensiones. Se toma una ventana 16 x 16 y se divide en 4 x 4 subregiones. En cada subregión se calcula un histograma de 8 orientaciones (4 x 4 x 8 = 128).
 
 # 2. SURF
+## 2.1. Introducción
+El algoritmo SURF (Speed-Up Robust Features) es un algoritmo de detección y descripción de características locales en imágenes.
+
+El objetivo es lograr una alternativa más rápida que SIFT manteniendo robustez a escala y rotación.
+
+## 2.2. Funcionamiento
+1. En lugar de unsar DoG, se usa la matriz Hessiana
+
+$$
+H =
+\[
+\begin{bmatrix}
+L_{xx} & L_{xy} \\
+L_{xy} & L_{yy}
+\end{bmatrix}
+\]
+$$
+
+- $L_{xx}$ es la segunda derivada respecto a "X".
+- $L_{yy}$ es la segunda derivada respecto a "Y".
+- $L_{xy}$ es la derivada mixta (primero sobre uno y luego sobre otro).
+
+El determinante del Hesiano tiene valores muy grandes cuando hay estructuras de esquina o de blob. Es muy estable matemáticamente.
+
+$$
+det(H) = L_{xx}*L_{yy} - L_{xy}^2
+$$
+
+2. Como las derivadas de una Gaussiana son muy costosas, se utilizan cajas:
+
+<p align="center">
+   <img height="350" alt="image" src="https://github.com/user-attachments/assets/dad17718-9268-43ac-9e12-a8bfcd572e9e" />
+</p>
+
 # 3. FAST Corner
 ## 3.1. Introducción
 El algoritmo FAST (Features from Accelerated Segment Test) es un algoritmo de detección de esquinas extremadamente rápido.
@@ -65,5 +99,14 @@ Es muy útil para tiempo real debido a su bajo coste computacional, su velocidad
 
 
 # 4. BRIEF
+## 4.1. Introducción
+El algoritmo SIFT (Scale-Invariant Feature Transform) es un algoritmo de detección y descripción de características locales en imágenes.
+
+Detecta puntos clave (keypoints) en una imagen y los describe de manera que sean invariantes a escala, rotación, cambios de iluminación y perspectiva.
 # 5. ORB
+
+## 5.1. Introducción
+El algoritmo SIFT (Scale-Invariant Feature Transform) es un algoritmo de detección y descripción de características locales en imágenes.
+
+Detecta puntos clave (keypoints) en una imagen y los describe de manera que sean invariantes a escala, rotación, cambios de iluminación y perspectiva.
 # 6. Emparejamiento
