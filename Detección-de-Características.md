@@ -29,12 +29,17 @@ $$
 DoG = L(x,y,\sigma_1) - L(x,y,\sigma_2)
 $$
 
-Cada pixel se compara con 8 vecinos de la misma escala (misma imagen), 9 vecinos de la escala superior ($\sigma$ mayor) y 9 vecinos de la escala inferior ($\sigma$ menor). Total 26 vecinos.
+Cada pixel se compara con 8 vecinos de la misma escala (misma imagen), 9 vecinos de la escala superior ($\sigma$ mayor) y 9 vecinos de la escala inferior ($\sigma$ menor). Total 26 vecinos. Si es extremo, es candidato a keypoint
 
 <p align="center">
-   <img height="250" alt="image" src="https://github.com/user-attachments/assets/36d8dbd0-f7dc-493e-87cf-a51e0813d6a1" />
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/36d8dbd0-f7dc-493e-87cf-a51e0813d6a1" />
 </p>
 
+3. Eliminación de puntos inestables como puntos de bajo contraste y puntos en bordes (utilizando la matriz Hessiana) mejorando la estabilidad y la robusted.
+
+4. Asignar la orientación de un entorno. Para ello se emplea el gradiente local (en un entorno) obteniendo bordes, esquinas, texturas, patrones... Se crea un histograma en intervalos de 10º y en cada intervalo (bin) se suma el valor de la magnitud del gradiente (es decir, si un borde está a 15º y la magnitud del gradiente en ese pixel es de 2, se suma 2 al intervalo 10º-20º). Respecto al bin con mayor valor es el que se rota el sistema de referencia local y se calculan los descriptores relativos a dicha orientación.
+
+5. Se contruye el vector del descripto de 128 dimensiones. Se toma una ventana 16 x 16 y se divide en 4 x 4 subregiones. En cada subregión se calcula un histograma de 8 orientaciones (4 x 4 x 8 = 128).
 # 2. SURF
 # 3. FAST Corner
 # 4. BRIEF
