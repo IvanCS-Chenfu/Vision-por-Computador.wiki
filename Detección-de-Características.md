@@ -120,7 +120,9 @@ Por ejemplo: $6 + 7 + 10 + 11 = 54 - 6 - 15 + 1 = 34$
    <img height="150" alt="image" src="https://github.com/user-attachments/assets/04a06768-e424-4870-a6f8-5dd536e60b13" />
 </p>
 
-Esto da varios vectores "gradiente". Se elegirá la dirección dominante realizando "bins" de 60º
+Esto da varios vectores "gradiente". Se elegirá la dirección dominante realizando "bins" de 60º y utilizando el módulo de dichos vectores.
+
+7. Para obtener los descriptores se toma una región alrededor del keypoint. Se divide dicha región en 4x4 subregiones y en cada subregión se calculan los sumatorios de $d_x, d_y, |d_x|, |d_y|$. Esto da un vector de (4 x 4 x 4 = 64).
 
 # 3. FAST Corner
 ## 3.1. Introducción
@@ -155,4 +157,5 @@ Detecta puntos clave (keypoints) en una imagen y los describe de manera que sean
 El algoritmo SIFT (Scale-Invariant Feature Transform) es un algoritmo de detección y descripción de características locales en imágenes.
 
 Detecta puntos clave (keypoints) en una imagen y los describe de manera que sean invariantes a escala, rotación, cambios de iluminación y perspectiva.
+
 # 6. Emparejamiento
