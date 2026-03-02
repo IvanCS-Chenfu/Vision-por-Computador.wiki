@@ -124,6 +124,10 @@ Esto da varios vectores "gradiente". Se elegirá la dirección dominante realiza
 
 7. Para obtener los descriptores se toma una región alrededor del keypoint. Se divide dicha región en 4x4 subregiones y en cada subregión se calculan los sumatorios de $d_x, d_y, |d_x|, |d_y|$. Esto da un vector de (4 x 4 x 4 = 64).
 
+<p align="center">
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/23042d58-26c2-4f74-b626-9ce3169fe60f" />
+</p>
+
 # 3. FAST Corner
 ## 3.1. Introducción
 El algoritmo FAST (Features from Accelerated Segment Test) es un algoritmo de detección de esquinas extremadamente rápido.
