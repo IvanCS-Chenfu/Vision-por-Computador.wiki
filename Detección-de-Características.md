@@ -166,10 +166,30 @@ En SURF y SIFT los descriptores son muy grandes y están hechos de flotantes. Es
 4. Haciendo "N" comparaciones tenemos un vector de "N" bits con el cual se puede hacer un buen matching utilizando la "Distancia Hamming".
 
 # 5. ORB
-
 ## 5.1. Introducción
-El algoritmo SIFT (Scale-Invariant Feature Transform) es un algoritmo de detección y descripción de características locales en imágenes.
+El algoritmo ORB (Oriented FAST and Rotated BRIEF) es un algoritmo de detección y descripción de características locales en imágenes.
 
-Detecta puntos clave (keypoints) en una imagen y los describe de manera que sean invariantes a escala, rotación, cambios de iluminación y perspectiva.
+Combina la velocidad de FAST y BRIEF, dando invariancia de rotación a BRIEF. Da una buena aproximación a incariancia a escala y devuelve un descriptor binario eficiente.
+
+## 5.2. Funcionamiento
+1. Utiliza FAST para detectar esquinas. Como FAST no es invariante a escala ni orientación, ORB añade mejoras.
+
+2. ORB construye una pirámide de imágenes (va reduciendo la imagen en cada nivel). Esto lo vuelve invariante a escala.
+
+<p align="center">
+   <img width="320" height="320" alt="image" src="https://github.com/user-attachments/assets/fc2f8af3-5911-41ec-874c-5a6664bf42a6" />
+</p>
+
+3. Utiliza momentos para la orientación.
+
+<p align="center">
+   <img width="287" height="100" alt="image" src="https://github.com/user-attachments/assets/8b8870b2-5c61-47f9-9603-e65a29bcb46b" />
+   <img width="287" height="100" alt="image" src="https://github.com/user-attachments/assets/90687c09-ecd8-40dd-8c63-63dfa60efbaa" />
+   <img width="284" height="50" alt="image" src="https://github.com/user-attachments/assets/04932fc5-db73-494f-afec-b6bbebe2ebed" />
+</p>
+
+4. BRIEF no es invariante a la rotación, por lo que lo rota según la orientación obtenida anteriomente.
+
+5. Cada keypoint en ORB tiene los siguientes datos: posición, escala (nivel de la pirámide), orientación, y descriptor binario de 256 bits (normalmente).
 
 # 6. Emparejamiento
