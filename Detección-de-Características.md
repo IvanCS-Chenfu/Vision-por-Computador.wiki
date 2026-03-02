@@ -152,9 +152,19 @@ Es muy útil para tiempo real debido a su bajo coste computacional, su velocidad
 
 # 4. BRIEF
 ## 4.1. Introducción
-El algoritmo SIFT (Scale-Invariant Feature Transform) es un algoritmo de detección y descripción de características locales en imágenes.
+El algoritmo BRIEF (Binary Robust Independent Elementary Features) es un descriptor binario el cual se crea extremadamente rápido. Es muy útil para matching.
 
-Detecta puntos clave (keypoints) en una imagen y los describe de manera que sean invariantes a escala, rotación, cambios de iluminación y perspectiva.
+En SURF y SIFT los descriptores son muy grandes y están hechos de flotantes. Esto es costoso, por lo que BRIEF utiliza comparaciones binarias en lugar de valores continuos.
+
+## 4.2. Funcionamiento
+1. Selecciona una ventana alrededor del keypoint (por ejemplo de 31 x 31).
+
+2. Si $p_i$ es el pixel "i", se hacen parejas de pixeles por toda la región. Por ejemplo: $p_1$ con $p_2$, $p_4$ con $p_5$...
+
+3. Se compara la intensidad de cada pareja. Si $I(p_1) > I(p_2)$, entonces obtenemos un 1. En caso contrario un 0.
+
+4. Haciendo "N" comparaciones tenemos un vector de "N" bits con el cual se puede hacer un buen matching utilizando la "Distancia Hamming".
+
 # 5. ORB
 
 ## 5.1. Introducción
