@@ -5,6 +5,7 @@
 - [4. BRIEF](#4-BRIEF)
 - [5. ORB](#5-ORB)
 - [6. Emparejamiento](#6-Emparejamiento)
+- [7. Estéreo](#7-Estéreo)
 
 # 1. SIFT
 ## 1.1. Introducción
@@ -219,3 +220,16 @@ RANSAC (Random Sample Consensus) hace lo siguiente:
 5. Cuenta cuántos puntos cumplen error < threshold.
 6. Repite muchas veces.
 7. Se queda con la H que tenga más inliers (matches que cumplen la homografía).
+
+
+# 7. Estéreo
+## 7.1. Geometría Epipolar
+Cuando realizas 2 imagenes del mismo objeto trasladando la cámara (puede haber rotación pero tiene que haber obligatoriamente traslación).
+
+Cuando tienes dos cámaras (o una cámara movida a otra posición), un punto 3D "X" proyecta a:
+- "x" en la imagen izquierda.
+- "x'" en la imagen derecha.
+
+La relación geométrica entre "x" y "x'" viene dada por la matriz fundamental $x'^T * F * x = 0$
+
+Esto se llama restricción epipolar.
