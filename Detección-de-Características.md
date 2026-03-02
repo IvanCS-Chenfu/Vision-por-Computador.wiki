@@ -194,11 +194,16 @@ Combina la velocidad de FAST y BRIEF, dando invariancia de rotación a BRIEF. Da
 
 # 6. Emparejamiento
 ## 6.1. Fuerza Bruta
-1. ORB detecta keypoints y obtiene descriptores binarios.
+1. Obtiene descriptores y keypoints utilizando algún método (ORB o SIFT)
 
 2. BFMatcher (Brute Force) compara cada descriptor de una imagen con todos los descriptores de la otra imagen.
 
-3. Usa distancia Hamming porque ORB es binario.
+3. Los descriptores cuya distancia sea menor, serán los matches
 
 4. Finalmente se ordenan los matches por menor distancia. Estos matches tienen los índices de los descriptores de cada imagen (que también corresponden con los índices de los keypoints de cada imagen).
 
+## 6.2. Fuerza Bruta KNN
+Es igual al anterior pero en vez de que cada match sea entre 2 descirptores cuyas distancias sean mínimas, cada descriptor tiene 2 matches (los 2 cuyas distancias sean menores). De ambos se comprueba si su distancia es muy diferente. En el caso de que la distancia entre el más cercano y el segundo sean parecidas, ese no será un buen match.
+
+## 6.3. FLANN
+En vez de comparar todo con todo, FLANN hace una búsqueda aproximada de vecinos (ANN: Approximate Nearest Neighbors). Es más rápido.
