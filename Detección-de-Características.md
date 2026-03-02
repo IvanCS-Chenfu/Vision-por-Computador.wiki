@@ -52,12 +52,10 @@ El objetivo es lograr una alternativa más rápida que SIFT manteniendo robustez
 
 $$
 H =
-\[
 \begin{bmatrix}
 L_{xx} & L_{xy} \\
 L_{xy} & L_{yy}
 \end{bmatrix}
-\]
 $$
 
 - $L_{xx}$ es la segunda derivada respecto a "X".
@@ -75,6 +73,54 @@ $$
 <p align="center">
    <img height="350" alt="image" src="https://github.com/user-attachments/assets/dad17718-9268-43ac-9e12-a8bfcd572e9e" />
 </p>
+
+3. Se calcula una imagen integral de la imagen actual. Para ello el valor de cada pixel será la suma de todos los pixeles de encima y de la izquerda.
+
+$$
+\begin{bmatrix}
+1 & 2 & 3 & 4 \\
+5 & 6 & 7 & 8 \\
+9 & 10 & 11 & 12 \\
+13 & 14 & 15 & 16 \\
+\end{bmatrix}
+$$
+
+$$
+\begin{bmatrix}
+1 & 3 & 6 & 10 \\
+6 & 14 & 24 & 36 \\
+15 & 33 & 54 & 78 \\
+28 & 60 & 96 & 136 \\
+\end{bmatrix}
+$$
+
+Esto es útil porque para saber cuanto es la suma de los pixeles de una region cuadrada cualquiera (de la imagen original), solo tienes que realizar el siguiente cálculo de la imagen integral.
+
+$$
+S_{region} = BD - AD - BI + AI
+$$
+
+Esta ecuación solo se sigue si una esquina no es el (0,0). En ese caso $S_{region} = BD$
+ 
+Por ejemplo: $1 + 2 + 3 + 5 + 6 + 7 = 24$
+
+Por ejemplo: $6 + 7 + 10 + 11 = 54 - 6 - 15 + 1 = 34$
+
+4. Las cajas multiplican una región por un número, por lo que se suma la región con el método de la imagen integral y se multiplica por el número dado por la caja con el fin de crear el hessiano y obtener su determinante.
+
+5. En SIFT se reduce la imagen (pirámide Gaussiana) mientras que en SURF se mantiene la imagen original y se aumenta el tamaño del filtro (más eficiente).
+
+<p align="center">
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/7d23d2fb-ef9f-47de-b89c-a61a525d4236" />
+</p>
+
+6. Para conseguir la invarianza en cuanto a rotación, se calcula el "gradiente" de intensidad de dicho pixel utilizando "wavelet Harr" (diferencia entre dos regiones rectangulares).
+
+<p align="center">
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/04a06768-e424-4870-a6f8-5dd536e60b13" />
+</p>
+
+Esto da varios vectores "gradiente". Se elegirá la dirección dominante realizando "bins" de 60º
 
 # 3. FAST Corner
 ## 3.1. Introducción
