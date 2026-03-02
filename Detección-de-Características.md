@@ -193,3 +193,12 @@ Combina la velocidad de FAST y BRIEF, dando invariancia de rotación a BRIEF. Da
 5. Cada keypoint en ORB tiene los siguientes datos: posición, escala (nivel de la pirámide), orientación, y descriptor binario de 256 bits (normalmente).
 
 # 6. Emparejamiento
+## 6.1. Fuerza Bruta
+1. ORB detecta keypoints y obtiene descriptores binarios.
+
+2. BFMatcher (Brute Force) compara cada descriptor de una imagen con todos los descriptores de la otra imagen.
+
+3. Usa distancia Hamming porque ORB es binario.
+
+4. Finalmente se ordenan los matches por menor distancia. Estos matches tienen los índices de los descriptores de cada imagen (que también corresponden con los índices de los keypoints de cada imagen).
+
