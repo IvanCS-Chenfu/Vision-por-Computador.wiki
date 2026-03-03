@@ -230,6 +230,84 @@ Cuando tienes dos cámaras (o una cámara movida a otra posición), un punto 3D 
 - "x" en la imagen izquierda.
 - "x'" en la imagen derecha.
 
-La relación geométrica entre "x" y "x'" viene dada por la matriz fundamental $x'^T * F * x = 0$
+La relación geométrica entre "x" y "x'" viene dada por la matriz fundamental:
+
+$$
+x'^T * F * x = 0
+$$
 
 Esto se llama restricción epipolar.
+
+Si eliges un punto "x" en la imagen izquierda, su correspondencia en la derecha no puede estar en cualquier sitio: debe estar sobre una línea llamada línea epipolar.
+
+$$
+l' = F*x
+$$
+
+$$
+l = F^T*x'
+$$
+
+Esto reduce un problema 2D (buscar por toda la imagen) a 1D (buscar sobre una línea). En estéreo es clave para triangulación, disparidad, profundidad, etc.
+
+<p align="center">
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/1bd6b418-1221-464c-abde-a7293beef140" />
+</p>
+
+El plano dado por C1 (centro cámara 1), C2 (centro cámara 2) y M (punto tridimensional) es el plano epipolar que corta los planos de las cámaras dando las líneas epipolares.
+
+Se cumple que todas las lineas epipolares pasan por $e_i$ por lo que $F*e_1 = 0$ o $F^T * e_2 = 0$
+
+Obteniendo la matriz de parámetros intrínsecos de la cama (K) podemos obtener la matriz esencial:
+
+$$
+E = K^T * F * K
+$$
+
+Esta matriz representa la dirección de traslación (no la magnitud) y la rotación de las cámaras.
+
+$$
+E = {[t]}_X * R
+$$
+
+- ${[t]}_X$: matriz skew-summetric de t
+- $R$: matriz de rotación
+
+$$
+{x'}^T * E * x = 0
+$$
+
+Sabiendo la matriz de rotación y la traslación (con su magnitud que deberás obtener midiendo en la vida real) y la matriz de parámetros intrínsecos podemos obtener estas 2 matrices (3 x 4).
+
+$$
+P1 = K * [I | 0]
+$$
+
+$$
+P2 = K * [R | t]
+$$
+
+Con estas dos matrices pondermos crear estas 2 ecuaciones y obtener la distancia resolviendolas.
+
+$$
+x_1 = P1 * X
+$$
+
+$$
+x_2 = P2 * X
+$$
+
+Donde:
+
+$$
+X =
+\begin{bmatrix}
+x \\
+y \\
+z \\
+1
+\end{bmatrix}
+$$
+
+
+## 7.2. Mapa de Profundidad
