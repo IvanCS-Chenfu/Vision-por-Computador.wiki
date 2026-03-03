@@ -310,4 +310,4 @@ z \\
 $$
 
 
-## 7.2. Mapa de Profundidad
+## 7.2. Disparidad
