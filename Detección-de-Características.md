@@ -311,3 +311,46 @@ $$
 
 
 ## 7.2. Disparidad
+Para obtener una disparidad buena sin mucho problema, las cámaras deben estar paralelas, es decir, las lineas epipolares deben ser horizontales.
+
+Esto da una disparidad de la siguiente manera:
+
+$$
+d(x,y) = x_{left}(x,y) - x_{right}(x,y) 
+$$
+
+Teniendo la disparidad podemos calcular la distancia de la siguiente manera:
+
+$$
+Z(x,y) = \frac{f*B}{d(x,y)}
+$$
+
+- $B$: Baseline, es decir, distancia entre cámaras
+- $f$: distancia focal
+
+Las cámaras deberán estar calibradas y rectificadas para no complicar los cálculos.
+
+
+### 7.2.1. Block Matching
+En StereoBM para cada pixel "p(x,y)" se da una función de coste que depende de la disparidad (d). Esta función de coste compara las intensidades en un entorno del pixel en cada imagen. Se realizará esto para varios valores de "d" y el valor de "d" cuyo coste sea menor, esa será la disparidad de dicho píxel.
+
+$$
+C(d) = \sum_{i,j \in ventana} {|I_{left}(x+i,y+j) - I_{right}(x+i+d,y+j)|}
+$$ 
+
+En el código, el valor de ```numDisparities``` debe ser múltiplo de 16, e indica cuantos valores de "d" va a utilizar para la función de coste.
+
+### 7.2.2. Semi Global Block Matching
+En StereoSGBM, se intenta minimizar la energía en vez del coste. Esta energía depende del coste y depende de si hay mucha diferencia en la disparidad de dicho pixel (p) con la disparidad de sus vecinos (q). Si la disparidad es igual no habrá penalización, si la disparidad es parecidad habrá un poco de penalización (P1), y si la disparidad es totalmente diferente la penalización será muy alta (P2).
+
+$$
+E(D) = \sum {C(p,D_p)} + \sum {penalización(D_p,D_q)}
+$$ 
+
+Tiene como parámetros:
+- minDisparity: disparidad mínima a considerar
+- P1 y P2: Penalizaciones débil y fuerte
+- disp12MaxDiff: chequea si la disparidad no es consistente entre ambas direcciones (entonces se marcaría como mala).
+- uniquenessRatio: filtra matches ambiguos (obliga a que el mejor coste sea mucho mejor que el segundo)
+- speckleWindowSize y speckleRange: elimina pequeñas regiones aisladas de disparidad errónea.
+- preFilterCap: Recorte previo de intensidades para estabilizar
