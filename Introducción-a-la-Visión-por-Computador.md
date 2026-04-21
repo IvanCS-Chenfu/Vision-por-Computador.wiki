@@ -78,6 +78,7 @@
 
 <p align="center">
    <img height="300" alt="image" src="https://github.com/user-attachments/assets/0a3589ba-473e-4c59-a254-4cddad870d4e" />
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/4bb1a1ad-0205-4690-829a-ba3a3fffa1d4" />
 </p>
 
 - Nivel Bajo (Adquisición y Digitalización)
