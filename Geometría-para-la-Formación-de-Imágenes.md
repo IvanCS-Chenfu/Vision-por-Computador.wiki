@@ -81,6 +81,12 @@ $$
    <img height="300" alt="image" src="https://github.com/user-attachments/assets/8e9dbb34-a307-4509-8456-a533f9c514ae" />
 </p>
 
+Es muy complicado que todos los haces incidan en el mismo punto. Sin embargo, no es necesario, ya que al tener un sensor discreto (píxeles), mientras el círculo de confusión esté dentro del mismo píxel, no existirá desenfoque.
+
+<p align="center">
+   <img height="250" alt="image" src="https://github.com/user-attachments/assets/d8764b2f-d588-41b7-b8cf-b86bfd77361a" />
+</p>
+
 - Distancia Focal (zoom): Distancia del punto central de la lente al punto focal. Cuanto más grande sea la distancia focal, más grande se verá el objeto.
 
 <p align="center">
