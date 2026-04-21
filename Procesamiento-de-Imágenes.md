@@ -216,6 +216,12 @@ Las discontinuidades son representadas por pixeles en los que alrededor suyo exi
    <img height="300" alt="image" src="https://github.com/user-attachments/assets/2862c188-4d58-4e1d-baf3-daa388ee2ba7" />
 </p>
 
+En la detección de discontinuidades hay 3 problemas típicos: Errores en la detección (falsos positivos y falsos negativos), errores en la localizacion y múltiples respuestas para un mismo borde.
+
+<p align="center">
+   <img height="175" alt="image" src="https://github.com/user-attachments/assets/3c92ac94-ebe4-4e75-b149-7f5bca1b36e6" />
+</p>
+
 ## 4.2. Derivada
 Proporciona información de la velocidad de variación de los niveles de grises. El ruido afecta demasiado. Al tratarse de imágenes, todas las derivadas son discretas y se aproximan por diferencias.
 
