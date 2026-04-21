@@ -283,6 +283,11 @@ sensor (control de luminosidad, contraste, conversor analógico digital).
   <img height="175" alt="image" src="https://github.com/user-attachments/assets/ec52e1a7-fc3e-4f3f-8ee6-815481326c38" />
 </p>
 
+Finalmente se interpolan los píxeles no obtenidos
+
+<p align="center">
+  <img height="80" alt="image" src="https://github.com/user-attachments/assets/d810a24f-545f-487b-b393-ff34e49914d1" />
+</p>
 - Foveon x3: Como dependiendo de la longitud de onda cada color tiene distinta profundidad en el silicio, se pueden poner los 3 sensores en columna en un mismo píxel.
 
 <p align="center">
