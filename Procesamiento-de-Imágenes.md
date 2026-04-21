@@ -272,11 +272,12 @@ Tipos de Máscara Gradiente: Relación inmunidad ante el ruido, coste computacio
    <img height="200" alt="image" src="https://github.com/user-attachments/assets/5da56f52-2131-4e89-9281-42125395147e" />
 </p>
 
-- Suavizar y encontrar Discontinuidades: Existen 2, con media y con gausiana (DroG).
+- Suavizar y encontrar Discontinuidades: Existen 2, con media y con gausiana (DroG). DroG (Diferencia de Gauusianas) es separable
 
 <p align="center">
    <img height="225" alt="image" src="https://github.com/user-attachments/assets/91b5d66b-bd9e-4dd3-ae0a-ee01c75986af" />
-   <img height="225" alt="image" src="https://github.com/user-attachments/assets/3abb61d0-1eae-4233-875f-37298736aff1" />
+   <img height="225" alt="image" src="https://github.com/user-attachments/assets/94e838e0-4aad-44fc-b71d-c278b7ad4bfb" />
+   <img height="175" alt="image" src="https://github.com/user-attachments/assets/9d1fd656-2942-4b3f-87e8-760d28b44a03" />
 </p>
 
 Adelgazamiento: Me sitúo en un píxel y miro la dirección del vector gradiente en ese punto. Si el módulo de su vector gradiente es menor que alguno de sus dos vecinos en la dirección del gradiente, lo ponemos a "0". 
