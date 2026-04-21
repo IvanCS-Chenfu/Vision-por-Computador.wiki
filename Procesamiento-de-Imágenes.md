@@ -280,14 +280,14 @@ Tipos de Máscara Gradiente: Relación inmunidad ante el ruido, coste computacio
    <img height="175" alt="image" src="https://github.com/user-attachments/assets/9d1fd656-2942-4b3f-87e8-760d28b44a03" />
 </p>
 
-Adelgazamiento: Me sitúo en un píxel y miro la dirección del vector gradiente en ese punto. Si el módulo de su vector gradiente es menor que alguno de sus dos vecinos en la dirección del gradiente, lo ponemos a "0". 
+Adelgazamiento: Me sitúo en un píxel y miro la dirección del vector gradiente en ese punto. Si el módulo de su vector gradiente es menor que alguno de sus dos vecinos en la dirección del gradiente, lo ponemos a "0". Solo detecta un píxel por borde (no hay problema de múltiple respuesta)
 
 <p align="center">
    <img height="225" alt="image" src="https://github.com/user-attachments/assets/7139977e-9203-4a7e-a617-0cdb41875851" />
 </p>
 
 ## 4.4. Laplaciana
-Prácticamente igual que lo anterior, pero utilizando la segunda derivada en vez de la primera. No es un vector así que no obtendremos información acerca de la dirección del contorno. Extremadamente sensible al ruido.
+Prácticamente igual que lo anterior, pero utilizando la segunda derivada en vez de la primera. No es un vector así que no obtendremos información acerca de la dirección del contorno. Extremadamente sensible al ruido. Al ser la segunda derivada, se necesita un algoritmo que detecte los pasos por 0.
 
 <p align="center">
    <img height="75" alt="image" src="https://github.com/user-attachments/assets/5e5c4d8f-8aea-4ad1-b457-242ad8c48796" />
@@ -306,10 +306,17 @@ Tipos de Máscara:
    <img height="150" alt="image" src="https://github.com/user-attachments/assets/7d6ada0d-ba72-4113-8e0e-920d686647ae" /></p>
 </p>
 
-Suavizar y encontrar Discontinuidades mediante Gaussiana (LoG):
+Como es muy sensible al ruido, se suavizaa y se encuentran discontinuidades mediante el laplaciano de la gaussiana (LoG):
 
 <p align="center">
    <img height="225" alt="image" src="https://github.com/user-attachments/assets/0b3e0998-6ce7-4409-8d58-70fecfd32390" />
+   <img height="225" alt="image" src="https://github.com/user-attachments/assets/857c2349-9d65-491f-aff7-adfbf2426c39" />
+</p>
+
+LoG no es separable y es costoso computacionalmente. Debido a eso existe una aproximación restando 2 gaussianas (DoG).
+
+<p align="center">
+   <img width="328" height="256" alt="image" src="https://github.com/user-attachments/assets/8bac5495-42fc-4585-b556-60ec9d5d4d19" />
 </p>
 
 Dominio Frecuencial:
