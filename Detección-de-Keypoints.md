@@ -75,6 +75,8 @@ Algebraicamente el determinante y la traza de "D" son iguales que el determinant
 
 Finalmente se realiza la supresión de "No Máximos".
 
+Harris no tiene descriptores, debido a eso se utiliza mucho la correlación cruzada con una ventana alrededor de cada keypoint.
+
 
 # 3. Operador KLT
 
