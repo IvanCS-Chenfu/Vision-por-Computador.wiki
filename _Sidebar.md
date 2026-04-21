@@ -8,6 +8,6 @@
    - [Segmentación de Imágenes](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Segmentaci%C3%B3n-de-Im%C3%A1genes)
    - [Representación y Descripción](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Representaci%C3%B3n-y-Descripci%C3%B3n)
    - [Reconocimiento de Patrones](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Reconocimiento-de-Patrones-(esto-mejor-para-un-repositorio-de-IA))
-   - [Detección de Características](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Detecci%C3%B3n-de-Caracter%C3%ADsticas)
+   - [Detección de Keypoints](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Detecci%C3%B3n-de-Keypoints)
    - [Comandos](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Comandos)
 - [Home](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
