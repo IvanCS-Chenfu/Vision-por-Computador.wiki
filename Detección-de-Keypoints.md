@@ -93,8 +93,9 @@ Usar los autovalores, en vez de usar la aproximación "R", da un mejor comportam
 ## 4.1. Introducción
 El algoritmo SIFT (Scale-Invariant Feature Transform) es un algoritmo de detección y descripción de características locales en imágenes.
 
-Detecta puntos clave (keypoints) en una imagen y los describe de manera que sean invariantes a escala, rotación, cambios de iluminación y perspectiva.
+Detecta puntos clave (keypoints) en una imagen y los describe de manera que sean invariantes a escala, rotación, cambios de iluminación y perspectiva. SIFT detecta blobs (estructuras) en múltiples escalas, no solo esquinas.
 
+SIFT detecta puntos y los describe.
 
 ## 4.2. Funcionamiento
 1. Crea múltiples versiones suavizadas de la imagen usando filtros Gaussianos.
@@ -107,7 +108,7 @@ $$
 - $G$: es el kernel gaussiano.
 - $I$: es la imagen.
 
-2. En vez de usar el Laplaciano (costoso), SIFT utiliza una aproximación utilizando DoG (Diferencia de Gaussianas) permitiendo detectar extremos (máximos y mínimos locales).
+2. En vez de usar el Laplaciano (costoso), SIFT utiliza la aproximación DoG permitiendo detectar extremos (máximos y mínimos locales).
 
 $$
 DoG = L(x,y,\sigma_1) - L(x,y,\sigma_2)
