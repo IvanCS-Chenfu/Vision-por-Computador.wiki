@@ -121,7 +121,7 @@ En procesamiento de imágenes, se hace la convolución entre la imagen y una má
 
 # 5. Correlación Cruzada Normalizada
 ## 5.1. Explicación
-Buscamos la similitud entre 2 imágenes (un patrón/ventana y una imagen completa). Para ello se podría restar el patrón (ventana) sobre ventanas de la imagen global y ver cual es la que más se acerca a 0. Sin embargo, esto es inveriante al brillo y al contraste.
+Buscamos la similitud entre 2 imágenes (un patrón/ventana y una imagen completa). Para ello se podría restar el patrón (ventana) sobre ventanas de la imagen global y ver cual es la que más se acerca a 0. Sin embargo, esto es invariante al brillo y al contraste.
 
 Debido a esto, se utilizará la correlación cruzada: Deslizas el patrón sobre la imagen y calculas el producto escalar de los elementos de ambas ventanas (se ponen las filas de cada ventana seguidas formando un vector). Si el producto escalar es alto, las ventanas son similares. Para ello se utilizará la convolución. 
 
@@ -132,6 +132,8 @@ La correlación cruzada tampoco es invariante ni al brillo ni al contraste. Por 
 </p>
 
 Se utilizará el producto escalar obteniendo el coseno del ángulo entre ambos vectores. Debido a eso, los valores dados estarán entre -1 y 1 (para evitar respuestas elevadas). 
+
+NCC no es invariante ni a escala ni a rotación.
 
 ## 5.2. Proceso
 La máscara utilizada será la imagen que queremos encontrar. Se irá colocando dicha máscara sobre todos los pixeles de la imagen completa. Al aplicar convolución, cuando todos los pixeles de la máscara sean iguales a todos los pixeles de la imagen completa donde se sitúa la máscara, a ese pixel se le dará un valor de 1 (significando que son iguales).
