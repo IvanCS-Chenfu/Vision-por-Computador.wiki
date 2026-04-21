@@ -1,6 +1,7 @@
 # Índice
 - [1. Introducción](#1-Introducción)
 - [2. Detector de Harris](#2-Detector-de-Harris)
+- [3. Operador KLT](#3-Operador-KLT)
 
 - [1. SIFT](#1-SIFT)
 - [2. SURF](#2-SURF)
@@ -28,7 +29,63 @@ El detector de harris es un detector de keypoints (aunque no los describe). Es s
 
 Harris utiliza ventana "W" para saber si es una región plana (zona uniforme, al desplazar la ventana a penas cambia la intensidad), un borde (al desplazarla sobre un eje, cambia mucho la intensidad pero en el otro eje no), o una esquina (hay cambio fuerte en ambas direcciones).
 
-<img width="1140" height="417" alt="image" src="https://github.com/user-attachments/assets/e8d6fdde-6548-4b78-abb7-5089ffc588df" />
+<p align="center">
+  <img height="250" alt="image" src="https://github.com/user-attachments/assets/e8d6fdde-6548-4b78-abb7-5089ffc588df" />
+</p>
+
+Este "error" entre al desplazar la ventana $(\Delta x, \Delta y)$ se obtiene:
+
+<p align="center">
+   <img width="782" height="177" alt="image" src="https://github.com/user-attachments/assets/a801076f-074a-417e-b9e9-83b1d93b8a56" />
+</p>
+
+Esta ecuación se puede aproximar por taylor quedando lo siguiente:
+
+<p align="center">
+   <img height="75" alt="image" src="https://github.com/user-attachments/assets/b94b801d-4431-450e-850e-6dd077f619fe" />
+   <img height="75" alt="image" src="https://github.com/user-attachments/assets/282d6e9e-982c-4b35-adb6-2f6a14a48f18" />
+</p>
+
+Observando la matriz "M" se puede ver si la superficie es plana, si es un borde o si es una esquina:
+
+<p align="center">
+   <img height="125" alt="image" src="https://github.com/user-attachments/assets/b861426b-da60-48f9-bbbd-2d6ea70aae6c" />
+   <img height="125" alt="image" src="https://github.com/user-attachments/assets/2368f8ac-7c54-400c-b063-036ff6bb085b" />
+</p>
+
+Para facilitarlo, se puede diagonalizar "M" obteniendo:
+
+<p align="center">
+   <img height="75" alt="image" src="https://github.com/user-attachments/assets/f4ee7732-98a3-467f-b884-79ca464dfd04" />
+   <img height="400" alt="image" src="https://github.com/user-attachments/assets/b080b4de-8ed7-440c-84f9-1a16ecf26ecf" />
+</p>
+
+Para programarlo, es mejor utilizar una variable que 2, debido a eso:
+
+<p align="center">
+   <img height="75" alt="image" src="https://github.com/user-attachments/assets/83cf3335-1ea0-4c1f-ac7c-a7241fa71708" />
+   <img height="400" alt="image" src="https://github.com/user-attachments/assets/c32af12b-2213-4632-b867-86c86d9456db" />
+</p>
+
+Algebraicamente el determinante y la traza de "D" son iguales que el determinante y al traza de "M". Debido a eso:
+
+<p align="center">
+   <img height="80" alt="image" src="https://github.com/user-attachments/assets/8163112b-d344-4753-9b3a-97b0dd31db8a" />
+</p>
+
+Finalmente se realiza la supresión de "No Máximos".
+
+
+# 3. Operador KLT
+
+Está diseñado para encontrar puntos que luego puendan seguirse en una imagen a la siguiente. En un video, entre 2 fotogramas cercanos, los puntos se mueven poco. 
+
+Es parecido a Harris ya que los keypoints usados son aquellos que presentan una variación fuerte de intensidad en dos direcciones.
+
+KLT en vez de usar la función "R", usa diréctamente los autovalores de "M" y acepta un punto si $min(\lambda_1,\lambda_2) > threshold$. Esto obliga a que las dos direcciones sean "buenas".
+
+Usar los autovalores, en vez de usar la aproximación "R", da un mejor comportamiento bajo deformación afín.
+
 
 
 # 1. SIFT
