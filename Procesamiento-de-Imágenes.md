@@ -22,6 +22,7 @@
    - [4.2. Derivada](#42-Derivada)
    - [4.3. Gradiente](#43-Gradiente)
    - [4.4. Laplaciana](#44-Laplaciana)
+   - [4.5. Algoritmo de Canny](#45-Algoritmo-de-Canny)
 
 
 
@@ -313,7 +314,7 @@ Como es muy sensible al ruido, se suavizaa y se encuentran discontinuidades medi
    <img height="225" alt="image" src="https://github.com/user-attachments/assets/857c2349-9d65-491f-aff7-adfbf2426c39" />
 </p>
 
-LoG no es separable y es costoso computacionalmente. Debido a eso existe una aproximación restando 2 gaussianas (DoG).
+LoG no es separable y es costoso computacionalmente. Debido a eso existe una aproximación restando 2 gaussianas (DoG). El ratio $\sigma_1 / \sigma_2 = 1.6$ es la mejor aproximación del LoG.
 
 <p align="center">
    <img width="328" height="256" alt="image" src="https://github.com/user-attachments/assets/8bac5495-42fc-4585-b556-60ec9d5d4d19" />
@@ -324,6 +325,9 @@ Dominio Frecuencial:
 <p align="center">
    <img height="75" alt="image" src="https://github.com/user-attachments/assets/62d7bdff-9df2-4d13-b0bb-1a919651eb8c" />
 </p>
+
+
+## 4.5. Algoritmo de Canny
 
 
 # [Bibliografía](https://github.com/user-attachments/files/25095445/Tema.5.pdf)
