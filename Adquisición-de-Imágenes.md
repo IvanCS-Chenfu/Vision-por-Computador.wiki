@@ -196,6 +196,30 @@ Características a Tener en Cuenta: Control de disparo, Velocidad de Obturación
   <img height="300" alt="image" src="https://github.com/user-attachments/assets/07d862e6-3ed1-4e41-a2c1-36be734030dc" />
 </p>
 
+- Obturador (Shutter): Muchas veces, cuando se toma una foto, la cámara no emplea todo el tiempo para tomar una foto, si no un pequeño instante. Eso es debido a que si hay un objeto en movimiento y la cámara emplea mucho tiempo en obtener la información del entorno, el objeto en movimiento saldrá movido.
+
+<p align="center">
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/77c4e82a-1321-4620-af24-78a76c0796de" />
+</p>
+
+Esta es la gráfica de tiempo de un video a 25 fps.
+
+<p align="center">
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/e005e08c-363c-477b-b644-325271389881" />
+</p>
+
+- Apertura (número F): cuanto menor sea el número (denominador mayor), menor será la apertura.
+
+<p align="center">
+   <img width="829" height="100" alt="image" src="https://github.com/user-attachments/assets/24da82ed-9de1-440f-a985-fc34d9ffeb1a" />
+</p>
+
+- ISO (ganancia de los sensores): Subir el ISO aumenta la ganancia del sensor haciendo que se vea más los puntos de más luz. También amplifica imperfecciones.
+
+<p align="center">
+   <img height="275" alt="image" src="https://github.com/user-attachments/assets/b9463d7e-77d7-41f8-a965-1f672c814fb7" />
+</p>
+
 ### 4.3.1. CCD (Charge Coupled Device)
 - Funcionamiento: Tiene elementos fotosensibles capaces de acumular carga eléctrica en función de la cantidad de luz que reciben. Estos elementos también actúan como registros, es decir, a parte de actuar como sensor, guardan la información. Las cámaras matriciales tienen una relación o 4:3 o 16:9 (normalmente 16:9).
 
@@ -237,6 +261,8 @@ sensor (control de luminosidad, contraste, conversor analógico digital).
 <p align="center">
   <img height="250" alt="image" src="https://github.com/user-attachments/assets/1de1d4f5-1371-4fcb-9dcf-b70895fb3f2a" />
 </p>
+
+
 
 ### 4.3.3. Obtención del Color
 - Triple Sensor: Utilizando un prisma, descomponemos la luz en los colores rojo, azul y verde y obtener la información con 3 sensores. Tienen una gran resolución y calidad cromática. Son caras.
