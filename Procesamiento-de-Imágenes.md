@@ -328,6 +328,15 @@ Dominio Frecuencial:
 
 
 ## 4.5. Algoritmo de Canny
+El algoritmo completo sigue estos 3 pasos:
+
+- Cálculo del gradiente (intensidad y dirección): Se calcula el gradiente usando DroG (suavizando y derivando). 
+- Supresión de no-máximos: Se adelgaza utilizando la dirección del gradiente (como se ha explicado anteriormente).
+- Umbralización con histéresis: Se utiliza histéresis ya que queremos los puntos cuyo gradiente sea máximo pero prevenir la desconexión del contorno. Los bordes que superan el umbral fuerte, se mantienen. Los bordes que están entre ambos umbrales pero están conectados a píxeles fuertes, se mantienen. Los píxeles que están entre los dos umbrales pero no se conectan a píxeles fuertes, se eliminan. Los píxeles menores al umbral menor, se eliminan.
+
+<p align="center">
+   <img height="250" alt="image" src="https://github.com/user-attachments/assets/b5378117-f031-4963-8889-063953138641" />
+</p>
 
 
 # [Bibliografía](https://github.com/user-attachments/files/25095445/Tema.5.pdf)
