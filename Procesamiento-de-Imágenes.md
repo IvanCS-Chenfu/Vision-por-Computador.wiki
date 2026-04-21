@@ -80,6 +80,13 @@ La máscara empleada no tiene todas sus celdas iguales, sino que le da más valo
    <img height="225" alt="image" src="https://github.com/user-attachments/assets/a6151b99-2f64-4889-b6bb-b0a8080eac00" />
 </p>
 
+La gaussiana en 2 dimensiones es separable. Esto es útil para reducir el costo.
+
+<p align="center">
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/16831d3c-bb07-4f3e-9244-33b133375cd8" />
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/b235079d-2ad7-41d3-b607-4e1364a8f911" />
+</p>
+
 ### 2.1.3. Filtros Estadísticos
 - Mediana: Colocas tanto un pixel como los de su alrededor de menor a mayor. De esa lista, eliges la del centro.
 
