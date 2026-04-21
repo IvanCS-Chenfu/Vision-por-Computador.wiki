@@ -46,6 +46,29 @@ Queremos obtener un objeto entero. Para ello miremos el valor de grises de un pi
    <img height="100" alt="image" src="https://github.com/user-attachments/assets/033289b2-67c6-4966-932e-19472bb7b6fb" />
 </p>
 
+- Distancia
+   - Euclídea (Norma "$L_2$").
+
+<p align="center">
+  <img width="139" height="142" alt="image" src="https://github.com/user-attachments/assets/e204dd17-7d97-4e5c-92ea-72efafb03819" />
+  <img width="631" height="55" alt="image" src="https://github.com/user-attachments/assets/a736118b-09f8-44f2-b4e6-e2c6d7b2eb28" />
+</p>
+
+   - Manhattan (Normal "$L_1$").
+
+<p align="center">
+   <img width="139" height="142" alt="image" src="https://github.com/user-attachments/assets/5cd2064b-47b8-4fc8-81ec-68424b65d363" />
+   <img width="548" height="54" alt="image" src="https://github.com/user-attachments/assets/96d2fb18-3115-4272-b5ce-4e016380f8d7" />
+</p>
+
+   - Distancia 8 (Normal "$L_\inf$")
+
+<p align="center">
+   <img width="139" height="142" alt="image" src="https://github.com/user-attachments/assets/f669a028-01f1-49d2-bd17-af07ddb73246" />
+   <img width="570" height="54" alt="image" src="https://github.com/user-attachments/assets/bb75fe3b-c452-46c3-b7a1-174a39a38611" />
+</p>
+
+
 - Conectividad: A parte de ser vecinos, dos pixeles están conectados si tienen un valor de gris parecido. Los pixeles en azul son aquellos que tienen un valor de gris parecido.
 
 <p align="center">
