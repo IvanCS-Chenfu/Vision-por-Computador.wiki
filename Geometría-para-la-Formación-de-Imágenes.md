@@ -56,6 +56,7 @@ distintos puntos (objetos) al mismo punto del sensor produciendo un desenfoque.
 
 <p align="center">
    <img height="250" alt="image" src="https://github.com/user-attachments/assets/e7a1cfb1-32eb-4a07-8ecc-f63c9de2ced5" />
+   <img height="250" alt="image" src="https://github.com/user-attachments/assets/5e6cfce6-df8f-419f-9b3b-7182ea047a94" />
 </p>
 
    - Ventajas: Modelo simple que enfoca toda la escena.
