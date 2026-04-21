@@ -98,7 +98,7 @@ Detecta puntos clave (keypoints) en una imagen y los describe de manera que sean
 SIFT detecta puntos y los describe.
 
 ## 4.2. Funcionamiento
-1. Crea múltiples versiones suavizadas de la imagen usando filtros Gaussianos.
+1. Crea múltiples versiones suavizadas de la imagen usando filtros Gaussianos. Cada imagen tiene una $\sigma$ mayor.
 
 $$
 L(x,y,\sigma) = G(x,y,\sigma) *  I(x,y)
@@ -108,11 +108,22 @@ $$
 - $G$: es el kernel gaussiano.
 - $I$: es la imagen.
 
-2. En vez de usar el Laplaciano (costoso), SIFT utiliza la aproximación DoG permitiendo detectar extremos (máximos y mínimos locales).
+2. Cada 8 imágenes filtradas se reduce la resolución de la imagen y se vuelve a repetir formando una pirámida de escalas en la que cada octava tiene la misma resolución (mismo número de píxeles). La última imagen de una octava y la primera de la siguiente son la misma imágen pero cambiando solamente su resolución.
+
+<p align="center">
+   <img height="375" alt="image" src="https://github.com/user-attachments/assets/ef9309e9-1cfd-4ae9-b2a2-51636b6c7d9c" />
+   <img height="400" alt="image" src="https://github.com/user-attachments/assets/f2d0347e-7a9d-4f5e-a471-6e452eec17c2" />
+</p>
+
+3. Para encontrar los blobs, en vez de usar el Laplaciano (costoso), SIFT utiliza la aproximación DoG permitiendo detectar extremos (máximos y mínimos locales).
 
 $$
 DoG = L(x,y,\sigma_1) - L(x,y,\sigma_2)
 $$
+
+<p align="center">
+   <img height="375" alt="image" src="https://github.com/user-attachments/assets/86f0630d-667d-4815-8df9-626902444f47" />
+</p>
 
 Cada pixel se compara con 8 vecinos de la misma escala (misma imagen), 9 vecinos de la escala superior ($\sigma$ mayor) y 9 vecinos de la escala inferior ($\sigma$ menor). Total 26 vecinos. Si es extremo, es candidato a keypoint
 
@@ -120,11 +131,18 @@ Cada pixel se compara con 8 vecinos de la misma escala (misma imagen), 9 vecinos
    <img height="300" alt="image" src="https://github.com/user-attachments/assets/36d8dbd0-f7dc-493e-87cf-a51e0813d6a1" />
 </p>
 
-3. Eliminación de puntos inestables como puntos de bajo contraste y puntos en bordes (utilizando la matriz Hessiana) mejorando la estabilidad y la robusted.
+3. Eliminación de puntos inestables como puntos de bajo contraste y puntos en bordes (utilizando la matriz Hessiana) mejorando la estabilidad y la robusted. Los bordes, al tener solo información en una dirección, son inestables para matching.
 
 4. Asignar la orientación de un entorno. Para ello se emplea el gradiente local (en un entorno) obteniendo bordes, esquinas, texturas, patrones... Se crea un histograma en intervalos de 10º y en cada intervalo (bin) se suma el valor de la magnitud del gradiente (es decir, si un borde está a 15º y la magnitud del gradiente en ese pixel es de 2, se suma 2 al intervalo 10º-20º). Respecto al bin con mayor valor es el que se rota el sistema de referencia local y se calculan los descriptores relativos a dicha orientación.
 
-5. Se contruye el vector del descripto de 128 dimensiones. Se toma una ventana 16 x 16 y se divide en 4 x 4 subregiones. En cada subregión se calcula un histograma de 8 orientaciones (4 x 4 x 8 = 128).
+5. Se toma una región alrededor del keypoint (normalmente de 16 x 16) y se divide en 4 x 4 celdas. En cada subregión se calcula un histograma de 8 orientaciones (4 x 4 x 8 = 128 dimesiones).
+
+<p align="center">
+   <img height="200" alt="image" src="https://github.com/user-attachments/assets/ed4994ac-43eb-4544-9809-1fa243430e3e" />
+   <img height="200" alt="image" src="https://github.com/user-attachments/assets/55981302-bef5-4fc0-ba8f-8c710c51999b" />
+</p>
+
+6. Finalmente el descriptor se normaliza para dar invarianza a la iluminación.
 
 # 5. SURF
 ## 5.1. Introducción
