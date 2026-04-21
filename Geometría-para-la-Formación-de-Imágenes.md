@@ -81,7 +81,7 @@ $$
    <img height="300" alt="image" src="https://github.com/user-attachments/assets/8e9dbb34-a307-4509-8456-a533f9c514ae" />
 </p>
 
-Es muy complicado que todos los haces incidan en el mismo punto. Sin embargo, no es necesario, ya que al tener un sensor discreto (píxeles), mientras el círculo de confusión esté dentro del mismo píxel, no existirá desenfoque.
+Es muy complicado que todos los haces incidan en el mismo punto. Sin embargo, no es necesario, ya que al tener un sensor discreto (píxeles), mientras el círculo de confusión esté dentro del mismo píxel, no existirá desenfoque. Debido a esto existe la profundidad de campo.
 
 <p align="center">
    <img height="250" alt="image" src="https://github.com/user-attachments/assets/d8764b2f-d588-41b7-b8cf-b86bfd77361a" />
@@ -91,14 +91,21 @@ Es muy complicado que todos los haces incidan en el mismo punto. Sin embargo, no
 
 <p align="center">
   <img height="200" alt="image" src="https://github.com/user-attachments/assets/f89fa8d0-dbcf-4dc8-b867-d15e8dd736cb" />
+  <img height="200" alt="image" src="https://github.com/user-attachments/assets/370a6b54-6c57-43a2-9262-fd96f4954fab" />
 </p>
 
 - Profundidad de Campo: una cámara no solo enfoca bien un plano del espacio, también suele enfocar bien cierto espacio anterior y posterior al objeto. La profundidad de campo es el área de delante y de detrás del objeto en el cual se observan las cosas enfocadas. Depende de la distancia de enfoque, la apertura de la lente y del sensor de la cámara.
 
-- Apertura: Determina la cantidad de luz que entra en la cámara (iris).
+- Apertura: Determina la cantidad de luz que entra en la cámara (iris). 
 
 <p align="center">
    <img height="175" alt="image" src="https://github.com/user-attachments/assets/370e9d98-086c-4c53-a2f6-7939f2095758" />
+</p>
+
+Cuanto mayor sea la apertura, más luz entra (mejora la imagen), pero el círculo de confusión aumenta, purdendo producir desenfoque.
+
+<p align="center"> 
+   <img height="315" alt="image" src="https://github.com/user-attachments/assets/dd6cf915-3aa7-45e1-a603-9525f27aad3b" />
 </p>
 
 
