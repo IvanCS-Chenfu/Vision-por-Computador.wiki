@@ -1,4 +1,7 @@
 # Índice
+- [1. Introducción](#1-Introducción)
+- [2. Detector de Harris](#2-Detector-de-Harris)
+
 - [1. SIFT](#1-SIFT)
 - [2. SURF](#2-SURF)
 - [3. FAST Corner](#3-FAST-Corner)
@@ -6,6 +9,22 @@
 - [5. ORB](#5-ORB)
 - [6. Emparejamiento](#6-Emparejamiento)
 - [7. Estéreo](#7-Estéreo)
+
+# 1. Introducción
+Los keypoints son puntos clave de la imágen (esquinas, blobs...). No solo es necesario saber donde estan (Detección) si no también describirlos (cómo es su entorno) para poder relacionarlos. Estas descripciones deberían ser invariantes.
+
+<p align="center">
+   <img height="125" alt="image" src="https://github.com/user-attachments/assets/5184d707-6eba-4c6c-beb4-637ddf9e7e26" />
+</p>
+
+En las predicciones, como cualquier predicción, tiene su matriz de confusión, es decir, existen falsos positivos (puntos detectados como keypoints que no son keypoints) y falsos negativos (puntos keypoints no detectados).
+
+Los descriptores debern ser invariantes a la iluminación (brillo y contraste) y al punto de vista (escala, rotación, distorsión...). También deben ser eficientes.
+
+
+# 2. Detector de Harris
+
+El detector de harris es un detector de keypoints (aunque no los describe). Es simple, eficiente y robusto al ruido. Aunque es invariante a la rotación y al brillo, no lo es en cuanto a la escala.
 
 # 1. SIFT
 ## 1.1. Introducción
