@@ -276,7 +276,7 @@ Tipos de Máscara Gradiente: Relación inmunidad ante el ruido, coste computacio
 
 <p align="center">
    <img height="225" alt="image" src="https://github.com/user-attachments/assets/91b5d66b-bd9e-4dd3-ae0a-ee01c75986af" />
-   <img height="225" alt="image" src="https://github.com/user-attachments/assets/94e838e0-4aad-44fc-b71d-c278b7ad4bfb" />
+   <img height="175" alt="image" src="https://github.com/user-attachments/assets/94e838e0-4aad-44fc-b71d-c278b7ad4bfb" />
    <img height="175" alt="image" src="https://github.com/user-attachments/assets/9d1fd656-2942-4b3f-87e8-760d28b44a03" />
 </p>
 
