@@ -61,7 +61,7 @@ Queremos obtener un objeto entero. Para ello miremos el valor de grises de un pi
    <img width="548" height="54" alt="image" src="https://github.com/user-attachments/assets/96d2fb18-3115-4272-b5ce-4e016380f8d7" />
 </p>
 
-   - Distancia 8 (Normal " $L_\inf$ ")
+   - Distancia 8 (Normal " $L_{\infty}$ ")
 
 <p align="center">
    <img width="139" height="142" alt="image" src="https://github.com/user-attachments/assets/f669a028-01f1-49d2-bd17-af07ddb73246" />
