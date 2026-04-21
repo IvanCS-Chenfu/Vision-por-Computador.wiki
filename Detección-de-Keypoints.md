@@ -2,14 +2,13 @@
 - [1. Introducción](#1-Introducción)
 - [2. Detector de Harris](#2-Detector-de-Harris)
 - [3. Operador KLT](#3-Operador-KLT)
-
-- [1. SIFT](#1-SIFT)
-- [2. SURF](#2-SURF)
-- [3. FAST Corner](#3-FAST-Corner)
-- [4. BRIEF](#4-BRIEF)
-- [5. ORB](#5-ORB)
-- [6. Emparejamiento](#6-Emparejamiento)
-- [7. Estéreo](#7-Estéreo)
+- [4. SIFT](#4-SIFT)
+- [5. SURF](#5-SURF)
+- [6. FAST Corner](#6-FAST-Corner)
+- [7. BRIEF](#7-BRIEF)
+- [8. ORB](#8-ORB)
+- [9. Emparejamiento](#9-Emparejamiento)
+- [10. Estéreo](#10-Estéreo)
 
 # 1. Introducción
 Los keypoints son puntos clave de la imágen (esquinas, blobs...). No solo es necesario saber donde estan (Detección) si no también describirlos (cómo es su entorno) para poder relacionarlos. Estas descripciones deberían ser invariantes.
@@ -90,14 +89,14 @@ Usar los autovalores, en vez de usar la aproximación "R", da un mejor comportam
 
 
 
-# 1. SIFT
-## 1.1. Introducción
+# 4. SIFT
+## 4.1. Introducción
 El algoritmo SIFT (Scale-Invariant Feature Transform) es un algoritmo de detección y descripción de características locales en imágenes.
 
 Detecta puntos clave (keypoints) en una imagen y los describe de manera que sean invariantes a escala, rotación, cambios de iluminación y perspectiva.
 
 
-## 1.2. Funcionamiento
+## 4.2. Funcionamiento
 1. Crea múltiples versiones suavizadas de la imagen usando filtros Gaussianos.
 
 $$
@@ -126,13 +125,13 @@ Cada pixel se compara con 8 vecinos de la misma escala (misma imagen), 9 vecinos
 
 5. Se contruye el vector del descripto de 128 dimensiones. Se toma una ventana 16 x 16 y se divide en 4 x 4 subregiones. En cada subregión se calcula un histograma de 8 orientaciones (4 x 4 x 8 = 128).
 
-# 2. SURF
-## 2.1. Introducción
+# 5. SURF
+## 5.1. Introducción
 El algoritmo SURF (Speed-Up Robust Features) es un algoritmo de detección y descripción de características locales en imágenes.
 
 El objetivo es lograr una alternativa más rápida que SIFT manteniendo robustez a escala y rotación.
 
-## 2.2. Funcionamiento
+## 5.2. Funcionamiento
 1. En lugar de unsar DoG, se usa la matriz Hessiana
 
 $$
@@ -213,13 +212,13 @@ Esto da varios vectores "gradiente". Se elegirá la dirección dominante realiza
    <img height="300" alt="image" src="https://github.com/user-attachments/assets/23042d58-26c2-4f74-b626-9ce3169fe60f" />
 </p>
 
-# 3. FAST Corner
-## 3.1. Introducción
+# 6. FAST Corner
+## 6.1. Introducción
 El algoritmo FAST (Features from Accelerated Segment Test) es un algoritmo de detección de esquinas extremadamente rápido.
 
 Es muy útil para tiempo real debido a su bajo coste computacional, su velocidad y a la posibilidad de ejecutarlo en un hardware limitado.
 
-## 3.2. Funcionamiento
+## 6.2. Funcionamiento
 1. Se consideran 16 pixeles alrededor de un pixel formando un círculo de radio 3.
 
 <p align="center">
@@ -235,13 +234,13 @@ Es muy útil para tiempo real debido a su bajo coste computacional, su velocidad
 </p>
 
 
-# 4. BRIEF
-## 4.1. Introducción
+# 7. BRIEF
+## 7.1. Introducción
 El algoritmo BRIEF (Binary Robust Independent Elementary Features) es un descriptor binario el cual se crea extremadamente rápido. Es muy útil para matching.
 
 En SURF y SIFT los descriptores son muy grandes y están hechos de flotantes. Esto es costoso, por lo que BRIEF utiliza comparaciones binarias en lugar de valores continuos.
 
-## 4.2. Funcionamiento
+## 7.2. Funcionamiento
 1. Selecciona una ventana alrededor del keypoint (por ejemplo de 31 x 31).
 
 2. Si $p_i$ es el pixel "i", se hacen parejas de pixeles por toda la región. Por ejemplo: $p_1$ con $p_2$, $p_4$ con $p_5$...
@@ -250,13 +249,13 @@ En SURF y SIFT los descriptores son muy grandes y están hechos de flotantes. Es
 
 4. Haciendo "N" comparaciones tenemos un vector de "N" bits con el cual se puede hacer un buen matching utilizando la "Distancia Hamming".
 
-# 5. ORB
-## 5.1. Introducción
+# 8. ORB
+## 8.1. Introducción
 El algoritmo ORB (Oriented FAST and Rotated BRIEF) es un algoritmo de detección y descripción de características locales en imágenes.
 
 Combina la velocidad de FAST y BRIEF, dando invariancia de rotación a BRIEF. Da una buena aproximación a incariancia a escala y devuelve un descriptor binario eficiente.
 
-## 5.2. Funcionamiento
+## 8.2. Funcionamiento
 1. Utiliza FAST para detectar esquinas. Como FAST no es invariante a escala ni orientación, ORB añade mejoras.
 
 2. ORB construye una pirámide de imágenes (va reduciendo la imagen en cada nivel). Esto lo vuelve invariante a escala.
@@ -277,8 +276,8 @@ Combina la velocidad de FAST y BRIEF, dando invariancia de rotación a BRIEF. Da
 
 5. Cada keypoint en ORB tiene los siguientes datos: posición, escala (nivel de la pirámide), orientación, y descriptor binario de 256 bits (normalmente).
 
-# 6. Emparejamiento
-## 6.1. Fuerza Bruta
+# 9. Emparejamiento
+## 9.1. Fuerza Bruta
 1. Obtiene descriptores y keypoints utilizando algún método (ORB o SIFT)
 
 2. BFMatcher (Brute Force) compara cada descriptor de una imagen con todos los descriptores de la otra imagen.
@@ -287,13 +286,13 @@ Combina la velocidad de FAST y BRIEF, dando invariancia de rotación a BRIEF. Da
 
 4. Finalmente se ordenan los matches por menor distancia. Estos matches tienen los índices de los descriptores de cada imagen (que también corresponden con los índices de los keypoints de cada imagen).
 
-## 6.2. Fuerza Bruta KNN
+## 9.2. Fuerza Bruta KNN
 Es igual al anterior pero en vez de que cada match sea entre 2 descirptores cuyas distancias sean mínimas, cada descriptor tiene 2 matches (los 2 cuyas distancias sean menores). De ambos se comprueba si su distancia es muy diferente. En el caso de que la distancia entre el más cercano y el segundo sean parecidas, ese no será un buen match.
 
-## 6.3. FLANN
+## 9.3. FLANN
 En vez de comparar todo con todo, FLANN hace una búsqueda aproximada de vecinos (ANN: Approximate Nearest Neighbors). Es más rápido.
 
-## 6.4. Homografía
+## 9.4. Homografía
 A parte de existir un parecido el cuanto a descriptores, los keypoints deberán estar situados geometricamente de forma parecida en ambas imagenes (ya que si en la imagen se repiten patrones en varios sitios, los descriptores pueden ser iguales). Estos keypoints deberán seguir una homografía.
 
 RANSAC (Random Sample Consensus) hace lo siguiente:
@@ -306,8 +305,8 @@ RANSAC (Random Sample Consensus) hace lo siguiente:
 7. Se queda con la H que tenga más inliers (matches que cumplen la homografía).
 
 
-# 7. Estéreo
-## 7.1. Geometría Epipolar
+# 10. Estéreo
+## 10.1. Geometría Epipolar
 Cuando realizas 2 imagenes del mismo objeto trasladando la cámara (puede haber rotación pero tiene que haber obligatoriamente traslación).
 
 Cuando tienes dos cámaras (o una cámara movida a otra posición), un punto 3D "X" proyecta a:
@@ -394,7 +393,7 @@ z \\
 $$
 
 
-## 7.2. Disparidad
+## 10.2. Disparidad
 Para obtener una disparidad buena sin mucho problema, las cámaras deben estar paralelas, es decir, las lineas epipolares deben ser horizontales.
 
 Esto da una disparidad de la siguiente manera:
@@ -415,7 +414,7 @@ $$
 Las cámaras deberán estar calibradas y rectificadas para no complicar los cálculos.
 
 
-### 7.2.1. Block Matching
+### 10.2.1. Block Matching
 En StereoBM para cada pixel "p(x,y)" se da una función de coste que depende de la disparidad (d). Esta función de coste compara las intensidades en un entorno del pixel en cada imagen. Se realizará esto para varios valores de "d" y el valor de "d" cuyo coste sea menor, esa será la disparidad de dicho píxel.
 
 $$
@@ -424,7 +423,7 @@ $$
 
 En el código, el valor de ```numDisparities``` debe ser múltiplo de 16, e indica cuantos valores de "d" va a utilizar para la función de coste.
 
-### 7.2.2. Semi Global Block Matching
+### 10.2.2. Semi Global Block Matching
 En StereoSGBM, se intenta minimizar la energía en vez del coste. Esta energía depende del coste y depende de si hay mucha diferencia en la disparidad de dicho pixel (p) con la disparidad de sus vecinos (q). Si la disparidad es igual no habrá penalización, si la disparidad es parecidad habrá un poco de penalización (P1), y si la disparidad es totalmente diferente la penalización será muy alta (P2).
 
 $$
