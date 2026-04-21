@@ -26,11 +26,17 @@ Los descriptores debern ser invariantes a la iluminación (brillo y contraste) y
 
 El detector de harris es un detector de keypoints (aunque no los describe). Es simple, eficiente y robusto al ruido. Aunque es invariante a la rotación y al brillo, no lo es en cuanto a la escala.
 
+Harris utiliza ventana "W" para saber si es una región plana (zona uniforme, al desplazar la ventana a penas cambia la intensidad), un borde (al desplazarla sobre un eje, cambia mucho la intensidad pero en el otro eje no), o una esquina (hay cambio fuerte en ambas direcciones).
+
+<img width="1140" height="417" alt="image" src="https://github.com/user-attachments/assets/e8d6fdde-6548-4b78-abb7-5089ffc588df" />
+
+
 # 1. SIFT
 ## 1.1. Introducción
 El algoritmo SIFT (Scale-Invariant Feature Transform) es un algoritmo de detección y descripción de características locales en imágenes.
 
 Detecta puntos clave (keypoints) en una imagen y los describe de manera que sean invariantes a escala, rotación, cambios de iluminación y perspectiva.
+
 
 ## 1.2. Funcionamiento
 1. Crea múltiples versiones suavizadas de la imagen usando filtros Gaussianos.
