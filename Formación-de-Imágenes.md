@@ -1145,8 +1145,7 @@ Z
 x \\
 y \\
 1
-\end{bmatrix}
-=
+\end{bmatrix} =
 \begin{bmatrix}
 f & 0 & 0 & 0 \\
 0 & f & 0 & 0 \\
