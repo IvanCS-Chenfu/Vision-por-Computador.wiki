@@ -143,7 +143,7 @@ pero no estudiaremos cómo se calcula el color del píxel.
 
 ---
 
-**Insertar imagen del PDF, página 3: esquema de formación de imagen y distinción entre problema geométrico y problema radiométrico.**
+<img width="563" height="331" alt="image" src="https://github.com/user-attachments/assets/069b1d1b-8ceb-44b5-abee-4d7634dada47" />
 
 ---
 
