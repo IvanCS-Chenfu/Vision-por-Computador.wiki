@@ -1,6 +1,4 @@
-# Reconstrucción 3D desde múltiples vistas
-
-## Índice
+# Índice
 
 - [1. Planteamiento general de la reconstrucción 3D](#1-planteamiento-general)
 
@@ -56,8 +54,8 @@
 
 - [16. Resumen final](#16-resumen-final)
 
-<a id="1-planteamiento-general"></a>
-## 1. Planteamiento general de la reconstrucción 3D
+
+# 1. Planteamiento general de la reconstrucción 3D
 
 La formación de imágenes estudia cómo un punto tridimensional de la escena acaba proyectándose sobre un píxel de la imagen. En el modelo de cámara pinhole, ese proceso se expresa de forma compacta como:
 
@@ -100,12 +98,13 @@ En todos los casos, aparecen dos problemas principales:
 
 La correspondencia y la triangulación están profundamente relacionadas. Si la correspondencia es incorrecta, la triangulación genera un punto 3D que realmente no existe en la escena.
 
-**Imagen sugerida: esquema de dos imágenes con un punto 3D y sus dos proyecciones en correspondencia, indicando que ambas proyecciones proceden del mismo punto físico.**
+---
+
+<img width="662" height="245" alt="image" src="https://github.com/user-attachments/assets/e9a5a9c8-9e16-4567-be96-959eef7aaed0" />
 
 ---
 
-<a id="2-triangulacion-ideal"></a>
-## 2. Triangulación en configuración estéreo ideal
+# 2. Triangulación en configuración estéreo ideal
 
 La configuración estéreo más sencilla es la configuración ideal o rectificada. En ella se asume que:
 
@@ -126,10 +125,13 @@ $$
 
 Esta última propiedad es muy importante, porque reduce la búsqueda de correspondencias de un problema 2D a un problema 1D: para buscar el punto correspondiente en la imagen derecha, no hace falta explorar toda la imagen, sino únicamente la misma fila.
 
-**Imagen sugerida: configuración estéreo ideal con dos cámaras paralelas, baseline $b$, punto 3D $X$ y proyecciones $x_l$ y $x_r$.**
+---
 
-<a id="21-relacion-sistemas-referencia"></a>
-### 2.1. Relación entre los sistemas de referencia de las cámaras
+<img width="849" height="521" alt="image" src="https://github.com/user-attachments/assets/355fea41-0d90-4e29-9c52-d1193d7a5a31" />
+
+---
+
+## 2.1. Relación entre los sistemas de referencia de las cámaras
 
 Sea $X_l$ un punto 3D expresado en el sistema de coordenadas de la cámara izquierda:
 
