@@ -239,7 +239,7 @@ donde:
 - $(c_x,c_y)$ equivalen al punto principal.
 - $\gamma$ representa el skew o falta de perpendicularidad entre los ejes de la imagen.
 
-En el PDF se utiliza la notación:
+Nosotros utilizaremos la notación:
 
 $$
 K =
@@ -285,6 +285,10 @@ $$
 y transforma puntos 3D homogéneos del mundo en puntos 2D homogéneos de la imagen.
 
 Este modelo coincide con el que ya se explica en la sección [8. Modelo completo de cámara](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Formaci%C3%B3n-de-Im%C3%A1genes#8-modelo-completo-de-cámara).
+
+---
+
+<img width="1248" height="567" alt="image" src="https://github.com/user-attachments/assets/54ab5116-1c12-4796-9d1f-f41b64731d0f" />
 
 ---
 
