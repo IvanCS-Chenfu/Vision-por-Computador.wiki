@@ -2285,7 +2285,7 @@ $$
 P = K[R|t]
 $$
 
-se llama **matriz de proyección de la cámara**.
+se llama matriz de proyección de la cámara.
 
 Tiene tamaño:
 
@@ -2337,9 +2337,9 @@ Esta es una de las ecuaciones más importantes de la geometría de cámaras.
 
 ---
 
-**Insertar imagen del PDF, página 67: modelo completo de cámara con K, R, t y matriz de proyección P = K[R|t].**
+<img width="1111" height="552" alt="image" src="https://github.com/user-attachments/assets/73b35a24-f4c5-4e07-a53f-e7be8eff6088" />
 
-**Insertar imagen del PDF, página 68: modelo de cámara en acción, desde sistema mundo hasta imagen en píxeles.**
+<img width="1210" height="424" alt="image" src="https://github.com/user-attachments/assets/87d67a32-c6c7-4d22-b18f-2db019f2ec69" />
 
 ---
 
@@ -2355,8 +2355,7 @@ $$
 u \\
 v \\
 1
-\end{bmatrix}
-=
+\end{bmatrix} =
 P
 \begin{bmatrix}
 X_W \\
