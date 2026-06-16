@@ -83,8 +83,6 @@ En esta página se utilizarán conceptos matemáticos ya explicados en la págin
 - [Transformación afín](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n#63-transformaci%C3%B3n-af%C3%ADn)
 - [Homografía](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n#64-homograf%C3%ADa)
 
-La idea de esta hoja no es repetir toda la teoría matemática de esas transformaciones, sino utilizarlas para construir el modelo geométrico de una cámara.
-
 ---
 
 # 1. Qué significa formar una imagen
