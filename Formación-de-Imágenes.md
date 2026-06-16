@@ -188,7 +188,7 @@ El proceso completo se puede dividir en tres transformaciones geométricas:
 
 ---
 
-**Insertar imagen del PDF, página 8: proceso geométrico completo con las tres transformaciones 3D→3D, 3D→2D y 2D→2D.**
+<img width="1235" height="419" alt="image" src="https://github.com/user-attachments/assets/205f767d-af5d-4930-856b-94f3ff71efa1" />
 
 ---
 
