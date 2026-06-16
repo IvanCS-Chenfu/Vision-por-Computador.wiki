@@ -1014,11 +1014,9 @@ Esto representa todos los puntos 3D posibles que se proyectan en ese punto de im
 
 ---
 
-**Insertar imagen del PDF, página 55: proyección inversa 2D→3D como recta que pasa por el centro óptico.**
+<img width="1155" height="306" alt="image" src="https://github.com/user-attachments/assets/49bd0512-648a-480d-8e5d-1f2ca4d4af8b" />
 
-**Insertar imagen del PDF, página 56: parametrización del rayo usando k o usando Z.**
-
-**Insertar imagen del PDF, página 57: ejemplo numérico de rayo de proyección con f = 3·10⁻³ m.**
+<img width="694" height="361" alt="image" src="https://github.com/user-attachments/assets/d51c1652-090b-4926-b9b1-046d205b9053" />
 
 ---
 
