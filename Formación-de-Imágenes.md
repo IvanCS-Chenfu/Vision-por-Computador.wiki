@@ -573,9 +573,7 @@ r_{31} & r_{32} & r_{33} & t_z \\
 \end{bmatrix}
 $$
 
-Esta matriz $D$ será uno de los bloques principales del modelo completo de cámara.
-
-En el PDF se usa para pasar de mundo a cámara antes de aplicar el modelo pinhole.
+Esta matriz $D$ será uno de los bloques principales del modelo completo de cámara. Se usa para pasar de mundo a cámara antes de aplicar el modelo pinhole.
 
 ---
 
