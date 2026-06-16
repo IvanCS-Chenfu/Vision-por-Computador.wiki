@@ -503,19 +503,17 @@ significa que primero se reorienta el punto mediante $R$ y después se traslada 
 
 Desde el punto de vista de visión por computador, esta operación es una transformación de coordenadas: no se está moviendo físicamente el punto de la escena, sino cambiando el sistema desde el que se expresan sus coordenadas.
 
-Para la explicación matemática de rotaciones, traslaciones y [transformaciones homogéneas 3D](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n#56-matrices-homog%C3%A9neas-en-3d)
-
-
 
 ---
 
-**Insertar imagen del PDF, página 21: matriz de rotación del sistema mundo al sistema cámara y relación con yaw, pitch y roll.**
-
-**Insertar imagen del PDF, página 22: transformación de un punto del sistema mundo al sistema cámara usando R y t.**
+<img width="759" height="453" alt="image" src="https://github.com/user-attachments/assets/1f7420df-f3ee-4fd0-a6d8-6bb3f6bf03d4" />
 
 ---
 
 # 4.3 Forma homogénea
+
+Para que el sistema sea lineal, se utilizan [transformaciones homogéneas 3D](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n#56-matrices-homog%C3%A9neas-en-3d).
+
 
 En coordenadas homogéneas, la transformación:
 
