@@ -298,7 +298,7 @@ El modelo pinhole ideal supone que los rayos se proyectan perfectamente según l
 
 Por eso, además de estimar $K$, $R$ y $t$, en calibración real también se estiman parámetros de distorsión.
 
-El PDF se centra especialmente en la **distorsión radial**, que es una de las más importantes en visión por computador.
+Nos centraremos especialmente en la **distorsión radial**, que es una de las más importantes en visión por computador.
 
 ---
 
@@ -386,7 +386,7 @@ $$
 (u_d,v_d)
 $$
 
-entonces el PDF expresa la distorsión radial en píxeles como:
+entonces se expresa la distorsión radial en píxeles como:
 
 $$
 u_d = u + (u-u_0)\delta_r
@@ -410,6 +410,10 @@ Aquí:
 - $\delta_r$ controla cuánto se desplaza el punto.
 
 Esta formulación es importante porque, en la práctica, lo único que observamos en una imagen real son los píxeles distorsionados $(u_d,v_d)$.
+
+---
+
+<img width="360" height="623" alt="image" src="https://github.com/user-attachments/assets/f7d789bc-af33-4a74-9703-7e6b69b48ad9" />
 
 ---
 
@@ -447,9 +451,13 @@ Visualmente parece que la imagen se comprime hacia el centro.
 
 ---
 
+<img width="469" height="223" alt="image" src="https://github.com/user-attachments/assets/e5346803-11e9-4447-b238-0b3e8161926b" />
+
+---
+
 ## 2.5 La distorsión no es una homografía
 
-Una idea clave del PDF es que casi todas las transformaciones del modelo de cámara pueden expresarse mediante matrices homogéneas o transformaciones proyectivas, excepto la distorsión de lente.
+Una idea clave es que casi todas las transformaciones del modelo de cámara pueden expresarse mediante matrices homogéneas o transformaciones proyectivas, excepto la distorsión de lente.
 
 La cadena ideal:
 
@@ -487,7 +495,7 @@ Esta idea conecta directamente con la explicación de homografías en [6. Homogr
 
 # 3. Cámara calibrada y cámara no calibrada
 
-El PDF distingue entre cámara calibrada y cámara no calibrada.
+Hay que distinguir entre cámara calibrada y cámara no calibrada.
 
 ---
 
@@ -557,7 +565,7 @@ $$
 
 # 4. Procedimiento general de calibración
 
-El procedimiento general de calibración descrito en el PDF se basa en obtener correspondencias entre puntos 3D conocidos y sus proyecciones 2D en la imagen.
+El procedimiento general de calibración se basa en obtener correspondencias entre puntos 3D conocidos y sus proyecciones 2D en la imagen.
 
 Es decir, se necesitan pares:
 
@@ -571,6 +579,10 @@ donde:
 - $m_i'$ es su proyección observada en la imagen.
 
 El objetivo es encontrar los parámetros del modelo de cámara que mejor explican esas correspondencias.
+
+---
+
+<img width="1268" height="367" alt="image" src="https://github.com/user-attachments/assets/b31e297e-43db-4e31-8168-7f991c19f155" />
 
 ---
 
@@ -609,6 +621,12 @@ Z = 0
 $$
 
 En métodos generales como DLT 3D, los puntos no deben estar todos en un único plano. Sin embargo, el método de Zhang está diseñado precisamente para trabajar con patrones planos observados desde varias posiciones.
+
+---
+
+<img width="422" height="339" alt="image" src="https://github.com/user-attachments/assets/603e633d-b949-40a3-a1ad-8595c5404a6f" />
+
+<img width="636" height="240" alt="image" src="https://github.com/user-attachments/assets/130f7a09-5270-4d1e-a165-e6c5b1a293b3" />
 
 ---
 
@@ -653,6 +671,10 @@ Si todos los puntos aparecen cerca del centro, la calibración no observará suf
 
 ---
 
+<img width="362" height="384" alt="image" src="https://github.com/user-attachments/assets/0befb038-2df5-4d3c-b25b-38690bdd97c3" />
+
+---
+
 ## 4.3 Paso 3: aplicar el modelo de cámara
 
 Una vez obtenidas las correspondencias, se aplica el modelo de cámara:
@@ -675,8 +697,7 @@ P_0 =
 1 & 0 & 0 & 0 \\
 0 & 1 & 0 & 0 \\
 0 & 0 & 1 & 0
-\end{bmatrix}
-=
+\end{bmatrix} =
 [I|0]
 $$
 
