@@ -2491,7 +2491,7 @@ En el esquema final del temario se remarca que la distorsión de lente es la ún
 
 ---
 
-**Insertar imagen del PDF, página 69: modelo completo de cámara incluyendo distorsión radial de lente.**
+<img width="1249" height="564" alt="image" src="https://github.com/user-attachments/assets/d59e9407-6dd2-43b7-b2b8-eb7c05eb6b67" />
 
 ---
 
