@@ -673,9 +673,7 @@ sin arrastrar signos negativos.
 
 ---
 
-**Insertar imagen del PDF, página 6: plano imagen físico detrás del centro óptico, con inversión horizontal y vertical.**
-
-**Insertar imagen del PDF, página 7: plano imagen virtual delante del centro óptico para evitar el cambio de signo.**
+<img width="952" height="483" alt="image" src="https://github.com/user-attachments/assets/773873e7-49fa-4a38-a3eb-c519aa341405" />
 
 ---
 
@@ -736,8 +734,7 @@ m =
 \begin{bmatrix}
 x \\
 y
-\end{bmatrix}
-=
+\end{bmatrix} =
 \begin{bmatrix}
 f\dfrac{X}{Z} \\
 f\dfrac{Y}{Z}
@@ -775,7 +772,7 @@ $$
 Entonces:
 
 $$
-x = 0.003 \frac{0.12}{3}
+x = 0.003 \cdot \frac{0.12}{3}
 $$
 
 $$
@@ -789,7 +786,7 @@ $$
 y:
 
 $$
-y = 0.003 \frac{0.24}{3}
+y = 0.003 \cdot \frac{0.24}{3}
 $$
 
 $$
