@@ -620,7 +620,7 @@ Ese punto $m$ es la proyección de $M$.
 
 ---
 
-**Insertar imagen del PDF, página 5: modelo pinhole de cámara con apertura, sensor y centro de proyección.**
+<img width="775" height="520" alt="image" src="https://github.com/user-attachments/assets/23a08aaf-d2bd-4923-93a0-3004f014b2ef" />
 
 ---
 
