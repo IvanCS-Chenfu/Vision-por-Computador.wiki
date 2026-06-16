@@ -1,58 +1,58 @@
 # Índice
 
-- [1. Planteamiento general de la reconstrucción 3D](#1-planteamiento-general)
+- [1. Planteamiento general de la reconstrucción 3D](#1-Planteamiento-general-de-la-reconstrucción-3D)
 
-- [2. Triangulación en configuración estéreo ideal](#2-triangulacion-ideal)
-  - [2.1. Relación entre los sistemas de referencia de las cámaras](#21-relacion-sistemas-referencia)
-  - [2.2. Proyección en ambas cámaras](#22-proyeccion-ambas-camaras)
-  - [2.3. Interpretación de la disparidad](#23-interpretacion-disparidad)
-  - [2.4. Reconstrucción completa del punto 3D](#24-reconstruccion-completa)
+- [2. Triangulación en configuración estéreo ideal](#2-Triangulación-en-configuración-estéreo-ideal)
+  - [2.1. Relación entre los sistemas de referencia de las cámaras](#21-Relación-entre-los-sistemas-de-referencia-de-las-cámaras)
+  - [2.2. Proyección en ambas cámaras](#22-Proyección-en-ambas-camaras)
+  - [2.3. Interpretación de la disparidad](#23-Interpretación-de-la-disparidad)
+  - [2.4. Reconstrucción completa del punto 3D](#24-Reconstrucción-completa-del-punto-3D)
 
-- [3. Disparidad en píxeles y relación con la matriz intrínseca](#3-disparidad-pixeles-intrinsecos)
+- [3. Disparidad en píxeles y relación con la matriz intrínseca](#3-Disparidad-en-píxeles-y-relación-con-la-matriz-intrínseca)
 
-- [4. Precisión de la triangulación](#4-precision-triangulacion)
-  - [4.1. Efecto de la baseline](#41-efecto-baseline)
+- [4. Precisión de la triangulación](#4-Precisión-de-la-triangulacion)
+  - [4.1. Efecto de la baseline](#41-Efecto-de-la-baseline)
 
-- [5. Triangulación en configuración general](#5-triangulacion-general)
+- [5. Triangulación en configuración general](#5-Triangulación-en-configuración-general)
 
-- [6. Rectificación estéreo](#6-rectificacion-estereo)
+- [6. Rectificación estéreo](#6-Rectificación-estereo)
 
-- [7. El problema de las correspondencias](#7-problema-correspondencias)
+- [7. El problema de las correspondencias](#7-El-problema-de-lascorrespondencias)
 
-- [8. Restricciones para resolver correspondencias](#8-restricciones-correspondencias)
-  - [8.1. Restricción epipolar](#81-restriccion-epipolar)
-  - [8.2. Restricción de disparidad mínima y máxima](#82-restriccion-disparidad-minima-maxima)
-  - [8.3. Continuidad de superficies](#83-continuidad-superficies)
-  - [8.4. Unicidad](#84-unicidad)
-  - [8.5. Ordenación](#85-ordenacion)
+- [8. Restricciones para resolver correspondencias](#8-Restricciones-para-resolver-correspondencias)
+  - [8.1. Restricción epipolar](#81-Restricción-epipolar)
+  - [8.2. Restricción de disparidad mínima y máxima](#82-Restricción-de-disparidad-mínima-y-máxima)
+  - [8.3. Continuidad de superficies](#83-Continuidad-de-superficies)
+  - [8.4. Unicidad](#84-Unicidad)
+  - [8.5. Ordenación](#85-Ordenación)
 
-- [9. Geometría epipolar](#9-geometria-epipolar)
-  - [9.1. Plano epipolar](#91-plano-epipolar)
-  - [9.2. Interpretación geométrica de la línea epipolar](#92-interpretacion-linea-epipolar)
-  - [9.3. Epipolos](#93-epipolos)
-  - [9.4. Epipolos en el infinito](#94-epipolos-infinito)
+- [9. Geometría epipolar](#9-Geometría-epipolar)
+  - [9.1. Plano epipolar](#91-Plano-epipolar)
+  - [9.2. Interpretación geométrica de la línea epipolar](#92-Interpretación-geométrica-de-la-línea-epipolar)
+  - [9.3. Epipolos](#93-Epipolos)
+  - [9.4. Epipolos en el infinito](#94-Epipolos-en-el-infinito)
 
-- [10. Matriz esencial](#10-matriz-esencial)
-  - [10.1. Propiedades de la matriz esencial](#101-propiedades-matriz-esencial)
+- [10. Matriz esencial](#10-Matriz-esencial)
+  - [10.1. Propiedades de la matriz esencial](#101-Propiedades-de-la-matriz-esencial)
 
-- [11. Matriz fundamental](#11-matriz-fundamental)
-  - [11.1. Interpretación de la matriz fundamental](#111-interpretacion-matriz-fundamental)
-  - [11.2. Propiedades de la matriz fundamental](#112-propiedades-matriz-fundamental)
-  - [11.3. Epipolos y matriz fundamental](#113-epipolos-matriz-fundamental)
-  - [11.4. Matriz fundamental en la configuración ideal](#114-matriz-fundamental-configuracion-ideal)
+- [11. Matriz fundamental](#11-Matriz-fundamental)
+  - [11.1. Interpretación de la matriz fundamental](#111-Interpretación-de-la-matriz-fundamental)
+  - [11.2. Propiedades de la matriz fundamental](#112-Propiedades-de-la-matriz-fundamental)
+  - [11.3. Epipolos y matriz fundamental](#113-Epipolos-y-matriz-fundamental)
+  - [11.4. Matriz fundamental en la configuración ideal](#114-Matriz-fundamental-en-la-configuración-ideal)
 
-- [12. Reconstrucción desde dos vistas](#12-reconstruccion-dos-vistas)
+- [12. Reconstrucción desde dos vistas](#12-Reconstrucción-desde-dos-vistas)
 
-- [13. Correlación cruzada normalizada, NCC](#13-ncc)
-  - [13.1. Ventanas de correlación y disparidad](#131-ventanas-correlacion-disparidad)
-  - [13.2. Efecto del tamaño de ventana](#132-efecto-tamano-ventana)
-  - [13.3. Limitaciones de la correlación](#133-limitaciones-correlacion)
+- [13. Correlación cruzada normalizada, NCC](#13-Correlación-cruzada-normalizada-NCC)
+  - [13.1. Ventanas de correlación y disparidad](#131-Ventanas-de-correlación-y-disparidad)
+  - [13.2. Efecto del tamaño de ventana](#132-Efecto-del-tamaño-de-ventana)
+  - [13.3. Limitaciones de la correlación](#133-Limitaciones-de-la-correlación)
 
-- [14. Enfoque global para correspondencias](#14-enfoque-global-correspondencias)
+- [14. Enfoque global para correspondencias](#14-Enfoque-global-para-correspondencias)
 
-- [15. Reconstrucción en zonas sin textura](#15-reconstruccion-zonas-sin-textura)
+- [15. Reconstrucción en zonas sin textura](#15-Reconstrucción-en-zonas-sin-textura)
 
-- [16. Resumen final](#16-resumen-final)
+- [16. Resumen final](#16-Resumen-final)
 
 
 # 1. Planteamiento general de la reconstrucción 3D
