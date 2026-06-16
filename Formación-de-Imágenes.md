@@ -261,8 +261,7 @@ m =
 \begin{bmatrix}
 x \\
 y
-\end{bmatrix}
-=
+\end{bmatrix} =
 \begin{bmatrix}
 f\dfrac{X_C}{Z_C} \\
 f\dfrac{Y_C}{Z_C}
