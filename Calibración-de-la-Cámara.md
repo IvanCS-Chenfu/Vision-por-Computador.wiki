@@ -331,7 +331,7 @@ $$
 r = \sqrt{x^2 + y^2}
 $$
 
-entonces el modelo de distorsión radial utilizado en el PDF es:
+entonces el modelo de distorsión radial utilizado es:
 
 $$
 x_d = (1 + k_1 r^2 + k_2 r^4)x
@@ -723,7 +723,7 @@ $$
 P = K[R|t]
 $$
 
-Por tanto, la notación del PDF:
+Por tanto, la notación:
 
 $$
 P = KP_0D
@@ -846,7 +846,7 @@ $$
 
 a partir de correspondencias entre puntos 3D y puntos 2D.
 
-En el contexto del PDF, el método DLT se usa para calcular:
+El método DLT se usa para calcular:
 
 $$
 P
@@ -1062,7 +1062,7 @@ $$
 P = K[R|t]
 $$
 
-El PDF escribe esta descomposición como:
+Se escribe esta descomposición como:
 
 $$
 P = [KR \quad Kt]
@@ -1130,7 +1130,7 @@ $$
 
 Dependiendo de la convención usada, se puede realizar una factorización tipo RQ, QR o QU para separar una matriz triangular superior y una matriz ortogonal.
 
-En el PDF se propone hacer una factorización QU de:
+Se propone hacer una factorización QU de:
 
 $$
 B^{-1}
@@ -1169,7 +1169,7 @@ La factorización no es completamente única.
 
 Pueden aparecer distintas combinaciones de signos que producen la misma matriz $P$.
 
-Para resolver esta ambigüedad, el PDF indica que se fuerza a que los elementos diagonales de la matriz triangular asociada a $K^{-1}$ sean positivos.
+Para resolver esta ambigüedad, se fuerza a que los elementos diagonales de la matriz triangular asociada a $K^{-1}$ sean positivos.
 
 Esto tiene sentido porque los parámetros focales de la cámara deben ser positivos:
 
@@ -1329,7 +1329,7 @@ Por tanto, el método usa varias homografías para recuperar una única matriz $
 
 # 8. Procedimiento del método de Zhang
 
-El PDF divide el método de Zhang en tres grandes pasos.
+Se divide el método de Zhang en tres grandes pasos.
 
 ---
 
@@ -1363,7 +1363,7 @@ Para cada imagen del patrón:
 2. Se usan todas las homografías para estimar la matriz intrínseca $K$.
 3. Se calcula $R_i$ y $t_i$ para cada imagen.
 
-El PDF resume este paso como una solución cerrada para los parámetros lineales:
+Es una solución cerrada para los parámetros lineales:
 
 $$
 K, [R,t]
@@ -1401,8 +1401,7 @@ $$
 H =
 \begin{bmatrix}
 h_1 & h_2 & h_3
-\end{bmatrix}
-=
+\end{bmatrix} =
 K
 \begin{bmatrix}
 r_1 & r_2 & t
