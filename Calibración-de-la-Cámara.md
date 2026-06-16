@@ -1514,7 +1514,7 @@ Sin embargo, esta estimación no es perfecta.
 
 ## 8.5 Por qué la solución cerrada no es exacta
 
-El PDF destaca dos razones por las que la solución inicial de Zhang no es precisa.
+Hay dos razones por las que la solución inicial de Zhang no es precisa.
 
 ### La matriz R puede no ser perfectamente ortogonal
 
@@ -1590,8 +1590,7 @@ $$
 \begin{bmatrix}
 u_d-u \\
 v_d-v
-\end{bmatrix}
-=
+\end{bmatrix} =
 \begin{bmatrix}
 (u-u_0)r^2 & (u-u_0)r^4 \\
 (v-v_0)r^2 & (v-v_0)r^4
