@@ -1662,9 +1662,13 @@ El objetivo es que los puntos proyectados por el modelo queden lo más cerca pos
 
 ---
 
+<img width="382" height="296" alt="image" src="https://github.com/user-attachments/assets/d29c8010-91fe-43bb-b7bc-839d2662640f" />
+
+---
+
 # 11. Número mínimo de imágenes en Zhang
 
-El PDF analiza cuántas imágenes del patrón son necesarias.
+Se analizan cuántas imágenes del patrón son necesarias.
 
 Supongamos que tenemos:
 
@@ -1735,7 +1739,7 @@ $$
 M > 3
 $$
 
-El mínimo teórico indicado en el PDF es:
+El mínimo teórico es:
 
 $$
 N = 2
@@ -1751,7 +1755,7 @@ puntos cada una.
 
 Sin embargo, en la práctica se usan muchas más imágenes y muchos más puntos para obtener una calibración robusta.
 
-El PDF también menciona el caso particular:
+Existe un caso particular:
 
 $$
 N = 1, \quad M = 6
