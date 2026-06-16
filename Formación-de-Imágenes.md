@@ -1055,8 +1055,7 @@ m =
 \begin{bmatrix}
 fX/Z \\
 fY/Z
-\end{bmatrix}
-=
+\end{bmatrix} =
 f
 \begin{bmatrix}
 X/Z \\
