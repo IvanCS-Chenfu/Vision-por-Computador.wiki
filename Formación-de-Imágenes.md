@@ -75,9 +75,8 @@ La pregunta principal es:
 
 Este problema es fundamental en visión por computador, porque permite relacionar el mundo tridimensional con la imagen bidimensional capturada por una cámara.
 
-En esta página se utilizarán conceptos matemáticos ya explicados en la página anterior:
+En esta página se utilizarán conceptos matemáticos ya explicados en [Métodos Matemáticos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n):
 
-- [Matrices de transformación](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n)
 - [Coordenadas homogéneas y matrices homogéneas](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n#5-coordenadas-homog%C3%A9neas-y-matrices-homog%C3%A9neas)
 - [Transformación euclídea o rígida](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n#61-transformaci%C3%B3n-eucl%C3%ADdea-o-r%C3%ADgida)
 - [Transformación afín](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n#63-transformaci%C3%B3n-af%C3%ADn)
@@ -1212,9 +1211,7 @@ $$
 
 # 6. Homografía 2D en visión por computador
 
-En la página anterior ya se explicó la [homografía](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n#64-homograf%C3%ADa) desde un punto de vista matemático.
-
-Aquí se estudia su interpretación en visión por computador.
+Aquí se estudia la [homografía](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n#64-homograf%C3%ADa) en visión por computador.
 
 Una homografía 2D es una transformación proyectiva entre planos:
 
