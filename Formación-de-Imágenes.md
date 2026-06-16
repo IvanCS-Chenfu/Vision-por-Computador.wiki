@@ -1206,11 +1206,7 @@ $$
 
 ---
 
-**Insertar imagen del PDF, página 59: forma matricial homogénea del modelo pinhole 3D→2D.**
-
-**Insertar imagen del PDF, página 61: descomposición del modelo pinhole en proyección normalizada y matriz de escala focal.**
-
-**Insertar imagen del PDF, página 62: descomposición visual del modelo pinhole con plano normalizado f=1 y plano imagen a distancia f.**
+<img width="1090" height="657" alt="image" src="https://github.com/user-attachments/assets/715f5828-d50d-4ae5-961d-8eda6459fd37" />
 
 ---
 
@@ -1248,8 +1244,7 @@ $$
 x' \\
 y' \\
 1
-\end{bmatrix}
-=
+\end{bmatrix} =
 H
 \begin{bmatrix}
 x \\
