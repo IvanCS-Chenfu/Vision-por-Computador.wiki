@@ -1286,7 +1286,7 @@ Si todos los puntos observados pertenecen a un mismo plano, la relación entre e
 
 ---
 
-**Insertar imagen del PDF, página 34: homografía 2D como transformación lineal general entre planos, conservando rectas e incidencias.**
+<img width="692" height="585" alt="image" src="https://github.com/user-attachments/assets/b24bead3-5875-404f-ba32-db967fe45290" />
 
 ---
 
@@ -1301,7 +1301,7 @@ Aparece una homografía entre imágenes en varios casos importantes:
 
 ---
 
-**Insertar imagen del PDF, página 38: resumen de los tres casos donde aparece una homografía entre imágenes.**
+<img width="1153" height="532" alt="image" src="https://github.com/user-attachments/assets/a0ffe260-94ab-4fe2-97f9-b377a66aa3ce" />
 
 ---
 
@@ -1346,10 +1346,6 @@ Aunque aquí no hay una deformación proyectiva compleja, sigue siendo un caso p
 
 ---
 
-**Insertar imagen del PDF, página 39: ejemplo de zoom como homografía simple entre planos imagen.**
-
----
-
 # 6.4 Cámara rotando sobre su centro óptico
 
 Otro caso importante ocurre cuando la cámara rota, pero su centro óptico permanece fijo.
@@ -1370,9 +1366,7 @@ Si la cámara se traslada mucho y la escena no es plana, una única homografía 
 
 ---
 
-**Insertar imagen del PDF, página 40: cámara rotando observando una escena no plana, con el centro óptico fijo.**
-
-**Insertar imagen del PDF, página 41: aplicación a panorámicas mediante image stitching.**
+<img width="1202" height="425" alt="image" src="https://github.com/user-attachments/assets/68418677-213f-439c-9071-2deb0aab9dc1" />
 
 ---
 
@@ -1430,9 +1424,7 @@ Permite relacionar dos imágenes distintas de un mismo plano aunque la cámara s
 
 ---
 
-**Insertar imagen del PDF, página 42: cámara moviéndose observando un plano, con homografías entre plano de escena e imágenes.**
-
-**Insertar imagen del PDF, página 43: deducción de la homografía imagen-imagen como H12 = H2 H1⁻¹.**
+<img width="822" height="575" alt="image" src="https://github.com/user-attachments/assets/d597a0c7-b321-4045-81a5-da14f170069a" />
 
 ---
 
@@ -1467,7 +1459,7 @@ $$
 
 ---
 
-**Insertar imagen del PDF, página 44: escena no plana con varias homografías, una por cada plano de la estructura.**
+<img width="430" height="461" alt="image" src="https://github.com/user-attachments/assets/0d779b32-a6e5-4a8a-ac06-90ed58629932" />
 
 ---
 
@@ -1631,14 +1623,6 @@ Usar más puntos suele mejorar la robustez.
 
 ---
 
-**Insertar imagen del PDF, página 45: formulación DLT para resolver una homografía con pares de puntos.**
-
-**Insertar imagen del PDF, página 46: sistema homogéneo Ah=0, mínimo de 4 puntos y solución usando el autovector menor.**
-
-**Insertar imagen del PDF, página 47: problema de mínimos cuadrados y solución mediante SVD.**
-
----
-
 # 6.8 Homografía de rectas
 
 Una homografía no solo transforma puntos.
@@ -1730,15 +1714,15 @@ La idea importante es que las rectas también se transforman mediante matrices r
 
 ---
 
-**Insertar imagen del PDF, página 53: deducción de la transformación de rectas mediante l′ = H⁻ᵀl.**
+<img width="1043" height="617" alt="image" src="https://github.com/user-attachments/assets/9c27b13e-8b34-4ce3-bd78-6677a596de35" />
 
-**Insertar imagen del PDF, página 54: ejemplo de homografía de rectas en una imagen rectificada.**
+<img width="1261" height="705" alt="image" src="https://github.com/user-attachments/assets/f055754a-3882-41fe-b244-9e2ce2ab9de8" />
 
 ---
 
 # 6.9 Puntos en el infinito en homografías
 
-En coordenadas homogéneas, un punto con última coordenada cero representa un punto en el infinito.
+En coordenadas homogéneas, un punto con última coordenada cero representa un [punto en el infinito](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n#54-qu%C3%A9-significa-que-la-%C3%BAltima-coordenada-sea-0).
 
 Por ejemplo:
 
@@ -1752,11 +1736,7 @@ $$
 
 no representa un punto finito del plano, sino una dirección.
 
-Este concepto ya se explicó en la página anterior:
-
-[Puntos en el infinito en coordenadas homogéneas](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n#54-qu%C3%A9-significa-que-la-%C3%BAltima-coordenada-sea-0)
-
-En visión por computador, los puntos en el infinito están relacionados con los **puntos de fuga**.
+En visión por computador, los puntos en el infinito están relacionados con los puntos de fuga.
 
 Por ejemplo, las vías de un tren son paralelas en el mundo real, pero en la imagen parecen converger en un punto.
 
@@ -1782,7 +1762,14 @@ Por eso una homografía puede convertir un rectángulo en un trapecio, o un trap
 
 ---
 
-**Insertar imagen del PDF, página 50: puntos en el infinito usando el ejemplo de las vías del tren y transformación mediante H.**
+<img width="331" height="257" alt="image" src="https://github.com/user-attachments/assets/9f289931-f3cf-4649-8cee-ca9123138fb3" />
+
+<img width="470" height="268" alt="image" src="https://github.com/user-attachments/assets/9fa87686-7d3b-47aa-badb-db4d3f41189d" />
+
+<img width="638" height="97" alt="image" src="https://github.com/user-attachments/assets/2af02bfb-336b-470d-9a79-1b952376dedd" />
+
+<img width="331" height="92" alt="image" src="https://github.com/user-attachments/assets/dae38096-684a-4001-bbab-7634ec391094" />
+
 
 ---
 
@@ -1923,8 +1910,7 @@ $$
 u \\
 v \\
 1
-\end{bmatrix}
-=
+\end{bmatrix} =
 \begin{bmatrix}
 k_x & s & u_0 \\
 0 & k_y & v_0 \\
@@ -2119,9 +2105,9 @@ donde:
 
 ---
 
-**Insertar imagen del PDF, página 65: transformación del plano sensor a la matriz imagen mediante una transformación afín 2D.**
+<img width="1234" height="292" alt="image" src="https://github.com/user-attachments/assets/6fc2dc9b-379b-4212-8de5-664588ba6a54" />
 
-**Insertar imagen del PDF, página 66: unidades de los parámetros, mostrando metros, píxeles y píxel/metro.**
+<img width="1184" height="602" alt="image" src="https://github.com/user-attachments/assets/aa8fc334-4c5a-4be4-9766-e2aeb15b3bb0" />
 
 ---
 
@@ -2165,7 +2151,7 @@ $$
 
 ---
 
-**Insertar imagen del PDF, página 63: el modelo pinhole aún no es suficiente porque M está en mundo y m se mide en píxeles.**
+<img width="1058" height="458" alt="image" src="https://github.com/user-attachments/assets/ba8eaf53-5223-43fd-b661-eed814921b8c" />
 
 ---
 
@@ -2315,8 +2301,7 @@ $$
 u \\
 v \\
 1
-\end{bmatrix}
-=
+\end{bmatrix} =
 P
 \begin{bmatrix}
 X_W \\
@@ -2334,8 +2319,7 @@ $$
 u \\
 v \\
 1
-\end{bmatrix}
-=
+\end{bmatrix} =
 \begin{bmatrix}
 p_{11} & p_{12} & p_{13} & p_{14} \\
 p_{21} & p_{22} & p_{23} & p_{24} \\
