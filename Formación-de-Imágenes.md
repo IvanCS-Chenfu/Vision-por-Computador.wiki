@@ -754,6 +754,12 @@ $$
 
 ---
 
+<p align="center">
+   <img height="175" alt="image" src="https://github.com/user-attachments/assets/ce0ace38-1e29-41e6-bbd0-5f60c7a23796" />
+</p>
+
+---
+
 ## Ejemplo numérico
 
 Supongamos:
