@@ -361,8 +361,7 @@ Esta expresión muestra una idea muy importante: reconstruir un punto 3D consist
 
 ---
 
-<a id="3-disparidad-pixeles-intrinsecos"></a>
-## 3. Disparidad en píxeles y relación con la matriz intrínseca
+# 3. Disparidad en píxeles y relación con la matriz intrínseca
 
 Hasta ahora se ha supuesto que las coordenadas de imagen están expresadas en unidades métricas sobre el sensor. Sin embargo, en una imagen digital se trabaja con píxeles.
 
@@ -428,8 +427,7 @@ donde ahora $d$ suele entenderse como disparidad en píxeles.
 
 ---
 
-<a id="4-precision-triangulacion"></a>
-## 4. Precisión de la triangulación
+# 4. Precisión de la triangulación
 
 La ecuación:
 
@@ -442,8 +440,7 @@ permite analizar cómo afecta un error en la disparidad al error en profundidad.
 Derivando respecto a $d$:
 
 $$
-\frac{\Delta Z}{\Delta d}
-=
+\frac{\Delta Z}{\Delta d} =
 -\frac{bf}{d^2}
 $$
 
