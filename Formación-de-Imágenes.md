@@ -1,5 +1,3 @@
-# Formación de Imágenes y Modelo de Cámara
-
 # Índice
 
 - [0. Introducción](#0-introducción)
