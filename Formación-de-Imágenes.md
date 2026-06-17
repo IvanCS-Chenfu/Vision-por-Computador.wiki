@@ -275,6 +275,12 @@ La división por $Z_C$ hace que los objetos más lejanos aparezcan más pequeño
 
 ---
 
+<p align="center">
+   <img height="175" alt="image" src="https://github.com/user-attachments/assets/ce0ace38-1e29-41e6-bbd0-5f60c7a23796" />
+</p>
+
+---
+
 # 2.3 Transformación 2D → 2D
 
 El punto $m=(x,y)$ está en el plano sensor, normalmente en unidades métricas, por ejemplo metros o milímetros.
