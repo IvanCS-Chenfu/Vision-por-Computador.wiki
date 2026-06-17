@@ -214,8 +214,8 @@ $$
 Z_l = Z_r = Z
 $$
 
-<a id="22-proyeccion-ambas-camaras"></a>
-### 2.2. Proyección en ambas cámaras
+
+## 2.2. Proyección en ambas cámaras
 
 Trabajando con coordenadas métricas en el plano sensor, es decir, con una cámara calibrada, la proyección pinhole de un punto en la cámara izquierda es:
 
@@ -269,8 +269,7 @@ $$
 
 Esta es una de las ecuaciones fundamentales de la visión estéreo.
 
-<a id="23-interpretacion-disparidad"></a>
-### 2.3. Interpretación de la disparidad
+## 2.3. Interpretación de la disparidad
 
 La disparidad mide cuánto se desplaza horizontalmente la proyección de un punto entre la imagen izquierda y la derecha.
 
@@ -290,10 +289,13 @@ indica que:
 
 Por tanto, los objetos cercanos producen mayor diferencia entre las dos imágenes, mientras que los objetos lejanos apenas cambian de posición.
 
-**Imagen sugerida: derivación de $Z = bf/d$ usando triángulos semejantes.**
+---
 
-<a id="24-reconstruccion-completa"></a>
-### 2.4. Reconstrucción completa del punto 3D
+<img width="1216" height="536" alt="image" src="https://github.com/user-attachments/assets/3da020e8-42c7-4f46-8ca0-a0d7b2d88e09" />
+
+---
+
+## 2.4. Reconstrucción completa del punto 3D
 
 No solo se puede recuperar la profundidad $Z$, sino también las coordenadas completas del punto 3D respecto a la cámara izquierda.
 
