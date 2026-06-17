@@ -537,12 +537,13 @@ Por tanto, existe un compromiso:
 - **Baseline pequeña**: correspondencias más fáciles, pero poca precisión en profundidad.
 - **Baseline grande**: mayor precisión geométrica, pero correspondencias más difíciles.
 
-**Imagen sugerida: comparación entre baseline pequeña y baseline grande mostrando cómo cambia el error de triangulación.**
+---
+
+<img width="590" height="319" alt="image" src="https://github.com/user-attachments/assets/22ea8ccd-f875-4103-8685-4384a7115571" />
 
 ---
 
-<a id="5-triangulacion-general"></a>
-## 5. Triangulación en configuración general
+# 5. Triangulación en configuración general
 
 En una configuración real, las cámaras no tienen por qué ser idénticas ni estar perfectamente alineadas. En ese caso, no se puede usar directamente la fórmula simple:
 
@@ -613,8 +614,7 @@ donde $\pi(\cdot)$ representa la división homogénea para pasar de coordenadas 
 
 ---
 
-<a id="6-rectificacion-estereo"></a>
-## 6. Rectificación estéreo
+# 6. Rectificación estéreo
 
 Cuando las cámaras no están alineadas, las correspondencias no aparecen necesariamente en la misma fila. La búsqueda de correspondencias sería más costosa porque habría que buscar sobre líneas inclinadas o incluso con distintas orientaciones.
 
@@ -630,12 +630,13 @@ Después de rectificar, el punto correspondiente de un píxel de la imagen izqui
 
 La rectificación no cambia los centros ópticos de las cámaras. Lo que cambia es la forma en que se reexpresan las imágenes sobre planos virtuales.
 
-**Imagen sugerida: ejemplo de rectificación estéreo con líneas epipolares antes y después de rectificar.**
+---
+
+<img width="670" height="381" alt="image" src="https://github.com/user-attachments/assets/82e9f2f6-7891-4f1c-970b-18536ca364e3" />
 
 ---
 
-<a id="7-problema-correspondencias"></a>
-## 7. El problema de las correspondencias
+# 7. El problema de las correspondencias
 
 La triangulación solo funciona si sabemos qué puntos de ambas imágenes corresponden al mismo punto físico de la escena.
 
@@ -664,12 +665,13 @@ El emparejamiento requiere algún descriptor o medida de similitud. Una medida c
 
 Sin embargo, seleccionar la correspondencia correcta no es trivial. Incluso si buscamos solo sobre una línea epipolar, pueden aparecer varios candidatos con valores de similitud altos.
 
-**Imagen sugerida: punto seleccionado en la imagen izquierda, línea epipolar correspondiente en la imagen derecha y varios máximos locales de NCC.**
+---
+
+<img width="1263" height="443" alt="image" src="https://github.com/user-attachments/assets/acab146e-5c55-4940-a025-679bea884524" />
 
 ---
 
-<a id="8-restricciones-correspondencias"></a>
-## 8. Restricciones para resolver correspondencias
+# 8. Restricciones para resolver correspondencias
 
 Para que el emparejamiento sea robusto, no basta con comparar apariencia local. También hay que usar restricciones geométricas y restricciones propias del entorno.
 
@@ -681,8 +683,9 @@ Las restricciones más importantes son:
 4. Unicidad.
 5. Ordenación.
 
-<a id="81-restriccion-epipolar"></a>
-### 8.1. Restricción epipolar
+---
+
+## 8.1. Restricción epipolar
 
 La restricción epipolar dice que, dado un punto en una imagen, su correspondencia en la otra imagen no puede estar en cualquier lugar, sino que debe estar sobre una línea concreta: la **línea epipolar**.
 
@@ -704,10 +707,13 @@ $$
 
 En imágenes rectificadas, esa línea es una fila horizontal.
 
-**Imagen sugerida: punto $x_l$ en la imagen izquierda y su línea epipolar correspondiente en la imagen derecha.**
+---
 
-<a id="82-restriccion-disparidad-minima-maxima"></a>
-### 8.2. Restricción de disparidad mínima y máxima
+<img width="1096" height="303" alt="image" src="https://github.com/user-attachments/assets/ef125277-85a4-4149-ad0c-7c7627007356" />
+
+---
+
+## 8.2. Restricción de disparidad mínima y máxima
 
 En un sistema estéreo, la disparidad esperada no es arbitraria. Depende de:
 
@@ -740,8 +746,7 @@ $$
 
 Esto permite limitar la búsqueda. Por ejemplo, si sabemos que la escena está dentro de una habitación y que ningún punto está más lejos de cierto valor, no tiene sentido buscar disparidades menores que un determinado umbral.
 
-<a id="83-continuidad-superficies"></a>
-### 8.3. Continuidad de superficies
+## 8.3. Continuidad de superficies
 
 La mayoría de superficies reales son continuas. Eso significa que puntos vecinos de la imagen suelen tener profundidades parecidas.
 
@@ -757,10 +762,13 @@ Esta restricción solo falla en bordes de oclusión o en discontinuidades reales
 
 La continuidad puede aplicarse a lo largo de filas y también de columnas. Cuando se aplica a estructuras de la imagen, suele hablarse de **continuidad figural**.
 
-**Imagen sugerida: esquema de continuidad de superficies mostrando que la profundidad cambia suavemente salvo en bordes de oclusión.**
+---
 
-<a id="84-unicidad"></a>
-### 8.4. Unicidad
+<img width="978" height="323" alt="image" src="https://github.com/user-attachments/assets/274964cb-1e72-4ceb-b1bc-09787c487e5f" />
+
+---
+
+## 8.4. Unicidad
 
 La restricción de unicidad dice que un punto de una imagen debería corresponder, como máximo, a un punto de la otra imagen.
 
@@ -778,8 +786,9 @@ La restricción puede fallar o volverse ambigua en casos como:
 
 Pero como regla general es una restricción muy útil para descartar emparejamientos incompatibles.
 
-<a id="85-ordenacion"></a>
-### 8.5. Ordenación
+---
+
+## 8.5. Ordenación
 
 La restricción de ordenación dice que los puntos situados a lo largo de líneas epipolares conjugadas tienden a conservar el mismo orden.
 
@@ -807,12 +816,13 @@ Sin embargo, no siempre se cumple. Puede fallar en escenas con:
 
 Aun así, es una restricción muy útil en algoritmos globales de correspondencia.
 
-**Imagen sugerida: ejemplo de restricción de ordenación y caso donde se viola el orden.**
+---
+
+<img width="368" height="185" alt="image" src="https://github.com/user-attachments/assets/122be492-0c6a-4ae3-90f7-64716983d394" />
 
 ---
 
-<a id="9-geometria-epipolar"></a>
-## 9. Geometría epipolar
+# 9. Geometría epipolar
 
 La geometría epipolar describe las restricciones geométricas que existen entre dos vistas de una escena. Depende únicamente de la pose relativa entre las cámaras y de sus parámetros internos.
 
@@ -825,8 +835,7 @@ Los elementos principales son:
 - matriz esencial,
 - matriz fundamental.
 
-<a id="91-plano-epipolar"></a>
-### 9.1. Plano epipolar
+## 9.1. Plano epipolar
 
 Sean:
 
@@ -843,10 +852,13 @@ El plano epipolar corta cada plano imagen en una recta:
 
 Por tanto, cada punto 3D define un plano epipolar y un par de líneas epipolares.
 
-**Imagen sugerida: plano epipolar formado por $C_l$, $C_r$ y $X$, mostrando las dos líneas epipolares conjugadas.**
+---
 
-<a id="92-interpretacion-linea-epipolar"></a>
-### 9.2. Interpretación geométrica de la línea epipolar
+<img width="884" height="260" alt="image" src="https://github.com/user-attachments/assets/c5de3efb-67f3-4981-94ad-b52a0533b8c8" />
+
+---
+
+## 9.2. Interpretación geométrica de la línea epipolar
 
 Supongamos que observamos un punto $x_l$ en la imagen izquierda.
 
@@ -856,8 +868,8 @@ Todos los puntos 3D posibles sobre ese rayo, al proyectarse en la cámara derech
 
 Por eso, si $x_r$ es la correspondencia correcta de $x_l$, necesariamente debe estar sobre esa línea.
 
-<a id="93-epipolos"></a>
-### 9.3. Epipolos
+
+## 9.3. Epipolos
 
 El **epipolo** de una imagen es la proyección del centro óptico de la otra cámara sobre esa imagen.
 
@@ -876,10 +888,13 @@ Al proyectar esa recta sobre una imagen se obtiene el epipolo.
 
 Conocer la posición del epipolo aporta información sobre la pose relativa de las cámaras.
 
-**Imagen sugerida: esquema de epipolos donde todas las líneas epipolares se cruzan en un mismo punto.**
+---
 
-<a id="94-epipolos-infinito"></a>
-### 9.4. Epipolos en el infinito
+<img width="529" height="231" alt="image" src="https://github.com/user-attachments/assets/37e216dc-350e-457e-a429-5b6041f3066e" />
+
+---
+
+## 9.4. Epipolos en el infinito
 
 En algunas configuraciones, el epipolo puede estar en el infinito.
 
@@ -895,8 +910,12 @@ Esta es la razón geométrica por la que, en estéreo rectificado, las correspon
 
 ---
 
-<a id="10-matriz-esencial"></a>
-## 10. Matriz esencial
+<img width="529" height="231" alt="image" src="https://github.com/user-attachments/assets/d3a40503-8e73-4476-8d1a-ca9f5a2ee075" />
+
+---
+
+
+# 10. Matriz esencial
 
 La matriz esencial describe la restricción epipolar cuando las cámaras están calibradas, es decir, cuando se conocen sus matrices intrínsecas.
 
@@ -989,8 +1008,9 @@ $$
 
 La matriz $E$ se llama **matriz esencial**.
 
-<a id="101-propiedades-matriz-esencial"></a>
-### 10.1. Propiedades de la matriz esencial
+---
+
+## 10.1. Propiedades de la matriz esencial
 
 La matriz esencial:
 
@@ -1027,8 +1047,7 @@ Esto implica que, con dos vistas calibradas, se puede recuperar la rotación rel
 
 ---
 
-<a id="11-matriz-fundamental"></a>
-## 11. Matriz fundamental
+# 11. Matriz fundamental
 
 Cuando las cámaras no están calibradas, o cuando se trabaja directamente con coordenadas de píxel, se utiliza la **matriz fundamental**.
 
@@ -1086,8 +1105,9 @@ $$
 F = K^{-T} E K^{-1}
 $$
 
-<a id="111-interpretacion-matriz-fundamental"></a>
-### 11.1. Interpretación de la matriz fundamental
+---
+
+## 11.1. Interpretación de la matriz fundamental
 
 La matriz fundamental relaciona puntos y líneas entre dos imágenes.
 
@@ -1119,8 +1139,9 @@ $$
 
 significa que el punto de una imagen debe estar sobre la línea epipolar inducida por el punto de la otra imagen.
 
-<a id="112-propiedades-matriz-fundamental"></a>
-### 11.2. Propiedades de la matriz fundamental
+---
+
+## 11.2. Propiedades de la matriz fundamental
 
 La matriz fundamental tiene estas propiedades:
 
@@ -1145,8 +1166,9 @@ $$
 
 Con al menos ocho correspondencias se puede estimar $F$, aunque en la práctica se usan muchas más y se combina con RANSAC para eliminar correspondencias erróneas.
 
-<a id="113-epipolos-matriz-fundamental"></a>
-### 11.3. Epipolos y matriz fundamental
+---
+
+## 11.3. Epipolos y matriz fundamental
 
 Los epipolos también se obtienen a partir de la matriz fundamental.
 
@@ -1164,8 +1186,9 @@ $$
 
 Esto significa que los epipolos están en los espacios nulos de $F$ y $F^T$.
 
-<a id="114-matriz-fundamental-configuracion-ideal"></a>
-### 11.4. Matriz fundamental en la configuración ideal
+---
+
+## 11.4. Matriz fundamental en la configuración ideal
 
 En la configuración estéreo ideal:
 
@@ -1190,12 +1213,9 @@ $$
 
 En estéreo rectificado, la matriz fundamental codifica precisamente que el emparejamiento se reduce a buscar desplazamientos horizontales.
 
-**Imagen sugerida: ejemplo de configuración ideal donde la línea epipolar resultante es horizontal y el epipolo está en el infinito.**
-
 ---
 
-<a id="12-reconstruccion-dos-vistas"></a>
-## 12. Reconstrucción desde dos vistas
+# 12. Reconstrucción desde dos vistas
 
 La reconstrucción desde dos vistas combina todos los conceptos anteriores.
 
@@ -1228,8 +1248,7 @@ Si las cámaras no están calibradas, se trabaja con la matriz fundamental $F$, 
 
 ---
 
-<a id="13-ncc"></a>
-## 13. Correlación cruzada normalizada, NCC
+# 13. Correlación cruzada normalizada, NCC
 
 En estéreo denso se busca una correspondencia para muchos píxeles. Una técnica clásica consiste en comparar ventanas de imagen mediante **Normalized Cross Correlation**, NCC.
 
@@ -1266,10 +1285,13 @@ La idea puede verse de forma vectorial:
 
 Así, NCC mide el coseno del ángulo entre dos vectores de apariencia. Si el valor es alto, las ventanas son parecidas.
 
-**Imagen sugerida: explicación geométrica de NCC como producto escalar entre patches normalizados.**
+---
 
-<a id="131-ventanas-correlacion-disparidad"></a>
-### 13.1. Ventanas de correlación y disparidad
+<img width="686" height="307" alt="image" src="https://github.com/user-attachments/assets/f8250bca-aeb9-4572-92cb-3483cbf4d6cb" />
+
+---
+
+## 13.1. Ventanas de correlación y disparidad
 
 En imágenes rectificadas, para cada valor de disparidad se desplaza una ventana a lo largo de la misma fila.
 
@@ -1299,8 +1321,9 @@ $$
 Z = \frac{bf_x}{d^*}
 $$
 
-<a id="132-efecto-tamano-ventana"></a>
-### 13.2. Efecto del tamaño de ventana
+---
+
+## 13.2. Efecto del tamaño de ventana
 
 El tamaño de la ventana afecta mucho a la calidad de la reconstrucción.
 
@@ -1321,20 +1344,25 @@ Una **ventana grande**:
 
 Para que una ventana produzca una buena correspondencia, todos o casi todos sus píxeles deberían tener la misma disparidad. Si la ventana cruza el borde de un objeto, contiene píxeles a diferentes profundidades y la correlación deja de representar bien una única correspondencia.
 
-**Imagen sugerida: comparación entre ventana pequeña y ventana grande mostrando el compromiso entre detalle y ruido.**
+---
 
-<a id="133-limitaciones-correlacion"></a>
-### 13.3. Limitaciones de la correlación
+<img width="291" height="305" alt="image" src="https://github.com/user-attachments/assets/e587dae8-cc55-4545-b85f-2d915a2514ed" />
+
+<img width="291" height="305" alt="image" src="https://github.com/user-attachments/assets/8ad94b82-0ad4-4ddf-831d-fd78b314f861" />
+
+---
+
+## 13.3. Limitaciones de la correlación
 
 La correlación local tiene varias limitaciones.
 
-#### Cambios de punto de vista
+### Cambios de punto de vista
 
 Un mismo punto 3D puede verse con distinta apariencia desde dos cámaras. La textura puede deformarse por perspectiva y la iluminación puede cambiar.
 
 En ese caso, dos ventanas correspondientes pueden no parecerse lo suficiente.
 
-#### Superficies sin textura
+### Superficies sin textura
 
 Si una región tiene intensidad casi constante, muchos desplazamientos producen valores de correlación parecidos. No hay información visual suficiente para decidir la correspondencia.
 
@@ -1342,11 +1370,11 @@ Si una región tiene intensidad casi constante, muchos desplazamientos producen 
 
 En regiones repetitivas, varios candidatos pueden parecer igualmente buenos.
 
-#### Oclusiones
+### Oclusiones
 
 Un punto visible en una imagen puede no ser visible en la otra. En ese caso, no existe correspondencia válida.
 
-#### Ambigüedades geométricas
+### Ambigüedades geométricas
 
 Puede haber situaciones donde dos puntos 3D diferentes producen patches muy parecidos o incluso idénticos. Por ejemplo, una superficie cilíndrica puede generar apariencias locales ambiguas.
 
@@ -1354,8 +1382,7 @@ Por todo esto, la correlación local no suele ser suficiente por sí sola.
 
 ---
 
-<a id="14-enfoque-global-correspondencias"></a>
-## 14. Enfoque global para correspondencias
+# 14. Enfoque global para correspondencias
 
 Una mejora consiste en resolver el problema de correspondencias de forma global, teniendo en cuenta muchas correspondencias al mismo tiempo.
 
@@ -1387,14 +1414,13 @@ Por ejemplo:
 
 El camino óptimo puede calcularse con algoritmos como Dijkstra o programación dinámica, dependiendo de la formulación.
 
-**Imagen sugerida: grafo de correspondencias con nodos, costes de NCC y camino mínimo.**
+---
 
-**Imagen sugerida: ejemplo de correlación combinada con programación dinámica para obtener correspondencias más coherentes.**
+<img width="492" height="464" alt="image" src="https://github.com/user-attachments/assets/72fcdbbe-8c28-4654-af9d-5b939fe3bde7" />
 
 ---
 
-<a id="15-reconstruccion-zonas-sin-textura"></a>
-## 15. Reconstrucción en zonas sin textura
+# 15. Reconstrucción en zonas sin textura
 
 Las zonas sin textura son especialmente difíciles para estéreo pasivo. Si una pared blanca aparece igual en muchas posiciones, no hay una señal visual clara para decidir qué píxel corresponde a cuál.
 
@@ -1409,12 +1435,13 @@ La diferencia principal es:
 
 Esto permite reconstruir superficies con poca textura natural, aunque requiere controlar el entorno o añadir hardware adicional.
 
-**Imagen sugerida: solución para zonas sin textura mediante proyección activa de un patrón o textura artificial.**
+---
+
+<img width="577" height="562" alt="image" src="https://github.com/user-attachments/assets/5e1d5f12-550a-4f92-bf97-4c2781438bc5" />
 
 ---
 
-<a id="16-resumen-final"></a>
-## 16. Resumen final
+# 16. Resumen final
 
 La reconstrucción 3D desde múltiples vistas se basa en combinar varias proyecciones 2D de una misma escena.
 
