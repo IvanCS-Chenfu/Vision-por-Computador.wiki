@@ -125,7 +125,7 @@ Para pruebas automatizadas conviene guardar transformaciones, fitness, RMSE y co
 
 # 2. RGB-D, profundidad y frames
 
-Una imagen de profundidad asigna una distancia a cada píxel válido. Para reconstruir coordenadas 3D se necesitan intrínsecos; para fusionar frames se necesita además la pose de cada cámara. La proyección y calibración se desarrollan en [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#2-formacion); la composición de frames en [Matrices de Transformación](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n).
+Una imagen de profundidad asigna una distancia a cada píxel válido. Para reconstruir coordenadas 3D se necesitan intrínsecos; para fusionar frames se necesita además la pose de cada cámara. La proyección y calibración se desarrollan en [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#2-formacion-geometrica); la composición de frames en [Matrices de Transformación](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n).
 
 ### Bibliografía y enlaces de interés
 
