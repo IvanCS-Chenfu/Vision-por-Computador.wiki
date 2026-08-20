@@ -1,16 +1,12 @@
-- [Imágenes Computador](https://github.com/IvanCS-Chenfu/OpenCV/wiki)
-   - [Instalación](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Instalaci%C3%B3n)
-   - [Introducción a la Visión por Computador](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Introducci%C3%B3n-a-la-Visi%C3%B3n-por-Computador)
-   - [Adquisición de Imágenes](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Adquisici%C3%B3n-de-Im%C3%A1genes) 
-   - [Geometría para la Formación de Imágenes](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Geometr%C3%ADa-para-la-Formaci%C3%B3n-de-Im%C3%A1genes)
-   - [Herramientas Matemáticas](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Herramientas-Matem%C3%A1ticas)
-   - [Procesamiento de Imágenes](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Procesamiento-de-Im%C3%A1genes)
-   - [Segmentación de Imágenes](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Segmentaci%C3%B3n-de-Im%C3%A1genes)
-   - [Representación y Descripción](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Representaci%C3%B3n-y-Descripci%C3%B3n)
-   - [Reconocimiento de Patrones](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Reconocimiento-de-Patrones-(esto-mejor-para-un-repositorio-de-IA))
-   - [Detección de Keypoints](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Detecci%C3%B3n-de-Keypoints)
-   - [Comandos](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Comandos)
-   - [Formación de Imágenes](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Formaci%C3%B3n-de-Im%C3%A1genes)
-   - [Calibración de la Cámara](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Calibraci%C3%B3n-de-la-C%C3%A1mara)
-   - [Reconstrucción 3D](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Reconstrucci%C3%B3n-3D)
-- [Home](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
+# Visión por Computador
+
+- **[OpenCV](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV)**
+- **[Open3D](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D)**
+- **[SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM)** ⚠️ migrar a Robótica
+- **[ORB-SLAM3](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3)**
+- **[Reconocimiento de Patrones](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Reconocimiento-de-Patrones)** ⚠️ migrar a IA
+
+---
+
+- [🏠 Inicio](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Home)
+- [Wiki principal de IvanCS-Chenfu](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)

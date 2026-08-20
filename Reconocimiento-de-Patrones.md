@@ -1,3 +1,13 @@
+<a id="inicio"></a>
+
+# Reconocimiento de Patrones
+
+> ⚠️ **Hoja temporal para migración futura a IA.** Se mantiene accesible desde el sidebar para no perder el material existente. No forma parte del nuevo temario central OpenCV/Open3D/SLAM/ORB-SLAM3 y no se ha reescrito en esta fase.
+
+---
+
+## Material original preservado
+
 # Índice
 
 - [1. Definiciones](#1-Definiciones)
