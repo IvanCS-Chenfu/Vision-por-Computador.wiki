@@ -116,7 +116,7 @@ La fusión no consiste en concatenar medidas: cada sensor necesita modelo, incer
 
 # 3. Frontend: percepción, asociación y odometría
 
-El frontend convierte datos crudos en restricciones útiles: features, tracks, correspondencias, medidas geométricas o scans registrados. En visual SLAM se apoya en [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(4)#5-caracteristicas); para nubes, en [Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(3)#4-registro).
+El frontend convierte datos crudos en restricciones útiles: features, tracks, correspondencias, medidas geométricas o scans registrados. En visual SLAM se apoya en [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#5-caracteristicas); para nubes, en [Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(3)#4-registro).
 
 Una cadena feature-based típica es: extraer → asociar con frame/mapa → filtrar outliers geométricamente → estimar pose → decidir keyframe → crear/actualizar landmarks. El frontend debe ser rápido y robusto; el backend puede corregir parte de la deriva, pero no puede recuperar información que nunca se observó.
 

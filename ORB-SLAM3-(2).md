@@ -31,7 +31,7 @@
 
 # 4. Frontend ORB y construcción de Frame
 
-La base perceptiva se apoya en ORB, ya explicado en [OpenCV → ORB](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(4)#5-4-orb). ORB-SLAM3 implementa extracción y distribución adaptadas a su pipeline; no basta con sustituirlas por `cv::ORB` sin estudiar efectos sobre vocabulario, asociaciones y mapa.
+La base perceptiva se apoya en ORB, ya explicado en [OpenCV → ORB](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#5-4-orb). ORB-SLAM3 implementa extracción y distribución adaptadas a su pipeline; no basta con sustituirlas por `cv::ORB` sin estudiar efectos sobre vocabulario, asociaciones y mapa.
 
 ### Bibliografía y enlaces de interés
 

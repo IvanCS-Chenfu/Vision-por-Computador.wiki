@@ -65,7 +65,7 @@ D --> E[Registro global]
 E --> F[ICP]
 F --> G[Pose graph]
 G --> H[TSDF / Mesh]
-click A "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(5)#6-2-estereo"
+click A "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#6-2-estereo"
 click G "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM"
 ```
 

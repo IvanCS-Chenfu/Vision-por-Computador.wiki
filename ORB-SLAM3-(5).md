@@ -117,7 +117,7 @@ El ejemplo local [trayectorias](https://github.com/IvanCS-Chenfu/Vision-por-Comp
 ### Conexiones finales
 
 - Teoría general: [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM)
-- ORB y matching: [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(4)#5-4-orb)
+- ORB y matching: [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#5-4-orb)
 - Geometría 3D: [Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D)
 - Poses: [Matrices de Transformación](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n)
 - Grafos: [Grafos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Grafos)
