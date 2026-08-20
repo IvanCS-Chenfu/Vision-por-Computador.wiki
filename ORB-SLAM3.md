@@ -20,8 +20,8 @@
 
 ## 🧭 Antes de leer esta hoja
 
-- [SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM) para la teoría general, que no se repite aquí.
-- [OpenCV](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV) para ORB, geometría multivista y calibración.
+- [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM) para la teoría general, que no se repite aquí.
+- [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV) para ORB, geometría multivista y calibración.
 - [Grafos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Grafos) y [Matrices de Transformación](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n) para fundamentos matemáticos.
 
 ---
@@ -30,26 +30,26 @@
 
 ## 📑 Índice general
 
-- [1. ORB-SLAM3 como sistema](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3#1-sistema)
-- [1.1. Fuente canónica y revisión](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3#1-1-fuente)
-- [1.2. Modos de sensor](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3#1-2-sensores)
-- [2. Arquitectura y threads](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3#2-arquitectura)
-- [3. Datos principales](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3#3-datos)
-- [4. Frontend ORB y Frame](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(2)#4-frontend)
-- [4.1. ORBextractor](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(2)#4-1-orbextractor)
-- [4.2. Frame y asociaciones](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(2)#4-2-frame)
-- [5. Tracking e inicialización](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(2)#5-tracking)
-- [6. LocalMapping](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(2)#6-localmapping)
-- [7. Optimizer y Bundle Adjustment](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(3)#7-optimizer)
-- [8. DBoW2, place recognition y loops](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(3)#8-bow-loop)
-- [9. LoopClosing y corrección](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(3)#9-loopclosing)
-- [10. Atlas y multi-map](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(4)#10-atlas)
-- [11. IMU y preintegración](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(4)#11-imu)
-- [12. Sincronización y ciclo de vida](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(4)#12-concurrencia)
-- [13. Configuración y vocabulario](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(5)#13-config)
-- [14. Compilación y datasets](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(5)#14-build)
-- [15. Recorrido del código fuente](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(5)#15-walkthrough)
-- [16. Extender, depurar y evaluar](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(5)#16-extender)
+- [1. ORB-SLAM3 como sistema](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3#1-sistema)
+- [1.1. Fuente canónica y revisión](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3#1-1-fuente)
+- [1.2. Modos de sensor](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3#1-2-sensores)
+- [2. Arquitectura y threads](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3#2-arquitectura)
+- [3. Datos principales](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3#3-datos)
+- [4. Frontend ORB y Frame](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(2)#4-frontend)
+- [4.1. ORBextractor](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(2)#4-1-orbextractor)
+- [4.2. Frame y asociaciones](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(2)#4-2-frame)
+- [5. Tracking e inicialización](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(2)#5-tracking)
+- [6. LocalMapping](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(2)#6-localmapping)
+- [7. Optimizer y Bundle Adjustment](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(3)#7-optimizer)
+- [8. DBoW2, place recognition y loops](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(3)#8-bow-loop)
+- [9. LoopClosing y corrección](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(3)#9-loopclosing)
+- [10. Atlas y multi-map](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(4)#10-atlas)
+- [11. IMU y preintegración](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(4)#11-imu)
+- [12. Sincronización y ciclo de vida](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(4)#12-concurrencia)
+- [13. Configuración y vocabulario](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(5)#13-config)
+- [14. Compilación y datasets](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(5)#14-build)
+- [15. Recorrido del código fuente](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(5)#15-walkthrough)
+- [16. Extender, depurar y evaluar](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(5)#16-extender)
 
 ---
 
@@ -75,7 +75,7 @@ click A "https://github.com/UZ-SLAMLab/ORB_SLAM3/tree/4452a3c4ab75b1cde34e5505a3
 
 # 1. ORB-SLAM3 como sistema
 
-ORB-SLAM3 es una biblioteca feature-based para SLAM visual, visual-inercial y multi-map con configuraciones monocular, stereo y RGB-D, incluyendo modelos pinhole y fisheye. Esta hoja no enseña SLAM desde cero: la teoría general se consulta en [SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM). Aquí se estudia cómo ORB-SLAM3 organiza esa teoría en clases, threads y decisiones de ingeniería.
+ORB-SLAM3 es una biblioteca feature-based para SLAM visual, visual-inercial y multi-map con configuraciones monocular, stereo y RGB-D, incluyendo modelos pinhole y fisheye. Esta hoja no enseña SLAM desde cero: la teoría general se consulta en [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM). Aquí se estudia cómo ORB-SLAM3 organiza esa teoría en clases, threads y decisiones de ingeniería.
 
 ### Bibliografía y enlaces de interés
 
@@ -113,7 +113,7 @@ La modalidad altera datos disponibles y ramas de tracking, pero comparte gran pa
 
 ORB-SLAM3 separa responsabilidades. **Tracking** consume frames y estima pose; **LocalMapping** crea/depura estructura local y ejecuta optimización local; **LoopClosing** busca lugares, corrige loops y participa en merge de mapas; **Viewer** es opcional. **Atlas** gestiona uno o más mapas.
 
-Esta separación permite trabajo concurrente, pero obliga a sincronizar cambios de mapa y estados. Para teoría de frontend/backend consulta [SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM#3-frontend) y [backend](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(2)#4-backend).
+Esta separación permite trabajo concurrente, pero obliga a sincronizar cambios de mapa y estados. Para teoría de frontend/backend consulta [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM#3-frontend) y [backend](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(2)#4-backend).
 
 ```mermaid
 flowchart LR
@@ -174,11 +174,11 @@ Cuando una función recibe o devuelve una transformación, anotar inmediatamente
 
 ## ➡️ Continuación de la hoja
 
-### [ORB-SLAM3-(2) →](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(2))
+### [ORB-SLAM3-(2) →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(2))
 
-> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(2))
+> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(2))
 
 ---
 
 [⬆️ Volver al índice de esta página](#indice)
-[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3)
+[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3)

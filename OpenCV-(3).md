@@ -6,12 +6,12 @@
 
 ## ⬅️ Páginas anteriores
 
-- [Volver a OpenCV-(2)](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(2))
-- [🏠 Primera página de OpenCV](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV)
+- [Volver a OpenCV-(2)](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(2))
+- [🏠 Primera página de OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV)
 
 ## ➡️ Página siguiente
 
-- [Ir a OpenCV-(4)](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(4))
+- [Ir a OpenCV-(4)](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(4))
 
 ---
 
@@ -64,9 +64,9 @@ cv::threshold(gray,mask,0,255,cv::THRESH_BINARY|cv::THRESH_OTSU);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/10_segmentacion)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/10_segmentacion/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/10_segmentacion/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/10_segmentacion)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/10_segmentacion/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/10_segmentacion/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/10_segmentacion/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -96,9 +96,9 @@ cv::findContours(mask,contours,cv::RETR_EXTERNAL,cv::CHAIN_APPROX_SIMPLE);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/11_contornos_componentes)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/11_contornos_componentes/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/11_contornos_componentes/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/11_contornos_componentes)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/11_contornos_componentes/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/11_contornos_componentes/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/11_contornos_componentes/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -128,9 +128,9 @@ cv::HoughLinesP(edges,lines,1,CV_PI/180,80,50,10);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/12_hough)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/12_hough/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/12_hough/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/12_hough)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/12_hough/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/12_hough/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/12_hough/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -200,11 +200,11 @@ Cada flecha debe poder inspeccionarse visualmente para localizar dónde nace un 
 
 ## ➡️ Continuación de la hoja
 
-### [OpenCV-(4) →](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(4))
+### [OpenCV-(4) →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(4))
 
-> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(4))
+> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(4))
 
 ---
 
 [⬆️ Volver al índice de esta página](#indice-3)
-[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV)
+[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV)

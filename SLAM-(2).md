@@ -6,12 +6,12 @@
 
 ## ⬅️ Páginas anteriores
 
-- [Volver a SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM)
-- [🏠 Primera página de SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM)
+- [Volver a SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM)
+- [🏠 Primera página de SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM)
 
 ## ➡️ Página siguiente
 
-- [Ir a SLAM-(3)](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(3))
+- [Ir a SLAM-(3)](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(3))
 
 ---
 
@@ -127,11 +127,11 @@ Cada etapa reduce falsos positivos. Un loop falso es mucho más dañino que omit
 
 ## ➡️ Continuación de la hoja
 
-### [SLAM-(3) →](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(3))
+### [SLAM-(3) →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(3))
 
-> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(3))
+> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(3))
 
 ---
 
 [⬆️ Volver al índice de esta página](#indice-2)
-[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM)
+[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM)

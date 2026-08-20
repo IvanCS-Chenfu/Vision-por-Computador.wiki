@@ -6,12 +6,12 @@
 
 ## ⬅️ Páginas anteriores
 
-- [Volver a ORB-SLAM3](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3)
-- [🏠 Primera página de ORB-SLAM3](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3)
+- [Volver a ORB-SLAM3](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3)
+- [🏠 Primera página de ORB-SLAM3](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3)
 
 ## ➡️ Página siguiente
 
-- [Ir a ORB-SLAM3-(3)](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(3))
+- [Ir a ORB-SLAM3-(3)](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(3))
 
 ---
 
@@ -31,7 +31,7 @@
 
 # 4. Frontend ORB y construcción de Frame
 
-La base perceptiva se apoya en ORB, ya explicado en [OpenCV → ORB](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(4)#5-4-orb). ORB-SLAM3 implementa extracción y distribución adaptadas a su pipeline; no basta con sustituirlas por `cv::ORB` sin estudiar efectos sobre vocabulario, asociaciones y mapa.
+La base perceptiva se apoya en ORB, ya explicado en [OpenCV → ORB](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(4)#5-4-orb). ORB-SLAM3 implementa extracción y distribución adaptadas a su pipeline; no basta con sustituirlas por `cv::ORB` sin estudiar efectos sobre vocabulario, asociaciones y mapa.
 
 ### Bibliografía y enlaces de interés
 
@@ -57,7 +57,7 @@ El ejemplo aislado usa OpenCV para visualizar el concepto; la wiki distingue exp
 
 ### Código, imagen y vídeo
 
-- [Directorio del ejemplo](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/ORB-SLAM3/examples/01_frontend_orb)
+- [Directorio del ejemplo](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/ORB-SLAM3/examples/01_frontend_orb)
 
 ORB-SLAM3 se estudia en C++ y el código de terceros **no se copia** dentro de este repositorio. Cuando se comenta una clase real se enlaza al repositorio oficial fijado en la revisión `4452a3c4ab75b1cde34e5505a36ec3f9edcdc4c4`.
 
@@ -75,7 +75,7 @@ Para stereo/RGB-D aparecen valores de profundidad y coordenadas derechas; para f
 
 Tracking implementa una máquina de estados: sin imágenes, no inicializado, tracking correcto, recientemente perdido, perdido, etc. Según el estado intenta inicializar, seguir con modelo de movimiento, seguir respecto a frame de referencia, relocalizar y decidir inserción de keyframe.
 
-La teoría de pose, PnP, motion-only optimization y relocalización se consulta en [SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(3)#6-2-relocalizacion); aquí interesa **cuándo** ORB-SLAM3 elige cada estrategia.
+La teoría de pose, PnP, motion-only optimization y relocalización se consulta en [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(3)#6-2-relocalizacion); aquí interesa **cuándo** ORB-SLAM3 elige cada estrategia.
 
 En monocular la inicialización estima geometría de dos vistas y triangula; stereo/RGB-D pueden generar estructura con profundidad directa. Los modos inertiales añaden fases de inicialización IMU.
 ### Bibliografía y enlaces de interés
@@ -87,7 +87,7 @@ En monocular la inicialización estima geometría de dos vistas y triangula; ste
 
 # 6. LocalMapping
 
-LocalMapping procesa nuevos keyframes, crea MapPoints por triangulación, elimina puntos/keyframes débiles y ejecuta Local Bundle Adjustment. La teoría de BA está en [SLAM → Bundle Adjustment](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(2)#4-1-ba); aquí se estudian vecindarios de covisibilidad, condiciones de creación y criterios de culling.
+LocalMapping procesa nuevos keyframes, crea MapPoints por triangulación, elimina puntos/keyframes débiles y ejecuta Local Bundle Adjustment. La teoría de BA está en [SLAM → Bundle Adjustment](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(2)#4-1-ba); aquí se estudian vecindarios de covisibilidad, condiciones de creación y criterios de culling.
 
 El equilibrio es importante: demasiados keyframes elevan coste; culling agresivo reduce redundancia útil. `LocalMapping.cc` muestra cómo ORB-SLAM3 mantiene un mapa local compacto mientras Tracking continúa.
 
@@ -138,11 +138,11 @@ Un keyframe redundante puede retirarse si la mayoría de sus puntos se observan 
 
 ## ➡️ Continuación de la hoja
 
-### [ORB-SLAM3-(3) →](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(3))
+### [ORB-SLAM3-(3) →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(3))
 
-> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(3))
+> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(3))
 
 ---
 
 [⬆️ Volver al índice de esta página](#indice-2)
-[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3)
+[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3)

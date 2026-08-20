@@ -6,12 +6,12 @@
 
 ## ⬅️ Páginas anteriores
 
-- [Volver a Open3D](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D)
-- [🏠 Primera página de Open3D](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D)
+- [Volver a Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D)
+- [🏠 Primera página de Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D)
 
 ## ➡️ Página siguiente
 
-- [Ir a Open3D-(3)](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(3))
+- [Ir a Open3D-(3)](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(3))
 
 ---
 
@@ -71,9 +71,9 @@ pc->EstimateNormals(open3d::geometry::KDTreeSearchParamHybrid(0.05,30));
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/Open3D/04_vecindarios_normales)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/04_vecindarios_normales/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/04_vecindarios_normales/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/Open3D/04_vecindarios_normales)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/04_vecindarios_normales/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/04_vecindarios_normales/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/04_vecindarios_normales/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -105,9 +105,9 @@ auto [clean,idx]=down->RemoveStatisticalOutliers(30,2.0);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/Open3D/05_muestreo_outliers)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/05_muestreo_outliers/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/05_muestreo_outliers/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/Open3D/05_muestreo_outliers)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/05_muestreo_outliers/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/05_muestreo_outliers/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/05_muestreo_outliers/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -137,9 +137,9 @@ auto fpfh=open3d::pipelines::registration::ComputeFPFHFeature(*pc,search);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/Open3D/06_features_fpfh)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/06_features_fpfh/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/06_features_fpfh/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/Open3D/06_features_fpfh)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/06_features_fpfh/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/06_features_fpfh/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/06_features_fpfh/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -189,11 +189,11 @@ El descriptor depende fuertemente de normales y radio; si la nube está mal esca
 
 ## ➡️ Continuación de la hoja
 
-### [Open3D-(3) →](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(3))
+### [Open3D-(3) →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(3))
 
-> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(3))
+> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(3))
 
 ---
 
 [⬆️ Volver al índice de esta página](#indice-2)
-[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D)
+[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D)

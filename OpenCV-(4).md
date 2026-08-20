@@ -6,12 +6,12 @@
 
 ## ⬅️ Páginas anteriores
 
-- [Volver a OpenCV-(3)](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(3))
-- [🏠 Primera página de OpenCV](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV)
+- [Volver a OpenCV-(3)](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(3))
+- [🏠 Primera página de OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV)
 
 ## ➡️ Página siguiente
 
-- [Ir a OpenCV-(5)](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(5))
+- [Ir a OpenCV-(5)](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(5))
 
 ---
 
@@ -67,9 +67,9 @@ cv::goodFeaturesToTrack(gray,pts,300,0.01,8,cv::noArray(),3,true);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/13_esquinas)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/13_esquinas/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/13_esquinas/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/13_esquinas)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/13_esquinas/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/13_esquinas/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/13_esquinas/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -109,9 +109,9 @@ sift->detectAndCompute(gray,cv::noArray(),kp,des);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/14_sift)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/14_sift/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/14_sift/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/14_sift)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/14_sift/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/14_sift/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/14_sift/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -143,9 +143,9 @@ orb->detectAndCompute(gray,cv::noArray(),kp,des);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/15_orb)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/15_orb/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/15_orb/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/15_orb)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/15_orb/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/15_orb/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/15_orb/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -177,9 +177,9 @@ cv::Mat H=cv::findHomography(p1,p2,cv::RANSAC,3.0,mask);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/16_matching_homografia)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/16_matching_homografia/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/16_matching_homografia/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/16_matching_homografia)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/16_matching_homografia/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/16_matching_homografia/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/16_matching_homografia/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -209,9 +209,9 @@ cv::calcOpticalFlowPyrLK(prev,cur,pts,next,status,err);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/17_flujo_optico)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/17_flujo_optico/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/17_flujo_optico/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/17_flujo_optico)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/17_flujo_optico/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/17_flujo_optico/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/17_flujo_optico/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -279,11 +279,11 @@ Una ecuación no determina dos componentes de velocidad: Lucas–Kanade supone m
 
 ## ➡️ Continuación de la hoja
 
-### [OpenCV-(5) →](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(5))
+### [OpenCV-(5) →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(5))
 
-> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(5))
+> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(5))
 
 ---
 
 [⬆️ Volver al índice de esta página](#indice-4)
-[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV)
+[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV)

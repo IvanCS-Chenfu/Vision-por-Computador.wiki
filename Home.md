@@ -8,11 +8,11 @@ Wiki de percepción para robótica organizada como un recorrido desde imagen 2D 
 
 | Hoja | Qué estudia | Lenguajes |
 |---|---|---|
-| [OpenCV](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV) | imagen, calibración, procesamiento, features, estéreo y geometría multivista | Python + C++ |
-| [Open3D](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D) | nubes de puntos, registro, RGB-D, TSDF y superficies | Python + C++ |
-| [SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM) | teoría general de localización y mapeado; marcada para migración futura a Robótica | teoría / ejemplos auxiliares |
-| [ORB-SLAM3](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3) | arquitectura interna e implementación del sistema | C++ |
-| [Reconocimiento de Patrones](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Reconocimiento-de-Patrones) | material temporal que se migrará a IA | legacy |
+| [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV) | imagen, calibración, procesamiento, features, estéreo y geometría multivista | Python + C++ |
+| [Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D) | nubes de puntos, registro, RGB-D, TSDF y superficies | Python + C++ |
+| [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM) | teoría general de localización y mapeado; marcada para migración futura a Robótica | teoría / ejemplos auxiliares |
+| [ORB-SLAM3](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3) | arquitectura interna e implementación del sistema | C++ |
+| [Reconocimiento de Patrones](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Reconocimiento-de-Patrones) | material temporal que se migrará a IA | legacy |
 
 ```mermaid
 flowchart LR
@@ -21,10 +21,10 @@ A --> C[SLAM]
 B --> C
 C --> D[ORB-SLAM3]
 E[Reconocimiento de Patrones] -. futura migración .-> F[IA]
-click A "https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV"
-click B "https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D"
-click C "https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM"
-click D "https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3"
+click A "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV"
+click B "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D"
+click C "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM"
+click D "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3"
 ```
 
 ## Principios de esta wiki

@@ -6,12 +6,12 @@
 
 ## ⬅️ Páginas anteriores
 
-- [Volver a Open3D-(2)](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(2))
-- [🏠 Primera página de Open3D](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D)
+- [Volver a Open3D-(2)](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(2))
+- [🏠 Primera página de Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D)
 
 ## ➡️ Página siguiente
 
-- [Ir a Open3D-(4)](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(4))
+- [Ir a Open3D-(4)](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(4))
 
 ---
 
@@ -68,9 +68,9 @@ std::cout << "FPFH -> global registration -> ICP\n";
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/Open3D/07_registro_global)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/07_registro_global/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/07_registro_global/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/Open3D/07_registro_global)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/07_registro_global/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/07_registro_global/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/07_registro_global/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -100,9 +100,9 @@ auto r=open3d::pipelines::registration::RegistrationICP(*s,*t,0.05,T0,estimation
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/Open3D/08_icp)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/08_icp/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/08_icp/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/Open3D/08_icp)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/08_icp/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/08_icp/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/08_icp/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -132,9 +132,9 @@ auto r=open3d::pipelines::registration::RegistrationColoredICP(*s,*t,0.05,T0);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/Open3D/09_icp_color)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/09_icp_color/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/09_icp_color/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/Open3D/09_icp_color)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/09_icp_color/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/09_icp_color/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/09_icp_color/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -144,7 +144,7 @@ auto r=open3d::pipelines::registration::RegistrationColoredICP(*s,*t,0.05,T0);
 
 Con más de dos capturas, encadenar transformaciones acumula deriva. Un pose graph representa cada captura/submapa como nodo y registros como restricciones. Las aristas consecutivas suelen considerarse odometría; asociaciones no consecutivas pueden actuar como cierres.
 
-La teoría general de grafos se referencia en [Grafos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Grafos) y la optimización global se desarrolla en la hoja [SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM). Open3D proporciona `PoseGraph` y optimización para fusionar múltiples fragmentos.
+La teoría general de grafos se referencia en [Grafos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Grafos) y la optimización global se desarrolla en la hoja [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM). Open3D proporciona `PoseGraph` y optimización para fusionar múltiples fragmentos.
 
 ### Implementación mínima con la API
 
@@ -164,9 +164,9 @@ open3d::pipelines::registration::PoseGraph pg;
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/Open3D/10_multiway_pose_graph)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/10_multiway_pose_graph/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/10_multiway_pose_graph/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/Open3D/10_multiway_pose_graph)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/10_multiway_pose_graph/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/10_multiway_pose_graph/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/10_multiway_pose_graph/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -220,11 +220,11 @@ No todas las restricciones tienen la misma certeza. Open3D puede calcular una ma
 
 ## ➡️ Continuación de la hoja
 
-### [Open3D-(4) →](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(4))
+### [Open3D-(4) →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(4))
 
-> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(4))
+> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(4))
 
 ---
 
 [⬆️ Volver al índice de esta página](#indice-3)
-[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D)
+[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D)

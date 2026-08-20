@@ -6,12 +6,12 @@
 
 ## ⬅️ Páginas anteriores
 
-- [Volver a SLAM-(2)](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(2))
-- [🏠 Primera página de SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM)
+- [Volver a SLAM-(2)](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(2))
+- [🏠 Primera página de SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM)
 
 ## ➡️ Página siguiente
 
-- [Ir a SLAM-(4)](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(4))
+- [Ir a SLAM-(4)](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(4))
 
 ---
 
@@ -114,11 +114,11 @@ ORB-SLAM3 implementa los tres conceptos y por eso su Atlas merece un bloque prop
 
 ## ➡️ Continuación de la hoja
 
-### [SLAM-(4) →](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(4))
+### [SLAM-(4) →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(4))
 
-> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(4))
+> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(4))
 
 ---
 
 [⬆️ Volver al índice de esta página](#indice-3)
-[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM)
+[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM)

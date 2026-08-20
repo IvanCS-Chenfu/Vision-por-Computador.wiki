@@ -6,8 +6,8 @@
 
 ## ⬅️ Páginas anteriores
 
-- [Volver a ORB-SLAM3-(4)](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(4))
-- [🏠 Primera página de ORB-SLAM3](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3)
+- [Volver a ORB-SLAM3-(4)](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(4))
+- [🏠 Primera página de ORB-SLAM3](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3)
 
 ---
 
@@ -41,7 +41,7 @@ double fx = (double)fs["Camera1.fx"];
 
 ### Código, imagen y vídeo
 
-- [Directorio del ejemplo](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/ORB-SLAM3/examples/02_configuracion_yaml)
+- [Directorio del ejemplo](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/ORB-SLAM3/examples/02_configuracion_yaml)
 
 ORB-SLAM3 se estudia en C++ y el código de terceros **no se copia** dentro de este repositorio. Cuando se comenta una clase real se enlaza al repositorio oficial fijado en la revisión `4452a3c4ab75b1cde34e5505a36ec3f9edcdc4c4`.
 
@@ -112,13 +112,13 @@ Modificar un SLAM grande exige aislar hipótesis. Antes de sustituir un algoritm
 - revisar efectos secundarios en LocalMapping/LoopClosing;
 - mantener el parche separado del checkout canónico.
 
-El ejemplo local [trayectorias](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/ORB-SLAM3/examples/03_trayectorias) muestra un lector mínimo de formato TUM. Para evaluación completa se puede usar `evo`; Python es una herramienta de análisis externa, no una reimplementación de ORB-SLAM3.
+El ejemplo local [trayectorias](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/ORB-SLAM3/examples/03_trayectorias) muestra un lector mínimo de formato TUM. Para evaluación completa se puede usar `evo`; Python es una herramienta de análisis externa, no una reimplementación de ORB-SLAM3.
 
 ### Conexiones finales
 
-- Teoría general: [SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM)
-- ORB y matching: [OpenCV](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(4)#5-4-orb)
-- Geometría 3D: [Open3D](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D)
+- Teoría general: [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM)
+- ORB y matching: [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(4)#5-4-orb)
+- Geometría 3D: [Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D)
 - Poses: [Matrices de Transformación](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n)
 - Grafos: [Grafos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Grafos)
 
@@ -180,6 +180,6 @@ Estas prácticas deben añadirse como programas C++ o herramientas de instrument
 
 ## ⬅️ Volver a las páginas anteriores
 
-- [🏠 Volver a ORB-SLAM3](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3)
+- [🏠 Volver a ORB-SLAM3](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3)
 
 [⬆️ Volver al índice de esta página](#indice-5)

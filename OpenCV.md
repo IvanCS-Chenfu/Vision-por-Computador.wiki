@@ -29,39 +29,39 @@
 
 ## 📑 Índice general
 
-- [1. Fundamentos de visión y OpenCV](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV#1-fundamentos)
-- [1.1. Imagen digital, matrices y coordenadas](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV#1-1-imagen-digital)
-- [1.2. Lectura, escritura y vídeo](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV#1-2-io)
-- [1.3. Adquisición y cámaras](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV#1-3-adquisicion)
-- [2. Formación de imagen y calibración](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV#2-formacion)
-- [2.1. Modelo pinhole y proyección](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV#2-1-pinhole)
-- [2.2. Intrínsecos, extrínsecos y distorsión](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV#2-2-parametros)
-- [2.3. Calibración de cámara](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV#2-3-calibracion)
-- [2.4. Corrección, PnP y pose](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV#2-4-pnp)
-- [3. Procesamiento de imagen](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(2)#3-procesamiento)
-- [3.1. Espacios de color e histogramas](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(2)#3-1-color)
-- [3.2. Convolución, filtrado y ruido](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(2)#3-2-filtrado)
-- [3.3. Gradientes y bordes](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(2)#3-3-bordes)
-- [3.4. Morfología](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(2)#3-4-morfologia)
-- [3.5. Transformaciones geométricas](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(2)#3-5-transformaciones)
-- [4. Segmentación, regiones y formas](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(3)#4-segmentacion)
-- [4.1. Umbralización](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(3)#4-1-umbral)
-- [4.2. Componentes, contornos y momentos](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(3)#4-2-contornos)
-- [4.3. Hough](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(3)#4-3-hough)
-- [4.4. Qué significa describir una región](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(3)#4-4-descriptores)
-- [5. Características locales y seguimiento](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(4)#5-caracteristicas)
-- [5.1. Harris y Shi-Tomasi](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(4)#5-1-esquinas)
-- [5.2. FAST](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(4)#5-2-fast)
-- [5.3. SIFT](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(4)#5-3-sift)
-- [5.4. ORB](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(4)#5-4-orb)
-- [5.5. Matching, RANSAC y homografía](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(4)#5-5-matching)
-- [5.6. Flujo óptico](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(4)#5-6-flujo)
-- [6. Geometría multivista y reconstrucción](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(5)#6-multivista)
-- [6.1. Geometría epipolar](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(5)#6-1-epipolar)
-- [6.2. Estéreo, rectificación y disparidad](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(5)#6-2-estereo)
-- [6.3. Profundidad y triangulación](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(5)#6-3-triangulacion)
-- [6.4. Puente a odometría visual y SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(5)#6-4-vo)
-- [7. Ingeniería de una tubería de percepción](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(5)#7-ingenieria)
+- [1. Fundamentos de visión y OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#1-fundamentos)
+- [1.1. Imagen digital, matrices y coordenadas](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#1-1-imagen-digital)
+- [1.2. Lectura, escritura y vídeo](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#1-2-io)
+- [1.3. Adquisición y cámaras](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#1-3-adquisicion)
+- [2. Formación de imagen y calibración](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#2-formacion)
+- [2.1. Modelo pinhole y proyección](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#2-1-pinhole)
+- [2.2. Intrínsecos, extrínsecos y distorsión](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#2-2-parametros)
+- [2.3. Calibración de cámara](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#2-3-calibracion)
+- [2.4. Corrección, PnP y pose](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#2-4-pnp)
+- [3. Procesamiento de imagen](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(2)#3-procesamiento)
+- [3.1. Espacios de color e histogramas](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(2)#3-1-color)
+- [3.2. Convolución, filtrado y ruido](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(2)#3-2-filtrado)
+- [3.3. Gradientes y bordes](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(2)#3-3-bordes)
+- [3.4. Morfología](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(2)#3-4-morfologia)
+- [3.5. Transformaciones geométricas](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(2)#3-5-transformaciones)
+- [4. Segmentación, regiones y formas](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(3)#4-segmentacion)
+- [4.1. Umbralización](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(3)#4-1-umbral)
+- [4.2. Componentes, contornos y momentos](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(3)#4-2-contornos)
+- [4.3. Hough](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(3)#4-3-hough)
+- [4.4. Qué significa describir una región](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(3)#4-4-descriptores)
+- [5. Características locales y seguimiento](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(4)#5-caracteristicas)
+- [5.1. Harris y Shi-Tomasi](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(4)#5-1-esquinas)
+- [5.2. FAST](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(4)#5-2-fast)
+- [5.3. SIFT](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(4)#5-3-sift)
+- [5.4. ORB](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(4)#5-4-orb)
+- [5.5. Matching, RANSAC y homografía](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(4)#5-5-matching)
+- [5.6. Flujo óptico](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(4)#5-6-flujo)
+- [6. Geometría multivista y reconstrucción](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(5)#6-multivista)
+- [6.1. Geometría epipolar](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(5)#6-1-epipolar)
+- [6.2. Estéreo, rectificación y disparidad](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(5)#6-2-estereo)
+- [6.3. Profundidad y triangulación](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(5)#6-3-triangulacion)
+- [6.4. Puente a odometría visual y SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(5)#6-4-vo)
+- [7. Ingeniería de una tubería de percepción](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(5)#7-ingenieria)
 
 ---
 
@@ -78,8 +78,8 @@ F --> G[Geometría multivista]
 G --> H[Profundidad / 3D]
 H --> I[Open3D]
 F --> J[SLAM]
-click I "https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D"
-click J "https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM"
+click I "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D"
+click J "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM"
 ```
 
 <a id="1-fundamentos"></a>
@@ -126,9 +126,9 @@ cv::Mat roi = img(cv::Rect(200,100,200,200));
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/01_fundamentos)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/01_fundamentos/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/01_fundamentos/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/01_fundamentos)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/01_fundamentos/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/01_fundamentos/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/01_fundamentos/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -160,9 +160,9 @@ cv::Mat frame; bool ok = cap.read(frame);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/02_adquisicion)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/02_adquisicion/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/02_adquisicion/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/02_adquisicion)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/02_adquisicion/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/02_adquisicion/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/02_adquisicion/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -220,9 +220,9 @@ cv::projectPoints(points3d, rvec, tvec, K, dist, uv);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/03_modelo_camara)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/03_modelo_camara/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/03_modelo_camara/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/03_modelo_camara)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/03_modelo_camara/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/03_modelo_camara/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/03_modelo_camara/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -260,9 +260,9 @@ double rms = cv::calibrateCamera(objpoints, imgpoints, size, K, dist, rvecs, tve
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/04_calibracion)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/04_calibracion/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/04_calibracion/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/04_calibracion)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/04_calibracion/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/04_calibracion/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/04_calibracion/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -321,11 +321,11 @@ donde $\pi$ incluye proyección y distorsión. La calibración refinada minimiza
 
 ## ➡️ Continuación de la hoja
 
-### [OpenCV-(2) →](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(2))
+### [OpenCV-(2) →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(2))
 
-> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(2))
+> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(2))
 
 ---
 
 [⬆️ Volver al índice de esta página](#indice)
-[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV)
+[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV)

@@ -6,12 +6,12 @@
 
 ## ⬅️ Páginas anteriores
 
-- [Volver a OpenCV](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV)
-- [🏠 Primera página de OpenCV](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV)
+- [Volver a OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV)
+- [🏠 Primera página de OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV)
 
 ## ➡️ Página siguiente
 
-- [Ir a OpenCV-(3)](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(3))
+- [Ir a OpenCV-(3)](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(3))
 
 ---
 
@@ -67,9 +67,9 @@ cv::createCLAHE(2.0,{8,8})->apply(gray, clahe);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/05_color_histogramas)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/05_color_histogramas/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/05_color_histogramas/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/05_color_histogramas)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/05_color_histogramas/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/05_color_histogramas/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/05_color_histogramas/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -101,9 +101,9 @@ cv::medianBlur(img, median, 7);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/06_filtrado_convolucion)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/06_filtrado_convolucion/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/06_filtrado_convolucion/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/06_filtrado_convolucion)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/06_filtrado_convolucion/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/06_filtrado_convolucion/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/06_filtrado_convolucion/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -135,9 +135,9 @@ cv::Canny(gray,edges,80,160);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/07_gradientes_bordes)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/07_gradientes_bordes/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/07_gradientes_bordes/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/07_gradientes_bordes)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/07_gradientes_bordes/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/07_gradientes_bordes/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/07_gradientes_bordes/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -167,9 +167,9 @@ cv::morphologyEx(mask, opening, cv::MORPH_OPEN, kernel);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/08_morfologia)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/08_morfologia/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/08_morfologia/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/08_morfologia)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/08_morfologia/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/08_morfologia/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/08_morfologia/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -201,9 +201,9 @@ cv::warpPerspective(img,out,H,img.size());
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/09_transformaciones_geometricas)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/09_transformaciones_geometricas/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/09_transformaciones_geometricas/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/09_transformaciones_geometricas)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/09_transformaciones_geometricas/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/09_transformaciones_geometricas/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/09_transformaciones_geometricas/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -249,11 +249,11 @@ Al generar una imagen destino es habitual iterar sobre cada píxel destino, tran
 
 ## ➡️ Continuación de la hoja
 
-### [OpenCV-(3) →](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(3))
+### [OpenCV-(3) →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(3))
 
-> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(3))
+> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(3))
 
 ---
 
 [⬆️ Volver al índice de esta página](#indice-2)
-[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV)
+[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV)

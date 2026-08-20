@@ -6,12 +6,12 @@
 
 ## ⬅️ Páginas anteriores
 
-- [Volver a ORB-SLAM3-(3)](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(3))
-- [🏠 Primera página de ORB-SLAM3](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3)
+- [Volver a ORB-SLAM3-(3)](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(3))
+- [🏠 Primera página de ORB-SLAM3](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3)
 
 ## ➡️ Página siguiente
 
-- [Ir a ORB-SLAM3-(5)](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(5))
+- [Ir a ORB-SLAM3-(5)](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(5))
 
 ---
 
@@ -41,7 +41,7 @@ La jerarquía conceptual es Atlas → Maps → KeyFrames/MapPoints. Para compren
 
 # 11. IMU, preintegración e inicialización visual-inercial
 
-Los modos inertiales añaden medidas IMU entre frames/keyframes. ORB-SLAM3 utiliza preintegración, estados con velocidad/bias y una inicialización inercial específica. La derivación completa de preintegración e inicialización se consulta en [SLAM → Visual-Inertial](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(3)#8-vio).
+Los modos inertiales añaden medidas IMU entre frames/keyframes. ORB-SLAM3 utiliza preintegración, estados con velocidad/bias y una inicialización inercial específica. La derivación completa de preintegración e inicialización se consulta en [SLAM → Visual-Inertial](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(3)#8-vio).
 
 En el código interesa localizar dónde se acumulan muestras, cómo se propaga estado, cuándo se optimizan biases y escala, y cómo cambian las restricciones según monocular-inertial o stereo-inertial.
 
@@ -108,11 +108,11 @@ permite reconstruir temporalmente un fallo sin depender del Viewer.
 
 ## ➡️ Continuación de la hoja
 
-### [ORB-SLAM3-(5) →](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(5))
+### [ORB-SLAM3-(5) →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(5))
 
-> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3-(5))
+> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3-(5))
 
 ---
 
 [⬆️ Volver al índice de esta página](#indice-4)
-[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3)
+[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3)

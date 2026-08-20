@@ -20,7 +20,7 @@
 
 ## 🧭 Antes de leer esta hoja
 
-- [OpenCV](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV) para adquisición, calibración, estéreo y profundidad.
+- [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV) para adquisición, calibración, estéreo y profundidad.
 - [Matrices de Transformación](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n) como referencia matemática canónica.
 
 ---
@@ -29,28 +29,28 @@
 
 ## 📑 Índice general
 
-- [1. Fundamentos de percepción 3D](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D#1-fundamentos)
-- [1.1. Nubes de puntos y atributos](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D#1-1-nubes)
-- [1.2. Lectura y visualización](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D#1-2-io)
-- [2. RGB-D, profundidad y frames](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D#2-rgbd)
-- [2.1. RGB-D → nube](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D#2-1-rgbd-nube)
-- [2.2. Transformaciones 3D](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D#2-2-transformaciones)
-- [3. Geometría local y limpieza](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(2)#3-geometria-local)
-- [3.1. KD-tree y vecindarios](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(2)#3-1-kdtree)
-- [3.2. Normales](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(2)#3-2-normales)
-- [3.3. Submuestreo y outliers](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(2)#3-3-filtrado)
-- [3.4. FPFH](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(2)#3-4-fpfh)
-- [4. Registro de nubes](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(3)#4-registro)
-- [4.1. Registro global](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(3)#4-1-global)
-- [4.2. ICP](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(3)#4-2-icp)
-- [4.3. Colored ICP](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(3)#4-3-color)
-- [5. Registro multiway y pose graph](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(3)#5-multiway)
-- [6. Reconstrucción de superficies](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(4)#6-superficies)
-- [6.1. Alpha/BPA/Poisson](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(4)#6-1-metodos)
-- [7. Integración volumétrica y robótica](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(4)#7-volumetrica)
-- [7.1. TSDF](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(4)#7-1-tsdf)
-- [7.2. Mallas y ray casting](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(4)#7-2-mallas)
-- [7.3. Sensor simulado Gazebo](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(4)#7-3-gazebo)
+- [1. Fundamentos de percepción 3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#1-fundamentos)
+- [1.1. Nubes de puntos y atributos](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#1-1-nubes)
+- [1.2. Lectura y visualización](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#1-2-io)
+- [2. RGB-D, profundidad y frames](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#2-rgbd)
+- [2.1. RGB-D → nube](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#2-1-rgbd-nube)
+- [2.2. Transformaciones 3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#2-2-transformaciones)
+- [3. Geometría local y limpieza](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(2)#3-geometria-local)
+- [3.1. KD-tree y vecindarios](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(2)#3-1-kdtree)
+- [3.2. Normales](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(2)#3-2-normales)
+- [3.3. Submuestreo y outliers](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(2)#3-3-filtrado)
+- [3.4. FPFH](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(2)#3-4-fpfh)
+- [4. Registro de nubes](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(3)#4-registro)
+- [4.1. Registro global](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(3)#4-1-global)
+- [4.2. ICP](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(3)#4-2-icp)
+- [4.3. Colored ICP](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(3)#4-3-color)
+- [5. Registro multiway y pose graph](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(3)#5-multiway)
+- [6. Reconstrucción de superficies](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(4)#6-superficies)
+- [6.1. Alpha/BPA/Poisson](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(4)#6-1-metodos)
+- [7. Integración volumétrica y robótica](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(4)#7-volumetrica)
+- [7.1. TSDF](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(4)#7-1-tsdf)
+- [7.2. Mallas y ray casting](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(4)#7-2-mallas)
+- [7.3. Sensor simulado Gazebo](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(4)#7-3-gazebo)
 
 ---
 
@@ -65,8 +65,8 @@ D --> E[Registro global]
 E --> F[ICP]
 F --> G[Pose graph]
 G --> H[TSDF / Mesh]
-click A "https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(5)#6-2-estereo"
-click G "https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM"
+click A "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(5)#6-2-estereo"
+click G "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM"
 ```
 
 <a id="1-fundamentos"></a>
@@ -107,9 +107,9 @@ pc->points_.push_back(Eigen::Vector3d(x,y,z));
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/Open3D/01_fundamentos)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/01_fundamentos/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/01_fundamentos/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/Open3D/01_fundamentos)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/01_fundamentos/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/01_fundamentos/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/01_fundamentos/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -125,7 +125,7 @@ Para pruebas automatizadas conviene guardar transformaciones, fitness, RMSE y co
 
 # 2. RGB-D, profundidad y frames
 
-Una imagen de profundidad asigna una distancia a cada píxel válido. Para reconstruir coordenadas 3D se necesitan intrínsecos; para fusionar frames se necesita además la pose de cada cámara. La proyección y calibración se desarrollan en [OpenCV](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV#2-formacion); la composición de frames en [Matrices de Transformación](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n).
+Una imagen de profundidad asigna una distancia a cada píxel válido. Para reconstruir coordenadas 3D se necesitan intrínsecos; para fusionar frames se necesita además la pose de cada cámara. La proyección y calibración se desarrollan en [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#2-formacion); la composición de frames en [Matrices de Transformación](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n).
 
 ### Bibliografía y enlaces de interés
 
@@ -158,9 +158,9 @@ auto rgbd=open3d::geometry::RGBDImage::CreateFromColorAndDepth(color,depth,1000.
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/Open3D/02_rgbd)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/02_rgbd/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/02_rgbd/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/Open3D/02_rgbd)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/02_rgbd/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/02_rgbd/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/02_rgbd/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -190,9 +190,9 @@ pc->Transform(T);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/Open3D/03_transformaciones)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/03_transformaciones/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/03_transformaciones/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/Open3D/03_transformaciones)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/03_transformaciones/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/03_transformaciones/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/03_transformaciones/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -239,11 +239,11 @@ Si el dataset entrega $T_{cw}$, debe invertirse. La hoja de Matrices de Transfor
 
 ## ➡️ Continuación de la hoja
 
-### [Open3D-(2) →](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(2))
+### [Open3D-(2) →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(2))
 
-> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(2))
+> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(2))
 
 ---
 
 [⬆️ Volver al índice de esta página](#indice)
-[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D)
+[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D)

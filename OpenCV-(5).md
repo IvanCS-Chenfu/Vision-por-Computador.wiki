@@ -6,8 +6,8 @@
 
 ## ⬅️ Páginas anteriores
 
-- [Volver a OpenCV-(4)](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(4))
-- [🏠 Primera página de OpenCV](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV)
+- [Volver a OpenCV-(4)](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(4))
+- [🏠 Primera página de OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV)
 
 ---
 
@@ -67,9 +67,9 @@ cv::Mat F=cv::findFundamentalMat(p1,p2,cv::FM_RANSAC,1.0,0.999,mask);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/18_geometria_epipolar)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/18_geometria_epipolar/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/18_geometria_epipolar/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/18_geometria_epipolar)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/18_geometria_epipolar/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/18_geometria_epipolar/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/18_geometria_epipolar/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -100,9 +100,9 @@ disp16.convertTo(disp,CV_32F,1.0/16.0);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/19_estereo)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/19_estereo/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/19_estereo/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/19_estereo)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/19_estereo/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/19_estereo/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/19_estereo/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -133,9 +133,9 @@ cv::triangulatePoints(P1,P2,x1,x2,Xh);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/20_triangulacion)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/20_triangulacion/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/20_triangulacion/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/20_triangulacion)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/20_triangulacion/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/20_triangulacion/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/20_triangulacion/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -145,7 +145,7 @@ cv::triangulatePoints(P1,P2,x1,x2,Xh);
 
 Una odometría visual mínima encadena: detectar/seguir features → asociar → verificar geometría → estimar movimiento → integrar poses. Esto acumula deriva porque cada paso utiliza información local. SLAM añade mapa, optimización global, relocalización y cierres de bucle.
 
-Esta página **no vuelve a explicar SLAM**. Continúa en la hoja independiente [SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM), diseñada para poder migrarse en el futuro al repositorio de Robótica sin modificar ORB-SLAM3.
+Esta página **no vuelve a explicar SLAM**. Continúa en la hoja independiente [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM), diseñada para poder migrarse en el futuro al repositorio de Robótica sin modificar ORB-SLAM3.
 
 ### Implementación mínima con la API
 
@@ -165,9 +165,9 @@ std::cout << "features -> asociaciones -> pose -> integración\n";
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/OpenCV/21_puente_odometria_visual)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/21_puente_odometria_visual/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/OpenCV/21_puente_odometria_visual/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/21_puente_odometria_visual)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/21_puente_odometria_visual/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/21_puente_odometria_visual/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/21_puente_odometria_visual/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -184,8 +184,8 @@ Un sistema reproducible separa **datos**, **configuración**, **algoritmo**, **e
 - Evitar parámetros mágicos sin explicar su escala.
 - Guardar métricas además de una captura visual.
 - Mantener versión Python y C++ conceptualmente equivalentes en OpenCV.
-- Para datos 3D continuar en [Open3D](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D).
-- Para localización/mapa continuar en [SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM).
+- Para datos 3D continuar en [Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D).
+- Para localización/mapa continuar en [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM).
 
 ### Conexiones
 
@@ -242,6 +242,6 @@ SLAM: observaciones → poses + mapa consistente en el tiempo
 
 ## ⬅️ Volver a las páginas anteriores
 
-- [🏠 Volver a OpenCV](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV)
+- [🏠 Volver a OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV)
 
 [⬆️ Volver al índice de esta página](#indice-5)

@@ -6,8 +6,8 @@
 
 ## ⬅️ Páginas anteriores
 
-- [Volver a SLAM-(3)](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(3))
-- [🏠 Primera página de SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM)
+- [Volver a SLAM-(3)](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(3))
+- [🏠 Primera página de SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM)
 
 ---
 
@@ -71,7 +71,7 @@ Datasets recomendados: EuRoC MAV, TUM RGB-D, TUM-VI y KITTI. El repositorio cont
 
 ### Frontera de esta hoja
 
-La teoría general termina aquí. La implementación concreta continúa en [ORB-SLAM3](https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3). ORB-SLAM3 no repite BA, pose graph, relocalización ni preintegración: enlaza a estos apartados y explica **cómo los implementa**.
+La teoría general termina aquí. La implementación concreta continúa en [ORB-SLAM3](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3). ORB-SLAM3 no repite BA, pose graph, relocalización ni preintegración: enlaza a estos apartados y explica **cómo los implementa**.
 
 ### Migración futura a Robótica
 
@@ -116,6 +116,6 @@ Las páginas SLAM contienen teoría general y no dependen de rutas internas del 
 
 ## ⬅️ Volver a las páginas anteriores
 
-- [🏠 Volver a SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM)
+- [🏠 Volver a SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM)
 
 [⬆️ Volver al índice de esta página](#indice-4)

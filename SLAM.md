@@ -20,7 +20,7 @@
 
 ## 🧭 Antes de leer esta hoja
 
-- [OpenCV](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV) y [Open3D](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D) para el frontend perceptivo.
+- [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV) y [Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D) para el frontend perceptivo.
 - [Grafos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Grafos) para estructuras de grafo y [Matrices de Transformación](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n) para poses.
 
 ---
@@ -29,24 +29,24 @@
 
 ## 📑 Índice general
 
-- [1. Qué problema resuelve SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM#1-problema)
-- [1.1. Estado, medidas y mapa](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM#1-1-estado)
-- [1.2. Incertidumbre, gauge y observabilidad](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM#1-2-observabilidad)
-- [2. Sensores y modalidades](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM#2-sensores)
-- [3. Frontend y odometría](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM#3-frontend)
-- [4. Backend y optimización](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(2)#4-backend)
-- [4.1. Bundle Adjustment](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(2)#4-1-ba)
-- [4.2. Pose graph y factor graph](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(2)#4-2-grafos)
-- [4.3. Robustez frente a outliers](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(2)#4-3-robustez)
-- [5. Place recognition y loop closure](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(2)#5-loop)
-- [6. Mapas, keyframes y relocalización](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(3)#6-mapas)
-- [6.1. Keyframes y landmarks](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(3)#6-1-keyframes)
-- [6.2. Relocalización y recuperación](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(3)#6-2-relocalizacion)
-- [7. Visual SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(3)#7-visual)
-- [8. Visual-Inertial SLAM](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(3)#8-vio)
-- [9. Inicialización, escala y degeneraciones](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(4)#9-inicializacion)
-- [10. Evaluación y datasets](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(4)#10-evaluacion)
-- [11. Fallos, diseño y migración futura](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(4)#11-fallos)
+- [1. Qué problema resuelve SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM#1-problema)
+- [1.1. Estado, medidas y mapa](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM#1-1-estado)
+- [1.2. Incertidumbre, gauge y observabilidad](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM#1-2-observabilidad)
+- [2. Sensores y modalidades](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM#2-sensores)
+- [3. Frontend y odometría](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM#3-frontend)
+- [4. Backend y optimización](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(2)#4-backend)
+- [4.1. Bundle Adjustment](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(2)#4-1-ba)
+- [4.2. Pose graph y factor graph](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(2)#4-2-grafos)
+- [4.3. Robustez frente a outliers](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(2)#4-3-robustez)
+- [5. Place recognition y loop closure](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(2)#5-loop)
+- [6. Mapas, keyframes y relocalización](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(3)#6-mapas)
+- [6.1. Keyframes y landmarks](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(3)#6-1-keyframes)
+- [6.2. Relocalización y recuperación](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(3)#6-2-relocalizacion)
+- [7. Visual SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(3)#7-visual)
+- [8. Visual-Inertial SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(3)#8-vio)
+- [9. Inicialización, escala y degeneraciones](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(4)#9-inicializacion)
+- [10. Evaluación y datasets](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(4)#10-evaluacion)
+- [11. Fallos, diseño y migración futura](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(4)#11-fallos)
 
 ---
 
@@ -63,7 +63,7 @@ B --> F[Place recognition]
 F --> G[Loop closure]
 G --> D
 D --> H[ORB-SLAM3]
-click H "https://github.com/IvanCS-Chenfu/OpenCV/wiki/ORB-SLAM3"
+click H "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3"
 ```
 
 <a id="1-problema"></a>
@@ -116,7 +116,7 @@ La fusión no consiste en concatenar medidas: cada sensor necesita modelo, incer
 
 # 3. Frontend: percepción, asociación y odometría
 
-El frontend convierte datos crudos en restricciones útiles: features, tracks, correspondencias, medidas geométricas o scans registrados. En visual SLAM se apoya en [OpenCV](https://github.com/IvanCS-Chenfu/OpenCV/wiki/OpenCV-(4)#5-caracteristicas); para nubes, en [Open3D](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(3)#4-registro).
+El frontend convierte datos crudos en restricciones útiles: features, tracks, correspondencias, medidas geométricas o scans registrados. En visual SLAM se apoya en [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV-(4)#5-caracteristicas); para nubes, en [Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(3)#4-registro).
 
 Una cadena feature-based típica es: extraer → asociar con frame/mapa → filtrar outliers geométricamente → estimar pose → decidir keyframe → crear/actualizar landmarks. El frontend debe ser rápido y robusto; el backend puede corregir parte de la deriva, pero no puede recuperar información que nunca se observó.
 
@@ -159,11 +159,11 @@ Si todas las posiciones y landmarks se escalan por un mismo factor, las proyecci
 
 ## ➡️ Continuación de la hoja
 
-### [SLAM-(2) →](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(2))
+### [SLAM-(2) →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(2))
 
-> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM-(2))
+> **Siguiente lectura recomendada:** [Continuar con la siguiente página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM-(2))
 
 ---
 
 [⬆️ Volver al índice de esta página](#indice)
-[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/OpenCV/wiki/SLAM)
+[🏠 Volver a la primera página](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM)

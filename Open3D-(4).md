@@ -6,8 +6,8 @@
 
 ## ⬅️ Páginas anteriores
 
-- [Volver a Open3D-(3)](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D-(3))
-- [🏠 Primera página de Open3D](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D)
+- [Volver a Open3D-(3)](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D-(3))
+- [🏠 Primera página de Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D)
 
 ---
 
@@ -61,9 +61,9 @@ auto [mesh,dens]=open3d::geometry::TriangleMesh::CreateFromPointCloudPoisson(*pc
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/Open3D/11_reconstruccion_superficies)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/11_reconstruccion_superficies/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/11_reconstruccion_superficies/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/Open3D/11_reconstruccion_superficies)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/11_reconstruccion_superficies/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/11_reconstruccion_superficies/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/11_reconstruccion_superficies/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -97,9 +97,9 @@ open3d::pipelines::integration::ScalableTSDFVolume volume(...);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/Open3D/12_integracion_tsdf)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/12_integracion_tsdf/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/12_integracion_tsdf/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/Open3D/12_integracion_tsdf)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/12_integracion_tsdf/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/12_integracion_tsdf/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/12_integracion_tsdf/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -129,9 +129,9 @@ auto sampled=mesh->SamplePointsPoissonDisk(5000);
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/Open3D/13_mesh_raycasting)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/13_mesh_raycasting/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/13_mesh_raycasting/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/Open3D/13_mesh_raycasting)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/13_mesh_raycasting/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/13_mesh_raycasting/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/13_mesh_raycasting/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -161,9 +161,9 @@ std::cout << "RGB-D -> PointCloud -> filtering -> registration\n";
 
 ### Código, imagen y vídeo
 
-- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/OpenCV/tree/main/Open3D/14_pipeline_robotico)
-- [Ejemplo Python](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/14_pipeline_robotico/python/main.py)
-- [Ejemplo C++](https://github.com/IvanCS-Chenfu/OpenCV/blob/main/Open3D/14_pipeline_robotico/cpp/main.cpp)
+- [Directorio completo del apartado](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/Open3D/14_pipeline_robotico)
+- [Ejemplo Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/14_pipeline_robotico/python/main.py)
+- [Ejemplo C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/Open3D/14_pipeline_robotico/cpp/main.cpp)
 
 > **Resultado visual:** el directorio `assets/14_pipeline_robotico/` está reservado para las imágenes o vídeos definitivos generados por estos ejemplos. Durante esta primera reestructuración se conserva el material antiguo en `legacy/` y los resultados nuevos se producirán de forma reproducible en la fase visual.
 
@@ -207,6 +207,6 @@ Así el ejemplo no es una demo decorativa: se convierte en experimento para expl
 
 ## ⬅️ Volver a las páginas anteriores
 
-- [🏠 Volver a Open3D](https://github.com/IvanCS-Chenfu/OpenCV/wiki/Open3D)
+- [🏠 Volver a Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D)
 
 [⬆️ Volver al índice de esta página](#indice-4)
