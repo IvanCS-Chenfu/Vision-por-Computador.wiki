@@ -24,7 +24,7 @@
 
 Para aprovechar la hoja conviene tener presentes los conceptos relacionados que ya están desarrollados en el ecosistema. La teoría transversal se enlaza en lugar de duplicarse.
 
-- [Reconstrucción 3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Reconstrucción-3D)
+- [Reconstrucción 3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#10-reconstruccion)
 - [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM)
 - [Matrices de Transformación](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n) — cuando aparezcan cambios de sistema de referencia, poses u homografías.
 
@@ -1185,12 +1185,6 @@ La pregunta fundamental es siempre doble:
 2. ¿qué escala física debe tener ese vecindario?
 
 
-## 📚 Bibliografía y enlaces de interés
-- [Open3D — KDTree](https://www.open3d.org/docs/release/tutorial/geometry/kdtree.html) — búsquedas de vecinos.
-- [Open3D — Point Cloud](https://www.open3d.org/docs/release/tutorial/geometry/pointcloud.html) — normales, distancias, clustering, planos y visibilidad.
-- [Open3D — Voxelization](https://www.open3d.org/docs/release/tutorial/geometry/voxelization.html) — representación voxel.
-- [Hoppe et al. — *Surface Reconstruction from Unorganized Points*](https://hhoppe.com/recon.pdf) — referencia clásica para normales y superficie.
-
 <a id="3-1-vecindarios-kd-tree-voxel-grid-y-octree"></a>
 
 ## 3.1. Vecindarios, KD-tree, voxel grid y octree
@@ -1548,6 +1542,17 @@ Continúa con [3.5. Visibilidad y hidden point removal](#3-5-visibilidad-y-hidde
 
 
 Una nube no contiene automáticamente información de oclusión. Al visualizar todos los puntos desde un punto de vista, las muestras traseras pueden verse “a través” de huecos.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["3.5. Visibilidad y hidden point removal"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 Hidden Point Removal aproxima qué puntos son visibles desde una cámara sin reconstruir una superficie completa. Es útil para:
 
@@ -2012,6 +2017,17 @@ Continúa con [4.6. Diseño de un preprocesado 3D](#4-6-diseno-de-un-preprocesad
 
 Un pipeline razonable no empieza eligiendo filtros, sino respondiendo:
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["4.6. Diseño de un preprocesado 3D"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 1. ¿qué geometría quiero conservar?
 2. ¿qué escala mínima es relevante?
 3. ¿qué ruido tiene el sensor?
@@ -2259,6 +2275,17 @@ Continúa con [5.4. Consistencia geométrica y rechazo de asociaciones falsas](#
 
 Una transformación rígida preserva distancias:
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["5.4. Consistencia geométrica y rechazo de asociaciones…"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 ```math
 \|\mathbf p_i-\mathbf p_k\|
 \approx
@@ -2292,6 +2319,17 @@ Continúa con [5.5. Degeneraciones, simetrías y elección de escala](#5-5-degen
 
 
 Una habitación con paredes lisas y objetos repetidos puede producir descriptores poco distintivos. Un cilindro o esfera posee simetrías que hacen ambiguas ciertas rotaciones.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["5.5. Degeneraciones, simetrías y elección de escala"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 Las features no crean información inexistente. Si la geometría no distingue dos poses, el registro debe incorporar:
 
@@ -2358,14 +2396,6 @@ Registrar una nube source \(\mathcal S\) con una target \(\mathcal T\) consiste 
 
 La teoría de \(SE(3)\) se encuentra en Matrices de Transformación. Aquí se estudian correspondencias, funciones de coste, inicialización y validación.
 
-
-## 📚 Bibliografía y enlaces de interés
-- [Besl & McKay — *A Method for Registration of 3-D Shapes*](https://ieeexplore.ieee.org/document/121791) — ICP point-to-point.
-- [Chen & Medioni — *Object Modelling by Registration of Multiple Range Images*](https://ieeexplore.ieee.org/document/148069) — point-to-plane.
-- [Open3D — ICP registration](https://www.open3d.org/docs/release/tutorial/pipelines/icp_registration.html).
-- [Open3D — Global registration](https://www.open3d.org/docs/release/tutorial/pipelines/global_registration.html).
-- [Zhou, Park & Koltun — Fast Global Registration](https://vladlen.info/publications/fast-global-registration/) — FGR.
-- [Park, Zhou & Koltun — Colored Point Cloud Registration](https://arxiv.org/abs/1612.01960) — Colored ICP.
 
 <a id="6-1-formulacion-observabilidad-y-funcion-de-coste"></a>
 
@@ -2904,6 +2934,17 @@ Este apartado utiliza un **pose graph geométrico**. La teoría general de grafo
 
 Si:
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["7.1. Por qué acumular transformaciones produce drift"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 ```math
 T_{0\leftarrow k}
 =
@@ -3089,6 +3130,17 @@ Continúa con [7.5. Relación con SLAM](#7-5-relacion-con-slam).
 
 
 El pose graph de Open3D permite entender de forma aislada una idea central de SLAM: combinar restricciones locales y globales para reducir drift.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["7.5. Relación con SLAM"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 Sin embargo, un sistema SLAM completo añade:
 
@@ -3401,6 +3453,17 @@ Continúa con [8.5. Muestreo de puntos desde una malla](#8-5-muestreo-de-puntos-
 
 Una malla puede convertirse de nuevo a point cloud mediante:
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["8.5. Muestreo de puntos desde una malla"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 - muestreo uniforme sobre área;
 - Poisson disk sampling.
 
@@ -3430,6 +3493,17 @@ Continúa con [8.6. Selección del método de reconstrucción](#8-6-seleccion-de
 | reconstrucción RGB-D secuencial | TSDF | integra observaciones y ruido |
 
 No es una tabla de reglas absolutas. La densidad, topología esperada y aplicación final deben decidir.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["8.6. Selección del método de reconstrucción"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 ---
 
@@ -3730,6 +3804,17 @@ Continúa con [9.5. Extracción de nube y malla](#9-5-extraccion-de-nube-y-malla
 
 Del volumen se puede extraer:
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["9.5. Extracción de nube y malla"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 - superficie como point cloud;
 - malla mediante isosuperficie;
 - atributos de color.
@@ -3763,6 +3848,17 @@ Continúa con [9.6. Fallos típicos de una reconstrucción densa](#9-6-fallos-ti
 | consumo de memoria excesivo | resolución volumétrica no justificada |
 
 La visualización final no basta. Debe conservarse la trazabilidad hacia poses y frames.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["9.6. Fallos típicos de una reconstrucción densa"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 ---
 
@@ -3823,6 +3919,17 @@ Estas operaciones convierten una reconstrucción en una estructura útil para pe
 
 
 Un rayo:
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["10.1. RaycastingScene y geometría de rayos"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 ```math
 \mathbf r(t)
@@ -4009,6 +4116,17 @@ Continúa con [10.5. Aplicaciones en percepción y simulación](#10-5-aplicacion
 
 
 Estas consultas permiten construir pruebas de consistencia:
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["10.5. Aplicaciones en percepción y simulación"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 - verificar si un punto estimado cae cerca de una malla conocida;
 - generar vistas sintéticas;
@@ -4461,6 +4579,17 @@ Una pipeline puede ser geométricamente correcta y aun así ser inutilizable por
 
 La wiki no presentará una API como “la buena” y otra como “la mala”.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["12.1. Legacy Geometry frente a Tensor Geometry"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 **Legacy Geometry** es muy adecuada para:
 
 - claridad;
@@ -4542,6 +4671,17 @@ Continúa con [12.3. Atributos personalizados y conversiones](#12-3-atributos-pe
 
 
 La Tensor API permite asociar atributos a puntos. Esto facilita conservar:
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["12.3. Atributos personalizados y conversiones"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 - intensidad;
 - label;
@@ -4755,7 +4895,7 @@ La idea más importante no es una función concreta de la librería. Es mantener
 
 | Destino | Relación |
 |---|---|
-| [Reconstrucción 3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Reconstrucción-3D) | Continuación o concepto directamente relacionado con esta hoja. |
+| [Reconstrucción 3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#10-reconstruccion) | Continuación o concepto directamente relacionado con esta hoja. |
 | [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM) | Continuación o concepto directamente relacionado con esta hoja. |
 | [Proyecto Final](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final) | Continuación o concepto directamente relacionado con esta hoja. |
 | [Métodos Matemáticos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki) | Fuente canónica para álgebra, transformaciones y herramientas matemáticas generales. |

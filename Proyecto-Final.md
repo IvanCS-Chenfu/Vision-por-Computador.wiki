@@ -24,7 +24,7 @@
 
 Para aprovechar la hoja conviene tener presentes los conceptos relacionados que ya están desarrollados en el ecosistema. La teoría transversal se enlaza en lugar de duplicarse.
 
-- [Reconstrucción 3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Reconstrucción-3D)
+- [Reconstrucción 3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#10-reconstruccion)
 - [Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D)
 - [Matrices de Transformación](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n) — cuando aparezcan cambios de sistema de referencia, poses u homografías.
 
@@ -135,6 +135,17 @@ No se fija un robot concreto para no inventar una plataforma que todavía no for
 El sistema deberá transformar observaciones visuales en resultados verificables: imágenes calibradas, correspondencias, profundidad o triangulación, nube de puntos y, en una fase posterior, una trayectoria o mapa coherente.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["1.1. Objetivo técnico"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - El sistema deberá transformar observaciones visuales en resultados verificables: imágenes calibradas, correspondencias, profundidad o triangulación, nube de puntos y, en una fase posterior, una trayectoria o mapa cohe…
@@ -146,6 +157,17 @@ Continúa con [1.2. Criterios de éxito](#1-2-criterios-de-exito).
 <a id="1-2-criterios-de-exito"></a>
 
 ## 1.2. Criterios de éxito
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["1.2. Criterios de éxito"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 
 
 
@@ -201,7 +223,18 @@ El proyecto reutiliza las hojas existentes en lugar de volver a explicar toda su
 
 
 
-Se utilizarán [Formación de Imágenes](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Formación-de-Imágenes), [Calibración de la Cámara](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Calibración-de-la-Cámara), [Detección de Keypoints](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Detección-de-Keypoints) y [Reconstrucción 3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Reconstrucción-3D).
+Se utilizarán [Formación de Imágenes](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#2-formacion-geometrica), [Calibración de la Cámara](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#3-calibracion-pose), [Detección de Keypoints](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#8-features) y [Reconstrucción 3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#10-reconstruccion).
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["2.1. Visión 2D y geometría de cámara"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 
 ### 📝 Mini resumen
@@ -222,6 +255,17 @@ Continúa con [2.2. Geometría 3D](#2-2-geometria-3d).
 La nube de puntos, su limpieza, registro y representación se desarrollarán con [Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D).
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["2.2. Geometría 3D"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - La nube de puntos, su limpieza, registro y representación se desarrollarán con Open3D.
@@ -238,6 +282,17 @@ Continúa con [2.3. Localización y mapeado](#2-3-localizacion-y-mapeado).
 
 
 La teoría general se toma de [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM) y la implementación de referencia se estudia en [ORB-SLAM3](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3).
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["2.3. Localización y mapeado"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 
 ### 📝 Mini resumen
@@ -293,6 +348,17 @@ La arquitectura se divide en etapas observables para poder aislar errores.
 Entrada de imágenes o RGB-D, comprobación de resolución, timestamps y parámetros intrínsecos/extrínsecos.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["3.1. Adquisición y calibración"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Entrada de imágenes o RGB-D, comprobación de resolución, timestamps y parámetros intrínsecos/extrínsecos.
@@ -309,6 +375,17 @@ Continúa con [3.2. Frontend visual](#3-2-frontend-visual).
 
 
 Detección y descripción de características, matching y rechazo geométrico de correspondencias inconsistentes.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["3.2. Frontend visual"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 
 ### 📝 Mini resumen
@@ -329,6 +406,17 @@ Continúa con [3.3. Geometría y reconstrucción](#3-3-geometria-y-reconstruccio
 Estimación de pose relativa cuando aplique, triangulación o profundidad y generación de nube de puntos.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["3.3. Geometría y reconstrucción"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Estimación de pose relativa cuando aplique, triangulación o profundidad y generación de nube de puntos.
@@ -347,6 +435,17 @@ Continúa con [3.4. Registro y mapa](#3-4-registro-y-mapa).
 Alineamiento de geometría 3D, acumulación en un frame común y preparación de una representación apta para evaluación o navegación.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["3.4. Registro y mapa"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Alineamiento de geometría 3D, acumulación en un frame común y preparación de una representación apta para evaluación o navegación.
@@ -363,6 +462,17 @@ Continúa con [3.5. Extensión a SLAM](#3-5-extension-a-slam).
 
 
 La última fase podrá sustituir o complementar la odometría propia con ORB-SLAM3, manteniendo documentada la frontera entre el pipeline didáctico y el sistema externo.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["3.5. Extensión a SLAM"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 
 ### 📝 Mini resumen
@@ -410,6 +520,17 @@ El código completo vivirá en el repositorio; la wiki mostrará únicamente los
 
 ## 4.1. Estructura prevista
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["4.1. Estructura prevista"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 
 
 
@@ -428,6 +549,17 @@ Continúa con [4.2. Código principal](#4-2-codigo-principal).
 
 ## 4.2. Código principal
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["4.2. Código principal"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 
 
 
@@ -445,6 +577,17 @@ Continúa con [4.3. Datos y configuración](#4-3-datos-y-configuracion).
 <a id="4-3-datos-y-configuracion"></a>
 
 ## 4.3. Datos y configuración
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["4.3. Datos y configuración"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 
 
 
@@ -503,6 +646,17 @@ La validación se realizará por capas para evitar que una salida visual convinc
 Comprobar error de reproyección, estabilidad de intrínsecos y coherencia de unidades.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["5.1. Pruebas de calibración"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Comprobar error de reproyección, estabilidad de intrínsecos y coherencia de unidades.
@@ -519,6 +673,17 @@ Continúa con [5.2. Pruebas de correspondencias y geometría](#5-2-pruebas-de-co
 
 
 Registrar número de features, matches, inliers, distribución espacial, error epipolar y sensibilidad a parámetros.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["5.2. Pruebas de correspondencias y geometría"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 
 ### 📝 Mini resumen
@@ -539,6 +704,17 @@ Continúa con [5.3. Pruebas 3D](#5-3-pruebas-3d).
 Evaluar densidad, outliers, consistencia de normales, fitness/error de registro y coherencia métrica cuando exista referencia.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["5.3. Pruebas 3D"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Evaluar densidad, outliers, consistencia de normales, fitness/error de registro y coherencia métrica cuando exista referencia.
@@ -555,6 +731,17 @@ Continúa con [5.4. Pruebas de trayectoria](#5-4-pruebas-de-trayectoria).
 
 
 Cuando se integre SLAM, documentar modalidad, frames, alineamiento y métricas adecuadas. No se utilizará una única cifra sin explicar qué representa.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["5.4. Pruebas de trayectoria"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 
 ### 📝 Mini resumen
@@ -601,6 +788,17 @@ El Proyecto Final debe terminar mostrando resultados reales, no imágenes decora
 
 ## 6.1. Imagen principal
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["6.1. Imagen principal"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 
 
 
@@ -619,6 +817,17 @@ Continúa con [6.2. Vídeo principal](#6-2-video-principal).
 
 ## 6.2. Vídeo principal
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["6.2. Vídeo principal"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 
 
 
@@ -636,6 +845,17 @@ Continúa con [6.3. Informe de resultados](#6-3-informe-de-resultados).
 <a id="6-3-informe-de-resultados"></a>
 
 ## 6.3. Informe de resultados
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["6.3. Informe de resultados"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 
 
 
@@ -692,6 +912,17 @@ El proyecto puede utilizar ROS 2 y Gazebo como infraestructura de sensores o sim
 [Gazebo](https://github.com/IvanCS-Chenfu/Gazebo/wiki) puede proporcionar cámaras, profundidad, LiDAR y escenarios reproducibles. La configuración de sensores se documentará en su wiki canónica.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["7.1. Gazebo"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Gazebo puede proporcionar cámaras, profundidad, LiDAR y escenarios reproducibles.
@@ -710,6 +941,17 @@ Continúa con [7.2. ROS 2](#7-2-ros-2).
 [ROS2](https://github.com/IvanCS-Chenfu/ROS2/wiki) puede transportar imágenes, parámetros y resultados del pipeline. Los conceptos de nodos, topics, launch y mensajes permanecen en la wiki ROS2.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["7.2. ROS 2"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - ROS2 puede transportar imágenes, parámetros y resultados del pipeline.
@@ -726,6 +968,17 @@ Continúa con [7.3. Métodos Matemáticos](#7-3-metodos-matematicos).
 
 
 [Métodos Matemáticos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki) permanece como fuente canónica para transformaciones, álgebra y formulaciones generales que se reutilicen durante la estimación.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["7.3. Métodos Matemáticos"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 
 ### 📝 Mini resumen
@@ -781,6 +1034,17 @@ El proyecto se desarrollará cuando se complete la revisión práctica de las ho
 Seleccionar datos, fijar convenciones, calibrar y guardar una configuración reproducible.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["8.1. Fase 1 — Dataset y calibración"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Seleccionar datos, fijar convenciones, calibrar y guardar una configuración reproducible.
@@ -797,6 +1061,17 @@ Continúa con [8.2. Fase 2 — Frontend y geometría](#8-2-fase-2-frontend-y-geo
 
 
 Validar features, matching, epipolaridad y triangulación.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["8.2. Fase 2 — Frontend y geometría"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 
 ### 📝 Mini resumen
@@ -817,6 +1092,17 @@ Continúa con [8.3. Fase 3 — Open3D](#8-3-fase-3-open3d).
 Construir, limpiar y registrar la representación 3D.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["8.3. Fase 3 — Open3D"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Construir, limpiar y registrar la representación 3D.
@@ -835,6 +1121,17 @@ Continúa con [8.4. Fase 4 — SLAM / ORB-SLAM3](#8-4-fase-4-slam-orb-slam3).
 Integrar localización cuando las etapas geométricas previas estén verificadas.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["8.4. Fase 4 — SLAM / ORB-SLAM3"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Integrar localización cuando las etapas geométricas previas estén verificadas.
@@ -851,6 +1148,17 @@ Continúa con [8.5. Fase 5 — Evaluación y documentación](#8-5-fase-5-evaluac
 
 
 Generar métricas, visualizaciones, vídeo y conclusiones, dejando trazabilidad de versiones y parámetros.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["8.5. Fase 5 — Evaluación y documentación"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 ### 📝 Mini resumen
 
@@ -871,7 +1179,7 @@ Generar métricas, visualizaciones, vídeo y conclusiones, dejando trazabilidad 
 
 | Destino | Relación |
 |---|---|
-| [Reconstrucción 3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Reconstrucción-3D) | Continuación o concepto directamente relacionado con esta hoja. |
+| [Reconstrucción 3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#10-reconstruccion) | Continuación o concepto directamente relacionado con esta hoja. |
 | [Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D) | Continuación o concepto directamente relacionado con esta hoja. |
 | [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM) | Continuación o concepto directamente relacionado con esta hoja. |
 | [ORB-SLAM3](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3) | Continuación o concepto directamente relacionado con esta hoja. |

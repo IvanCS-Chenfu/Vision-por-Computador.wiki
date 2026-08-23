@@ -24,7 +24,7 @@
 
 Para aprovechar la hoja conviene tener presentes los conceptos relacionados que ya están desarrollados en el ecosistema. La teoría transversal se enlaza en lugar de duplicarse.
 
-- [Reconstrucción 3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Reconstrucción-3D)
+- [Reconstrucción 3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#10-reconstruccion)
 - [ORB-SLAM3](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3)
 - [Matrices de Transformación](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n) — cuando aparezcan cambios de sistema de referencia, poses u homografías.
 
@@ -123,6 +123,17 @@ SLAM no es un único algoritmo. Es una familia de formulaciones y arquitecturas 
 
 El estado puede contener pose, velocidad, biases IMU y otras variables. El mapa puede ser landmarks 3D, keyframes, occupancy, surfels, malla o una combinación. Las medidas pueden ser píxeles, profundidad, aceleraciones, velocidades angulares o restricciones de loop.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["1.1. Estado, medidas y mapa"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 Una formulación batch busca el estado $`\mathbf X`$ que maximiza la probabilidad posterior o, bajo hipótesis gaussianas, minimiza una suma de errores ponderados:
 
 ```math
@@ -148,6 +159,17 @@ Continúa con [1.2. Incertidumbre, gauge y observabilidad](#1-2-incertidumbre-ga
 
 
 No todas las variables son observables de forma absoluta. En SLAM visual monocular, la escala global no está determinada por imágenes solas; además, el sistema puede fijar arbitrariamente un frame global (gauge freedom). La optimización necesita eliminar estas libertades, por ejemplo fijando una pose de referencia.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["1.2. Incertidumbre, gauge y observabilidad"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 Observabilidad también depende del movimiento: rotación pura, baja textura, aceleración insuficiente o geometrías degeneradas pueden impedir estimar algunas variables. “El optimizador converge” no significa que el problema estuviera bien condicionado.
 
@@ -215,7 +237,7 @@ flowchart LR
 ```
 
 
-El frontend convierte datos crudos en restricciones útiles: features, tracks, correspondencias, medidas geométricas o scans registrados. En visual SLAM se apoya en [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#5-caracteristicas); para nubes, en [Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#6-registro-par-a-par-de-nubes-de-puntos).
+El frontend convierte datos crudos en restricciones útiles: features, tracks, correspondencias, medidas geométricas o scans registrados. En visual SLAM se apoya en [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#8-features); para nubes, en [Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#6-registro-par-a-par-de-nubes-de-puntos).
 
 Una cadena feature-based típica es: extraer → asociar con frame/mapa → filtrar outliers geométricamente → estimar pose → decidir keyframe → crear/actualizar landmarks. El frontend debe ser rápido y robusto; el backend puede corregir parte de la deriva, pero no puede recuperar información que nunca se observó.
 
@@ -295,6 +317,17 @@ El backend estima variables a partir de restricciones acumuladas. Los problemas 
 
 Bundle Adjustment optimiza simultáneamente poses de cámara y puntos 3D minimizando error de reproyección. Su estructura es dispersa: cada observación conecta una cámara y un landmark. El Schur complement permite eliminar eficientemente variables de puntos antes de resolver poses.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["4.1. Bundle Adjustment"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 Se distingue BA global, local y motion-only. Un sistema en tiempo real usa ventanas/local BA con frecuencia y reserva optimizaciones más costosas para momentos concretos. Funciones robustas reducen la influencia de observaciones incorrectas, pero no sustituyen una buena asociación.
 
 
@@ -315,6 +348,17 @@ Continúa con [4.2. Pose graph y factor graph](#4-2-pose-graph-y-factor-graph).
 
 En un pose graph los nodos son poses y las aristas restricciones relativas. Un factor graph generaliza la idea conectando variables con factores de medida. La estructura conceptual de grafos se desarrolla en [Grafos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Grafos); aquí interesa cómo codifica dependencias de estimación.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["4.2. Pose graph y factor graph"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 Pose graph es especialmente útil para distribuir correcciones de loop closure a gran escala. BA conserva landmarks y reproyecciones, por lo que contiene más información pero es más costoso.
 
 
@@ -334,6 +378,17 @@ Continúa con [4.3. Robustez frente a outliers](#4-3-robustez-frente-a-outliers)
 
 
 Un residual grande puede proceder de ruido legítimo o de una correspondencia falsa. Las funciones robustas (Huber, Cauchy...) reducen peso de errores grandes; gating por chi-cuadrado o reproyección permite marcar observaciones. Muchos sistemas alternan optimización y eliminación/reclasificación de outliers.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["4.3. Robustez frente a outliers"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 El umbral debe corresponder a la incertidumbre del sensor. Un número arbitrario en píxeles puede funcionar en una resolución y fallar en otra.
 
@@ -406,6 +461,8 @@ Cada etapa reduce falsos positivos. Un loop falso es mucho más dañino que omit
 
 
 
+- [Past, Present, and Future of Simultaneous Localization and Mapping](https://arxiv.org/abs/1606.05830) — Revisión de referencia sobre formulación, frontend, backend y retos de SLAM.
+
 ## 🧠 Mapa del apartado 5
 
 ```mermaid
@@ -437,6 +494,8 @@ Los loops pueden introducir correcciones grandes, por lo que la arquitectura deb
 - [ORB-SLAM2](https://arxiv.org/abs/1610.06475) — Extensión a stereo y RGB-D.
 
 
+- [Past, Present, and Future of Simultaneous Localization and Mapping](https://arxiv.org/abs/1606.05830) — Revisión de referencia sobre formulación, frontend, backend y retos de SLAM.
+
 ## 🧠 Mapa del apartado 6
 
 ```mermaid
@@ -460,6 +519,17 @@ Un mapa SLAM no tiene por qué ser una reconstrucción densa. En sistemas featur
 
 Guardar todos los frames hace crecer cómputo y redundancia. Un keyframe conserva una observación representativa cuando aporta baseline, nuevos puntos o cobertura. Los landmarks guardan posición y observaciones asociadas; su calidad depende de paralaje, número de vistas y reproyección.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["6.1. Keyframes y landmarks"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 La covisibility entre keyframes puede definirse por landmarks compartidos. Esta estructura guía selección de vecinos para tracking y local BA.
 
 
@@ -479,6 +549,17 @@ Continúa con [6.2. Relocalización y recuperación](#6-2-relocalizacion-y-recup
 
 
 Cuando tracking se pierde, el sistema intenta reconocer un keyframe candidato y recuperar pose mediante correspondencias 2D–3D y PnP/RANSAC. Relocalización no es lo mismo que loop closure: ambas usan reconocimiento de lugar, pero una recupera tracking y otra introduce una restricción global entre regiones ya mapeadas.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["6.2. Relocalización y recuperación"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 
 ### 📝 Mini resumen
@@ -538,7 +619,6 @@ Insertar un keyframe es una decisión de información y recursos. Señales típi
 - tracking sigue siendo válido;
 - disminuye número de puntos seguidos;
 - aparece suficiente baseline respecto a keyframes existentes;
-- LocalMapping puede aceptar trabajo.
 
 Una política demasiado frecuente aumenta mapa y BA; demasiado escasa reduce triangulación y cobertura.
 
@@ -600,6 +680,8 @@ Calibración cámara–IMU y sincronización temporal son críticas. La iniciali
 
 
 
+- [Past, Present, and Future of Simultaneous Localization and Mapping](https://arxiv.org/abs/1606.05830) — Revisión de referencia sobre formulación, frontend, backend y retos de SLAM.
+
 ## 🧠 Mapa del apartado 9
 
 ```mermaid
@@ -649,12 +731,6 @@ Datasets recomendados: EuRoC MAV, TUM RGB-D, TUM-VI y KITTI. El repositorio cont
 4. conservar trayectoria estimada;
 5. aplicar el mismo alineamiento/métrica a todas las variantes;
 6. acompañar una captura con ATE/RPE y tasa de tracking.
-
-## 📚 Bibliografía y enlaces de interés
-- [TUM RGB-D benchmark](https://cvg.cit.tum.de/data/datasets/rgbd-dataset) — Dataset y herramientas de evaluación.
-- [EuRoC MAV](https://projects.asl.ethz.ch/datasets/doku.php?id=kmavvisualinertialdatasets) — Visual-inercial.
-- [evo](https://github.com/MichaelGrupp/evo) — Herramienta habitual para evaluar trayectorias.
-
 
 ## 📝 Mini resumen del apartado 10
 
@@ -750,7 +826,7 @@ Las páginas SLAM contienen teoría general y no dependen de rutas internas del 
 
 | Destino | Relación |
 |---|---|
-| [Reconstrucción 3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Reconstrucción-3D) | Continuación o concepto directamente relacionado con esta hoja. |
+| [Reconstrucción 3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#10-reconstruccion) | Continuación o concepto directamente relacionado con esta hoja. |
 | [ORB-SLAM3](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3) | Continuación o concepto directamente relacionado con esta hoja. |
 | [Proyecto Final](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final) | Continuación o concepto directamente relacionado con esta hoja. |
 | [Métodos Matemáticos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki) | Fuente canónica para álgebra, transformaciones y herramientas matemáticas generales. |

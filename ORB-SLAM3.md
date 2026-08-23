@@ -24,7 +24,7 @@
 
 Para aprovechar la hoja conviene tener presentes los conceptos relacionados que ya están desarrollados en el ecosistema. La teoría transversal se enlaza en lugar de duplicarse.
 
-- [Detección de Keypoints](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Detección-de-Keypoints)
+- [Detección de Keypoints](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#8-features)
 - [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM)
 - [Matrices de Transformación](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n) — cuando aparezcan cambios de sistema de referencia, poses u homografías.
 
@@ -294,6 +294,17 @@ Continúa con [1.3. Qué aporta ORB-SLAM3 respecto a ORB-SLAM y ORB-SLAM2](#1-3-
 
 ORB-SLAM original estableció una arquitectura keyframe-based muy influyente: tracking, local mapping y loop closing, ORB como feature compartida y optimización geométrica. ORB-SLAM2 extendió el diseño a stereo y RGB-D. ORB-SLAM3 añade una integración visual-inercial más completa y una arquitectura multi-map basada en Atlas, además de un reconocimiento de lugar capaz de soportar tanto cierre de bucle como fusión de mapas.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["1.3. Qué aporta ORB-SLAM3 respecto a ORB-SLAM y ORB-SLA…"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 El salto conceptual importante no consiste en “añadir una IMU”. El sistema debe decidir qué hacer cuando una sesión o un tramo queda desconectado del mapa activo, cómo inicializar variables inerciales, cómo mantener varios mapas y cómo detectar posteriormente que dos mapas representan regiones comunes. Esto introduce estados y transiciones que no aparecen en un pipeline de odometría visual simple.
 
 
@@ -313,6 +324,17 @@ Continúa con [1.4. Flujo completo desde una medida hasta el mapa](#1-4-flujo-co
 
 
 Una ejecución puede resumirse como una cadena de decisiones: System recibe la medida y la entrega a Tracking; Tracking crea un Frame, extrae ORB, predice o estima una pose, asocia observaciones con MapPoints y decide si necesita un nuevo KeyFrame; LocalMapping incorpora ese KeyFrame, crea y depura landmarks y ejecuta optimización local; LoopClosing consulta la base de keyframes, verifica geométricamente candidatos y corrige loops o fusiona mapas; Atlas mantiene el conjunto de mapas y el mapa activo.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["1.4. Flujo completo desde una medida hasta el mapa"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 Este resumen es útil, pero el comportamiento real es asíncrono. Local Mapping puede estar procesando un keyframe mientras Tracking ya recibe frames posteriores. Loop Closing puede iniciar una corrección global mientras continúan nuevas observaciones. Por eso la noción de “estado actual” no pertenece a una única variable global: diferentes componentes mantienen colas y snapshots relacionados mediante sincronización.
 
@@ -455,6 +477,17 @@ Continúa con [2.2. Tracking, LocalMapping, LoopClosing y Viewer](#2-2-tracking-
 
 Tracking vive en el thread que invoca a System y representa el camino crítico de cada frame. LocalMapping procesa keyframes y optimiza el mapa local. LoopClosing examina keyframes para detectar regiones ya observadas, corrige loops y fusiona mapas. Viewer consume estado para visualización, pero no debe confundirse con el algoritmo.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["2.2. Tracking, LocalMapping, LoopClosing y Viewer"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 Esta división permite ritmos distintos. Tracking trabaja a frecuencia de cámara; los keyframes son menos frecuentes; los loops son todavía más esporádicos. Diseñar un solo bucle secuencial obligaría a pagar el coste máximo en todos los frames. A cambio, el sistema concurrente necesita políticas de interrupción: por ejemplo, un local BA puede abortarse cuando llega trabajo más urgente.
 
 
@@ -504,6 +537,17 @@ Continúa con [2.4. Modo SLAM frente a localization-only](#2-4-modo-slam-frente-
 
 
 El modo solo-localización detiene la expansión normal del mapa local y utiliza el mapa existente para estimar poses. Esto no equivale a borrar LocalMapping ni a transformar el sistema en una función stateless. Tracking mantiene referencias, puede entrar en comportamiento de odometría visual temporal y busca relocalizarse respecto al mapa para recuperar una localización consistente.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["2.4. Modo SLAM frente a localization-only"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 Didácticamente, este modo permite separar dos preguntas: “¿soy capaz de seguir la cámara usando este mapa?” y “¿soy capaz de seguir ampliando y optimizando el mapa?”. Una prueba de regresión útil debe evaluarlas por separado.
 
@@ -621,6 +665,17 @@ ORB-SLAM3 convierte un flujo de sensores en estructuras con distinta persistenci
 
 La geometría de proyección no debería quedar dispersa en condicionales por tipo de lente. ORB-SLAM3 encapsula operaciones de cámara en modelos geométricos, incluyendo pinhole y fisheye. Esto afecta a proyección, unprojection y evaluación de correspondencias.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["3.1. Modelos de cámara y GeometricCamera"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 La teoría de cámara se estudia en [[OpenCV]]. Aquí interesa la consecuencia arquitectónica: Tracking, matching y triangulación deben poder solicitar operaciones geométricas sin asumir siempre el mismo modelo. Al añadir una cámara nueva, el reto no es solo leer nuevos parámetros, sino satisfacer el contrato geométrico esperado por todos los consumidores.
 
 
@@ -671,6 +726,17 @@ Continúa con [3.3. KeyFrame: observación persistente y nodo del mapa](#3-3-key
 
 Un KeyFrame hereda conceptualmente gran parte de la información visual de un Frame, pero añade relaciones de mapa: observaciones persistentes, conexiones de covisibilidad, relaciones de árbol y datos necesarios para reconocimiento de lugar. Su selección es una forma de compresión: intenta conservar suficiente geometría para estimar y optimizar el mapa sin almacenar cada imagen como nodo de optimización.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["3.3. KeyFrame: observación persistente y nodo del mapa"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 Por eso el criterio de inserción y el posterior keyframe culling forman una pareja. El sistema puede aceptar temporalmente información y eliminar keyframes redundantes cuando dejan de aportar observabilidad significativa.
 
 
@@ -691,6 +757,17 @@ Continúa con [3.4. MapPoint: landmark, observaciones y calidad](#3-4-mappoint-l
 
 Un MapPoint es más que una coordenada 3D. Debe relacionarse con las observaciones 2D que lo justifican, disponer de un descriptor representativo, permitir comprobar desde qué distancias o direcciones resulta razonable observarlo y soportar sustitución/fusión cuando dos landmarks terminan representando la misma estructura física.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["3.4. MapPoint: landmark, observaciones y calidad"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 La calidad de un landmark se evalúa con historial: número de observaciones, ratio de detecciones, consistencia geométrica y supervivencia tras optimización. Esto permite que Local Mapping elimine puntos recientes poco fiables antes de que contaminen el mapa.
 
 
@@ -710,6 +787,17 @@ Continúa con [3.5. Map, covisibility graph y spanning tree](#3-5-map-covisibili
 
 
 El mapa mantiene KeyFrames y MapPoints y sus relaciones. El grafo de covisibilidad conecta keyframes según landmarks compartidos; permite definir vecindarios relevantes para tracking y optimización local. El spanning tree conserva una estructura de conectividad útil al retirar keyframes y propagar relaciones. Además, el Essential Graph utiliza una selección de restricciones para correcciones globales.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["3.5. Map, covisibility graph y spanning tree"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 La teoría general de grafos pertenece a la wiki de Métodos Matemáticos. En ORB-SLAM3 interesa qué semántica tiene cada arista y qué decisiones se apoyan en ella. Dos grafos con los mismos nodos pueden representar información distinta: compartir landmarks, parentesco de árbol o restricciones de optimización global.
 
@@ -827,6 +915,17 @@ La derivación completa de FAST, BRIEF y ORB se estudia en [[OpenCV]]. Aquí se 
 
 ORB produce descriptores binarios compactos y relativamente rápidos de comparar. ORB-SLAM aprovecha esa propiedad no solo para correspondencias locales, sino también para cuantizar descriptores en palabras visuales. La elección crea una dependencia deliberada entre frontend y place recognition.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["4.1. Por qué ORB es el frontend compartido"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 El beneficio es coherencia y rendimiento. El coste es que cambiar el descriptor no consiste en sustituir una llamada: obliga a reconsiderar la métrica, el vocabulario, las búsquedas BoW, los thresholds de matching y quizá la compatibilidad con bases existentes.
 
 
@@ -847,6 +946,17 @@ Continúa con [4.2. ORBextractor: pirámide, FAST y distribución espacial](#4-2
 
 La pirámide de imagen permite detectar features a varias escalas. Los niveles introducen un compromiso: más niveles cubren cambios de escala más amplios, pero distribuyen el presupuesto de features y consumen tiempo. ORBextractor intenta además evitar que miles de puntos se concentren en una pequeña región muy texturada, porque un conjunto espacialmente distribuido aporta mejores restricciones geométricas.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["4.2. ORBextractor: pirámide, FAST y distribución espaci…"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 FAST puede necesitar umbrales alternativos en zonas de bajo contraste. Interpretar el número final de keypoints sin considerar dónde están distribuidos es insuficiente: cien puntos repartidos por toda la imagen pueden ser más útiles para pose que cientos alineados sobre una sola textura repetitiva.
 
 
@@ -866,6 +976,17 @@ Continúa con [4.3. Orientación y descriptor binario](#4-3-orientacion-y-descri
 
 
 ORB asigna orientación y construye un descriptor binario. La comparación natural es la distancia de Hamming:
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["4.3. Orientación y descriptor binario"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 ```math
 d_H(a,b)=\operatorname{popcount}(a\oplus b)
@@ -891,6 +1012,17 @@ Continúa con [4.4. ORBmatcher y estrategias de asociación](#4-4-orbmatcher-y-e
 
 ORBmatcher reúne estrategias para problemas geométricos distintos. No existe un único “match ORB”: puede buscarse por ventana alrededor de una proyección, por BoW entre keyframes, para triangulación entre vistas o durante Sim(3). Cada caso dispone de predicciones geométricas y candidatos distintos.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["4.4. ORBmatcher y estrategias de asociación"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 La regla de diseño es usar toda la información disponible antes de comparar descriptores. Si se conoce una pose aproximada, proyectar un MapPoint y buscar en una región local reduce drásticamente ambigüedad frente a comparar contra todas las features de la imagen.
 
 
@@ -910,6 +1042,17 @@ Continúa con [4.5. Matching por BoW frente a matching por proyección](#4-5-mat
 
 
 BoW agrupa features según ramas del vocabulario y facilita encontrar candidatos visualmente parecidos sin comparar todos contra todos. El matching por proyección utiliza una estimación geométrica para predecir dónde debería aparecer un landmark. El primero es potente para recuperar correspondencias cuando la pose no se conoce bien; el segundo es eficiente cuando existe una buena predicción.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["4.5. Matching por BoW frente a matching por proyección"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 Tracking alterna estrategias según el estado. Una lectura útil del código consiste en anotar para cada etapa qué información previa existe: velocidad, keyframe de referencia, mapa local, candidato de relocalización o Sim(3).
 
@@ -1028,6 +1171,17 @@ Tracking es el componente que transforma cada nueva medida en una estimación de
 
 `GrabImageMonocular`, `GrabImageStereo` y `GrabImageRGBD` preparan los datos y terminan entrando en la lógica de `Track()`. En esta frontera se convierten imágenes cuando hace falta, se extraen features y se asocian datos adicionales como profundidad o IMU.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["5.1. Entrada de imágenes y preprocesado"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 Un error anterior a Track puede parecer un fallo del algoritmo. Por ejemplo, una imagen stereo no rectificada viola las hipótesis usadas por las correspondencias de profundidad. Una depth map con factor de escala incorrecto contamina las coordenadas 3D desde el primer frame. La validación de entrada debe ocurrir antes de buscar culpables en Optimizer.
 
 
@@ -1047,6 +1201,17 @@ Continúa con [5.2. Máquina de estados del tracking](#5-2-maquina-de-estados-de
 
 
 La revisión fijada declara estados como `NO_IMAGES_YET`, `NOT_INITIALIZED`, `OK`, `RECENTLY_LOST` y `LOST`. La existencia de `RECENTLY_LOST` expresa una idea importante: una degradación temporal no obliga inmediatamente a abandonar el mapa. El sistema puede intentar recuperarse aprovechando información reciente e inercial cuando esté disponible.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["5.2. Máquina de estados del tracking"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 Los estados deben interpretarse como una **máquina**, no como etiquetas independientes. Para depurar conviene registrar transición, causa aproximada y número de frames permanecido en cada estado. Un sistema que alterna continuamente OK/RECENTLY_LOST puede requerir un diagnóstico distinto de uno que pasa directamente a LOST.
 
@@ -1068,6 +1233,17 @@ Continúa con [5.3. Inicialización monocular](#5-3-inicializacion-monocular).
 
 La inicialización monocular necesita crear una geometría consistente desde correspondencias entre vistas y resolver la ambigüedad inicial propia de monocular. La teoría de homografía, matriz fundamental/esencial y triangulación pertenece a [[OpenCV]] y [[SLAM]]. En ORB-SLAM3 interesa cómo Tracking conserva un frame inicial, busca matches y decide si existe una configuración suficientemente buena para crear el mapa.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["5.3. Inicialización monocular"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 Las degeneraciones clásicas —paralaje insuficiente, movimiento casi rotacional, escena planar dominante— no desaparecen por usar una implementación madura. Un buen dataset de pruebas debe incluir casos que inicializan y casos que deliberadamente no deberían inicializar.
 
 
@@ -1087,6 +1263,17 @@ Continúa con [5.4. Inicialización stereo y RGB-D](#5-4-inicializacion-stereo-y
 
 
 Stereo y RGB-D pueden crear puntos con profundidad desde el primer frame si la calibración y las medidas son válidas. Esto simplifica la observabilidad inicial, pero introduce otros riesgos: disparidades incorrectas, profundidad inválida, baseline mal configurado o unidad de depth equivocada.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["5.4. Inicialización stereo y RGB-D"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 La inicialización debe verse como una construcción de estado inicial confiable, no como una formalidad. Empezar con un mapa denso de puntos malos puede ser peor que retrasar el inicio hasta tener una observación más fiable.
 
@@ -1108,6 +1295,17 @@ Continúa con [5.5. Motion model y tracking contra keyframe de referencia](#5-5-
 
 Cuando el sistema funciona normalmente, puede predecir la pose actual a partir del movimiento reciente y buscar landmarks proyectados alrededor de posiciones esperadas. Si esa ruta no produce suficiente soporte, puede recurrir al keyframe de referencia y matching basado en BoW.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["5.5. Motion model y tracking contra keyframe de referen…"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 Esta cascada ilustra un patrón general: empezar por la hipótesis más informativa y barata; ampliar la búsqueda cuando falla. El orden reduce coste en movimiento suave sin renunciar a rutas de recuperación.
 
 
@@ -1128,6 +1326,17 @@ Continúa con [5.6. Tracking del mapa local](#5-6-tracking-del-mapa-local).
 
 Después de obtener una pose provisional, Tracking actualiza el conjunto de keyframes y MapPoints locales y busca nuevas correspondencias por proyección. La pose se refina usando landmarks del vecindario relevante, no todo el mapa global.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["5.6. Tracking del mapa local"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 Definir correctamente el mapa local es crucial para escalabilidad. La covisibilidad permite seleccionar keyframes conectados por observaciones comunes, proporcionando contexto geométrico sin convertir cada frame en un problema global.
 
 
@@ -1147,6 +1356,17 @@ Continúa con [5.7. Relocalización, RECENTLY_LOST y LOST](#5-7-relocalizacion-r
 
 
 Relocalizar significa recuperar una pose respecto a un mapa conocido después de perder el seguimiento directo. La base de keyframes aporta candidatos por apariencia; después se exige verificación geométrica. Esto evita aceptar una imagen visualmente parecida que no produzca una pose coherente.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["5.7. Relocalización, RECENTLYLOST y LOST"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 Si no se recupera la localización, ORB-SLAM3 puede terminar creando un nuevo mapa en Atlas en vez de destruir el anterior. Esa decisión enlaza Tracking con el comportamiento multi-map estudiado más adelante.
 
@@ -1266,6 +1486,17 @@ Local Mapping convierte keyframes aceptados por Tracking en una estructura local
 Tracking inserta keyframes en una cola y LocalMapping los consume. `ProcessNewKeyFrame()` actualiza relaciones y observaciones necesarias para incorporar el nuevo nodo. Esta cola permite que Tracking continúe, pero también crea backpressure: si Local Mapping no alcanza el ritmo de inserción, la política de nuevos keyframes debe tenerlo en cuenta.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["6.1. Cola de keyframes y ProcessNewKeyFrame"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Tracking inserta keyframes en una cola y LocalMapping los consume.
@@ -1282,6 +1513,17 @@ Continúa con [6.2. Creación y triangulación de MapPoints](#6-2-creacion-y-tri
 
 
 Los nuevos MapPoints aparecen a partir de correspondencias geométricamente compatibles entre keyframes vecinos. La triangulación fiable exige baseline/paralaje suficientes y reproyección consistente. En stereo/RGB-D parte de la profundidad puede venir de la medida directa, pero la calidad sigue dependiendo del rango y ruido.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["6.2. Creación y triangulación de MapPoints"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 No se deben interpretar todos los puntos creados como landmarks definitivos. Los puntos recientes pasan por una etapa de evaluación posterior precisamente porque algunas asociaciones iniciales resultarán inestables.
 
@@ -1303,6 +1545,17 @@ Continúa con [6.3. MapPoint culling y control de calidad](#6-3-mappoint-culling
 
 El culling elimina landmarks que no obtienen suficientes observaciones o que muestran un historial pobre. Esta limpieza temprana protege a los pasos de optimización y matching: un punto malo puede proyectarse en numerosos frames y producir falsos candidatos.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["6.3. MapPoint culling y control de calidad"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 La política combina edad e historial. Un punto recién creado merece una oportunidad para ser reobservado, pero no debe permanecer indefinidamente si las vistas posteriores no lo confirman.
 
 
@@ -1322,6 +1575,17 @@ Continúa con [6.4. SearchInNeighbors, fusión y consistencia local](#6-4-search
 
 
 Cuando distintas triangulaciones representan la misma estructura física, mantener MapPoints duplicados fragmenta las observaciones. Las búsquedas entre vecinos y la fusión intentan consolidar esos landmarks. La covisibilidad define qué keyframes son relevantes para buscar duplicados sin comparar el mapa entero.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["6.4. SearchInNeighbors, fusión y consistencia local"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 Fusionar requiere prudencia: dos puntos cercanos en 3D no son necesariamente el mismo landmark. Se combinan evidencia de descriptor, proyección, escala y observaciones.
 
@@ -1343,6 +1607,17 @@ Continúa con [6.5. Local Bundle Adjustment](#6-5-local-bundle-adjustment).
 
 El local BA refina poses de keyframes locales y MapPoints mientras fija un conjunto de keyframes que anclan la ventana respecto al resto del mapa. La formulación matemática general se encuentra en [[SLAM]]. En el código interesa cómo se construye la ventana, qué observaciones se incluyen y cómo se descartan residuos incompatibles.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["6.5. Local Bundle Adjustment"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 Local Mapping puede solicitar abortar la optimización cuando llega trabajo nuevo. Esta decisión favorece tiempo real: una solución óptima demasiado tarde puede ser menos útil que una mejora parcial a tiempo.
 
 
@@ -1362,6 +1637,17 @@ Continúa con [6.6. KeyFrame culling](#6-6-keyframe-culling).
 
 
 Conservar todos los keyframes haría crecer el coste del backend. El culling detecta keyframes cuyas observaciones están suficientemente cubiertas por otros keyframes y puede retirarlos preservando la conectividad necesaria.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["6.6. KeyFrame culling"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 La redundancia es contextual. Un keyframe con muchas observaciones compartidas puede ser prescindible, mientras uno que conecta regiones o aporta un punto de vista raro puede ser importante incluso con menor cantidad de features.
 
@@ -1478,6 +1764,17 @@ El backend de ORB-SLAM3 formula varios problemas de mínimos cuadrados sobre pos
 
 No todas las llamadas a Optimizer resuelven “el mismo BA”. Hay optimizaciones de pose de un solo frame con mapa fijo, BA local, BA global, optimizaciones de Essential Graph y variantes visual-inerciales. Cada una decide qué variables son libres, qué datos se consideran fijos y qué residuos se incluyen.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["7.1. Familias de problemas resueltas por Optimizer"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 Una lectura eficaz empieza por escribir esa tabla de variables antes de seguir el código. Si no se sabe qué está fijo, resulta fácil interpretar mal una actualización o atribuir al optimizador información que en realidad viene de otro componente.
 
 
@@ -1499,6 +1796,17 @@ Continúa con [7.2. Pose optimization de un frame](#7-2-pose-optimization-de-un-
 En pose optimization los landmarks se consideran conocidos y se refina la pose del frame para minimizar residuos de observación. Esto es más pequeño que BA y encaja en el camino temporal de Tracking. Se alternan evaluación de residuos y clasificación de outliers para evitar que correspondencias incorrectas dominen la solución.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["7.2. Pose optimization de un frame"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - En pose optimization los landmarks se consideran conocidos y se refina la pose del frame para minimizar residuos de observación.
@@ -1515,6 +1823,17 @@ Continúa con [7.3. Bundle Adjustment local y global](#7-3-bundle-adjustment-loc
 
 
 El BA local optimiza una ventana conectada al keyframe actual; el global puede involucrar una parte mucho mayor del mapa. Su coste y papel son distintos. El global BA es apropiado tras ciertas correcciones grandes, pero no se puede ejecutar en cada frame.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["7.3. Bundle Adjustment local y global"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 La implementación debe mantener coherencia entre la solución de optimización y los objetos de mapa concurrentes. De ahí la necesidad de coordinar actualizaciones y, en algunos casos, invalidar o abortar trabajos si el mapa ha cambiado de forma significativa.
 
@@ -1536,6 +1855,17 @@ Continúa con [7.4. Sim(3), Essential Graph y correcciones globales](#7-4-sim-3-
 
 En monocular, una corrección de loop puede necesitar Sim(3) para absorber error de escala acumulado. Stereo y RGB-D tienen escala métrica observable y pueden fijarla. El Essential Graph proporciona una representación más compacta de relaciones relevantes para distribuir una corrección sin ejecutar inmediatamente un BA denso sobre todas las observaciones.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["7.4. Sim(3), Essential Graph y correcciones globales"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 La teoría de SE(3)/Sim(3) se referencia a Matrices de Transformación. Aquí debe comprobarse siempre si una optimización permite escala o la fija, porque utilizar el grupo equivocado cambia el problema físico.
 
 
@@ -1555,6 +1885,17 @@ Continúa con [7.5. G2oTypes: vértices, aristas y residuos](#7-5-g2otypes-verti
 
 
 Un vértice representa una variable optimizable; una arista representa una medida/residuo que relaciona variables. ORB-SLAM3 añade tipos para proyección, poses y factores inerciales. La estructura exacta de cada arista determina qué jacobianos y dimensiones intervienen.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["7.5. G2oTypes: vértices, aristas y residuos"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 En vez de memorizar nombres, conviene leer cada tipo con cuatro preguntas: ¿cuál es el estado?, ¿cuál es la medida?, ¿qué predice el modelo?, ¿qué dimensión tiene el error? Esa plantilla permite entender tanto residuos visuales como inerciales.
 
@@ -1668,6 +2009,17 @@ El reconocimiento de lugar permite proponer keyframes potencialmente relacionado
 
 El vocabulario cuantiza descriptores ORB en palabras organizadas jerárquicamente. Una imagen o keyframe se representa por la distribución de palabras observadas. El objetivo no es describir exactamente la geometría, sino obtener una firma eficiente para recuperar candidatos visualmente similares.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["8.1. Vocabulario visual y árbol de palabras"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 La cuantización pierde información deliberadamente. Dos descriptores diferentes pueden caer en la misma palabra; por eso BoW no sustituye al matching geométrico. Su trabajo es reducir el espacio de búsqueda.
 
 
@@ -1689,6 +2041,17 @@ Continúa con [8.2. BowVector y FeatureVector](#8-2-bowvector-y-featurevector).
 BowVector resume pesos de palabras para comparar imágenes; FeatureVector mantiene agrupaciones que facilitan buscar correspondencias entre features compatibles dentro del árbol. Esta doble representación permite usar el vocabulario tanto para scoring global como para acelerar matching local entre candidatos.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["8.2. BowVector y FeatureVector"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - BowVector resume pesos de palabras para comparar imágenes; FeatureVector mantiene agrupaciones que facilitan buscar correspondencias entre features compatibles dentro del árbol.
@@ -1705,6 +2068,17 @@ Continúa con [8.3. KeyFrameDatabase como índice invertido](#8-3-keyframedataba
 
 
 Una base invertida permite recuperar rápidamente qué keyframes contienen determinadas palabras, en vez de comparar la consulta con todos los keyframes del Atlas. Al crecer el mapa, esta diferencia es esencial para mantener un coste razonable.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["8.3. KeyFrameDatabase como índice invertido"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 La base debe mantenerse coherente con el ciclo de vida de los keyframes y mapas. Al resetear o cambiar Atlas, las referencias obsoletas no pueden permanecer como candidatos válidos.
 
@@ -1725,6 +2099,17 @@ Continúa con [8.4. Candidatos de loop y relocalización](#8-4-candidatos-de-loo
 
 
 Loop closure y relocalización reutilizan infraestructura de reconocimiento, pero parten de contextos distintos. En loop closing existe una pose/mapa actual y se busca una región no local compatible; en relocalización Tracking intenta recuperar una pose tras perder correspondencias directas.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["8.4. Candidatos de loop y relocalización"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 La puntuación BoW debe combinarse con consistencia entre grupos/covisibilidad y filtros posteriores. Un candidato aislado con gran similitud en una escena repetitiva no es evidencia suficiente.
 
@@ -1839,6 +2224,17 @@ LoopClosing desempeña dos trabajos relacionados pero distintos: detectar que el
 
 La revisión fijada incorpora una ruta de detección de regiones comunes que combina candidatos BoW, seguimiento de hipótesis entre keyframes y búsqueda por proyección. Mantener una hipótesis durante varias observaciones reduce la probabilidad de aceptar coincidencias espurias de un solo frame.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["9.1. Detección de regiones comunes"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 El nombre de una función como `NewDetectCommonRegions()` no debe interpretarse aislado. Para entender el algoritmo hay que seguir qué estado conserva entre llamadas: keyframe candidato, número de coincidencias consecutivas, Sim(3) estimada y MapPoints asociados.
 
 
@@ -1858,6 +2254,17 @@ Continúa con [9.2. Diferencia entre loop closure y map merge](#9-2-diferencia-e
 
 
 Un loop ocurre cuando la región común pertenece al mismo mapa activo: existe una inconsistencia acumulada dentro de una estructura que debe corregirse. Un merge conecta mapas previamente separados: hay que transformar y fusionar dos conjuntos de entidades y decidir una referencia común.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["9.2. Diferencia entre loop closure y map merge"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 La detección de lugar puede ser similar, pero la operación topológica posterior no lo es. Confundirlas conduce a interpretar “loop detected” como sinónimo de “same place” sin considerar la pertenencia a mapas.
 
@@ -1879,6 +2286,17 @@ Continúa con [9.3. Estimación y refinamiento de Sim(3)](#9-3-estimacion-y-refi
 
 La transformación entre regiones se estima a partir de correspondencias de landmarks y se refina. En monocular Sim(3) permite corregir escala relativa; en modalidades con escala observable se fija la escala cuando corresponde.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["9.3. Estimación y refinamiento de Sim(3)"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 Antes de aplicar una Sim(3) hay que comprobar su dirección y el frame de cada conjunto. Un error de inversión puede producir un mapa aparentemente “explosionado” aunque la estimación numérica sea razonable.
 
 
@@ -1899,6 +2317,17 @@ Continúa con [9.4. CorrectLoop, SearchAndFuse y propagación de la corrección]
 
 Una vez verificado el loop, la corrección ajusta poses relacionadas y fusiona landmarks duplicados encontrados desde ambos lados. La corrección debe propagarse de forma consistente por el grafo y actualizar relaciones, no limitarse a mover el keyframe actual.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["9.4. CorrectLoop, SearchAndFuse y propagación de la cor…"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 SearchAndFuse intenta eliminar duplicados que se vuelven evidentes después de alinear las regiones. Sin esa fase, la geometría podría superponerse visualmente pero seguir representada por dos conjuntos de MapPoints independientes.
 
 
@@ -1918,6 +2347,17 @@ Continúa con [9.5. MergeLocal, welding window y unión de mapas](#9-5-mergeloca
 
 
 El merge crea una “zona de soldadura” alrededor de la región común donde se optimizan y fusionan entidades de ambos mapas. El objetivo es producir una unión local consistente antes de propagar la relación al resto.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["9.5. MergeLocal, welding window y unión de mapas"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 Al depurar un merge conviene visualizar IDs de mapa antes/después, qué keyframes forman la ventana y cuántos landmarks se fusionan. Un mapa final continuo no demuestra por sí solo que la topología interna haya quedado limpia.
 
@@ -2031,6 +2471,17 @@ Atlas permite tratar la pérdida prolongada no como destrucción del conocimient
 Solo un mapa actúa como referencia principal de Tracking en cada momento, pero Atlas puede mantener otros mapas. Las herramientas de diagnóstico deben distinguir conteos globales de conteos del mapa activo y no asumir que todos los KeyFrames se encuentran en la misma referencia.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["10.1. Mapa activo y mapas no activos"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Solo un mapa actúa como referencia principal de Tracking en cada momento, pero Atlas puede mantener otros mapas.
@@ -2047,6 +2498,17 @@ Continúa con [10.2. Creación de un nuevo mapa tras una pérdida](#10-2-creacio
 
 
 Cuando no resulta fiable continuar el mapa actual, Tracking puede solicitar la creación de un nuevo mapa. La decisión protege el mapa anterior de incorporar geometría arbitraria durante una pérdida. El nuevo mapa necesita su propia inicialización y referencia.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["10.2. Creación de un nuevo mapa tras una pérdida"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 Esta estrategia es preferible a forzar una pose sin soporte solo para mantener una trayectoria continua. La discontinuidad topológica explícita puede repararse posteriormente mediante reconocimiento y merge; una estimación falsa contaminando el mismo mapa es más difícil de detectar.
 
@@ -2069,6 +2531,17 @@ Continúa con [10.3. Reconocimiento entre mapas](#10-3-reconocimiento-entre-mapa
 Los keyframes de mapas distintos pueden aparecer como candidatos de place recognition. Si la verificación geométrica confirma una región común, existe información suficiente para estimar la relación entre mapas. DBoW2 actúa así como puente entre sesiones o fragmentos antes independientes.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["10.3. Reconocimiento entre mapas"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Los keyframes de mapas distintos pueden aparecer como candidatos de place recognition.
@@ -2085,6 +2558,17 @@ Continúa con [10.4. Fusión y cambio de sistema de referencia](#10-4-fusion-y-c
 
 
 Fusionar requiere expresar entidades en una referencia compatible, actualizar conexiones y evitar duplicados. La transformación estimada no solo alinea dos nubes: debe integrarse en la estructura de keyframes, MapPoints y grafos.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["10.4. Fusión y cambio de sistema de referencia"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 La wiki de Matrices de Transformación será la fuente canónica para composición/inversión. En los ejemplos se verificará la transformación mediante puntos de control y reproyección antes de modificar objetos persistentes.
 
@@ -2203,6 +2687,17 @@ La derivación completa de preintegración e inicialización pertenece a [[SLAM]
 
 Además de pose, el estado necesita velocidad y bias. La gravedad y escala deben quedar consistentes con el mapa. Esto incrementa la dimensión del problema y acopla frames temporalmente mediante medidas inerciales.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["11.1. Estado visual-inercial y variables adicionales"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 Un fallo de bias puede manifestarse como deriva de pose; un error temporal puede parecer una mala calibración extrínseca. El diagnóstico debe separar estas causas mediante experimentos controlados.
 
 
@@ -2222,6 +2717,17 @@ Continúa con [11.2. ImuTypes: Calib, Bias y Preintegrated](#11-2-imutypes-calib
 
 
 `IMU::Calib` representa parámetros de calibración relevantes; `IMU::Bias` conserva estimaciones de bias; `IMU::Preintegrated` acumula el efecto de medidas IMU entre estados de referencia junto con jacobianos/covarianzas necesarias para actualizar la estimación.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["11.2. ImuTypes: Calib, Bias y Preintegrated"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 La preintegración evita re-integrar ingenuamente todas las muestras desde cero cada vez que cambia una estimación, pero necesita mecanismos para corregir el efecto de biases actualizados.
 
@@ -2243,6 +2749,17 @@ Continúa con [11.3. Cola de IMU y preintegración entre frames](#11-3-cola-de-i
 
 Tracking recibe muestras IMU mediante una cola temporal y selecciona las correspondientes al intervalo entre imágenes. `PreintegrateIMU()` construye la información que enlaza el estado previo con el actual.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["11.3. Cola de IMU y preintegración entre frames"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 La validez depende de timestamps. Orden incorrecto, huecos grandes o unidades equivocadas producen un factor matemáticamente computable pero físicamente falso. Antes de ejecutar SLAM se deben validar frecuencia, monotonicidad y cobertura temporal.
 
 
@@ -2262,6 +2779,17 @@ Continúa con [11.4. Inicialización visual-inercial](#11-4-inicializacion-visua
 
 
 La inicialización debe estimar magnitudes que no se conocen de forma fiable al arrancar, como escala/gravedad/bias según configuración. Necesita un movimiento suficientemente excitante; una cámara inmóvil o movimiento degenerado no contiene la información necesaria.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["11.4. Inicialización visual-inercial"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 ORB-SLAM3 reparte responsabilidades entre Tracking y Local Mapping para construir el historial visual y ejecutar la inicialización/refinamientos. El paper de inicialización inercial es la referencia para la formulación; aquí se seguirá qué variables del código cambian antes y después de inicializar.
 
@@ -2284,6 +2812,17 @@ Continúa con [11.5. Predicción de estado y optimización visual-inercial](#11-
 Una vez inicializado, la IMU permite predecir el estado entre frames y aporta restricciones adicionales a optimizaciones. Esto mejora robustez durante movimientos rápidos o degradación visual, pero no elimina la necesidad de features y mapa: errores de bias y calibración se acumulan si la parte visual no corrige.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["11.5. Predicción de estado y optimización visual-inerci…"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Una vez inicializado, la IMU permite predecir el estado entre frames y aporta restricciones adicionales a optimizaciones.
@@ -2300,6 +2839,17 @@ Continúa con [11.6. Scale refinement y refinamientos posteriores](#11-6-scale-r
 
 
 La escala y parámetros inerciales pueden refinarse tras acumular más movimiento. El sistema incorpora etapas posteriores porque la información disponible al inicio es limitada. Este diseño recuerda que la inicialización no produce una verdad final; produce un estado suficientemente bueno para continuar y mejorar con nuevas observaciones.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["11.6. Scale refinement y refinamientos posteriores"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 
 ### 📝 Mini resumen
@@ -2414,6 +2964,17 @@ Un YAML de ORB-SLAM3 no es un archivo administrativo: define el modelo físico a
 
 Cada clave del YAML debe documentarse con unidad, frame y procedencia. “fx = 500” no basta: debe saberse para qué resolución/calibración y si la imagen se redimensiona antes de Tracking. Lo mismo ocurre con una matriz extrínseca: hay que declarar dirección de transformación.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["12.1. Settings, YAML y contrato de configuración"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 La validación futura tratará el YAML como esquema: claves obligatorias por modalidad, tipos, rangos razonables y consistencia entre parámetros.
 
 
@@ -2435,6 +2996,17 @@ Continúa con [12.2. Parámetros de ORB](#12-2-parametros-de-orb).
 Número de features, factor de escala, niveles de pirámide y thresholds FAST afectan velocidad y robustez. Aumentar features no garantiza mejorar: puede elevar coste y añadir puntos redundantes. Los parámetros se evaluarán junto con inliers, distribución espacial, keyframes y tiempo por frame.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["12.2. Parámetros de ORB"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Número de features, factor de escala, niveles de pirámide y thresholds FAST afectan velocidad y robustez.
@@ -2451,6 +3023,17 @@ Continúa con [12.3. Parámetros stereo y RGB-D](#12-3-parametros-stereo-y-rgb-d
 
 
 Stereo necesita intrínsecos, baseline/transformación y coherencia con la rectificación esperada. RGB-D necesita factor de profundidad y registro entre color y depth. La profundidad máxima útil no debe confundirse con un límite físico universal; depende del sensor y ruido.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["12.3. Parámetros stereo y RGB-D"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 
 ### 📝 Mini resumen
@@ -2471,6 +3054,17 @@ Continúa con [12.4. Parámetros de IMU](#12-4-parametros-de-imu).
 Frecuencia, ruido, random walk y transformación cámara–IMU condicionan los factores inerciales. Los valores deben proceder de especificación/calibración y expresarse con unidades correctas. Copiar parámetros de otro sensor puede dar una confianza estadística completamente falsa aunque el programa ejecute.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["12.4. Parámetros de IMU"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Frecuencia, ruido, random walk y transformación cámara–IMU condicionan los factores inerciales.
@@ -2487,6 +3081,17 @@ Continúa con [12.5. Vocabulario y recursos externos](#12-5-vocabulario-y-recurs
 
 
 El vocabulario ORB es parte del estado experimental: cargar otro vocabulario puede cambiar candidatos de place recognition. También lo son versión de Pangolin, Eigen, OpenCV y las versiones modificadas de g2o/DBoW2 incluidas en Thirdparty. Un experimento reproducible registra esas revisiones.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["12.5. Vocabulario y recursos externos"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 
 ### 📝 Mini resumen
@@ -2600,6 +3205,17 @@ La instalación no debe mezclarse con la arquitectura, pero un sistema que no pu
 ORB-SLAM3 depende de OpenCV, Eigen, Pangolin y componentes integrados como DBoW2/g2o. Antes de actualizar una dependencia hay que identificar si upstream espera una API concreta o lleva modificaciones locales. Sustituir Thirdparty por paquetes del sistema sin comparar cambios puede alterar el comportamiento.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["13.1. Dependencias y Thirdparty"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - ORB-SLAM3 depende de OpenCV, Eigen, Pangolin y componentes integrados como DBoW2/g2o.
@@ -2616,6 +3232,17 @@ Continúa con [13.2. Compilación reproducible en Ubuntu](#13-2-compilacion-repr
 
 
 La segunda fase creará un bootstrap para Ubuntu 24.04 que descargue la revisión fijada, aplique parches mínimos y genere un informe de versiones. No se modificará upstream manualmente sin dejar diff. El objetivo es que una máquina limpia pueda repetir el proceso.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["13.2. Compilación reproducible en Ubuntu"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 La compilación se tratará como parte del experimento: compilador, flags, OpenCV, Eigen, Pangolin y commit quedarán registrados. C++17 será el estándar de los ejemplos didácticos, aunque el código upstream fijado tenga requisitos históricos distintos.
 
@@ -2636,6 +3263,17 @@ Continúa con [13.3. EuRoC MAV](#13-3-euroc-mav).
 
 
 EuRoC ofrece cámaras stereo e IMU con ground truth y es una referencia natural para probar monocular/stereo con o sin inercial. Los datasets grandes no se subirán al repositorio; habrá scripts de descarga/verificación y rutas configurables.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["13.3. EuRoC MAV"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 Una prueba reproducible debe especificar secuencia exacta, modalidad, YAML, vocabulario, seed si aplica y comando de ejecución.
 
@@ -2658,6 +3296,17 @@ Continúa con [13.4. TUM-VI](#13-4-tum-vi).
 TUM-VI aporta secuencias visual-inerciales con cámaras fisheye y escenarios de distinta escala. Resulta útil para estudiar modelos de cámara y robustez VI. La comparación con EuRoC permite evitar conclusiones basadas en un único sensor/entorno.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["13.4. TUM-VI"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - TUM-VI aporta secuencias visual-inerciales con cámaras fisheye y escenarios de distinta escala.
@@ -2674,6 +3323,17 @@ Continúa con [13.5. RGB-D y cámaras reales](#13-5-rgb-d-y-camaras-reales).
 
 
 Los ejemplos con cámara real requerirán calibración propia y comprobación temporal. No se copiará un YAML de ejemplo cambiando solo resolución. Para RGB-D se verificará registro color-depth; para stereo, rectificación y baseline; para IMU, extrínsecos y timestamps.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["13.5. RGB-D y cámaras reales"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 Gazebo puede proporcionar un escenario reproducible para probar el pipeline, usando ROS 2 solo como transporte si resulta práctico. La explicación seguirá centrada en qué observa ORB-SLAM3 y cómo se valida esa observación.
 
@@ -2787,6 +3447,17 @@ Modificar un sistema concurrente de SLAM sin metodología puede introducir regre
 
 Antes de modificar una decisión se mide el baseline. Logs estructurados, timers y contadores deben poder desactivarse y no introducir I/O pesado en el camino crítico. Una técnica útil es almacenar eventos ligeros y volcarlos después.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["14.1. Instrumentación sin alterar el algoritmo"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 Cada métrica necesita semántica: “nMatches=80” debe indicar en qué etapa, antes o después de outlier rejection, y respecto a qué conjunto de candidatos.
 
 
@@ -2806,6 +3477,17 @@ Continúa con [14.2. Modificar el frontend de features](#14-2-modificar-el-front
 
 
 Cambiar ORB implica revisar dependencias descendentes: tipo de descriptor, matching, vocabulario y thresholds. Una prueba A/B debe conservar dataset, calibración y backend antes de atribuir cambios a la feature.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["14.2. Modificar el frontend de features"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 Si se estudia otro detector/descripor, se hará como rama experimental o adaptador claramente separado. No se convertirá la wiki en una explicación general de features; esa teoría permanece en OpenCV.
 
@@ -2828,6 +3510,17 @@ Continúa con [14.3. Modificar optimización y criterios de outlier](#14-3-modif
 Cambiar un kernel o threshold puede aumentar inliers a costa de aceptar errores. Toda modificación debe registrar distribución de residuos, ATE/RPE y estabilidad de tracking. Además debe mantenerse la correspondencia entre modelo de ruido y umbral estadístico.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["14.3. Modificar optimización y criterios de outlier"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Cambiar un kernel o threshold puede aumentar inliers a costa de aceptar errores.
@@ -2844,6 +3537,17 @@ Continúa con [14.4. Añadir fuentes de datos o sensores](#14-4-anadir-fuentes-d
 
 
 Una fuente nueva debe satisfacer el contrato temporal y geométrico existente. La capa de adquisición convierte sus mensajes/archivos en imágenes, profundidad e IMU con timestamps; el núcleo no debería depender de detalles del middleware.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["14.4. Añadir fuentes de datos o sensores"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 Para Gazebo+ROS 2, un nodo adaptador puede existir en ejemplos, pero la explicación documentará frames, frecuencia, latencia y calibración, no publishers/subscribers.
 
@@ -2864,6 +3568,17 @@ Continúa con [14.5. Concurrencia, deadlocks y rendimiento](#14-5-concurrencia-d
 
 
 Los síntomas de concurrencia incluyen freezes no deterministas, uso de CPU inesperado y estado incompleto al cerrar. Se deben registrar threads y locks relevantes, usar sanitizers cuando sea posible y evitar depurar solo con `printf` dentro de secciones críticas.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["14.5. Concurrencia, deadlocks y rendimiento"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 El rendimiento se mide por componentes: extracción ORB, tracking, local mapping, loop detection, optimización. FPS promedio puede ocultar picos de latencia que son los que rompen tiempo real.
 
@@ -2943,6 +3658,8 @@ El ejemplo deberá:
 - [Paper ORB-SLAM3](https://arxiv.org/abs/2007.11898): úsalo en paralelo para relacionar componentes con objetivos algorítmicos.
 
 
+- [ORB-SLAM3](https://github.com/UZ-SLAMLab/ORB_SLAM3) — Repositorio canónico del sistema y fuente primaria para arquitectura e implementación.
+
 ## 🧠 Mapa del apartado 15
 
 ```mermaid
@@ -2975,6 +3692,17 @@ Leer ORB-SLAM3 alfabéticamente es ineficiente. Los archivos contienen detalles 
 
 Primero se lee System para conocer objetos y API, después la función Track* de la modalidad elegida y finalmente `Tracking::Track()`. No es necesario entender cada rama en la primera pasada; basta marcar estados y llamadas principales.
 
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["15.1. System → Tracking: la ruta de entrada"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
 Un ejercicio útil es dibujar un sequence diagram para un frame nominal en estado OK y otro para un frame que termina en relocalización.
 
 
@@ -2996,6 +3724,17 @@ Continúa con [15.2. Frame → KeyFrame → MapPoint → Map](#15-2-frame-keyfra
 Después se estudian las estructuras que aparecen en Tracking. Esto convierte punteros y contenedores en entidades con significado. Se anotan quién crea cada objeto, quién puede marcarlo bad, qué relaciones mantiene y qué mutex protege modificaciones relevantes.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["15.2. Frame → KeyFrame → MapPoint → Map"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Después se estudian las estructuras que aparecen en Tracking.
@@ -3012,6 +3751,17 @@ Continúa con [15.3. LocalMapping → Optimizer](#15-3-localmapping-optimizer).
 
 
 Con las entidades claras se sigue la inserción de un nuevo KeyFrame: procesamiento, nuevos puntos, culling, búsqueda en vecinos, BA local y keyframe culling. Solo entonces se baja a Optimizer para entender cómo la matemática se convierte en un grafo de optimización.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["15.3. LocalMapping → Optimizer"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 
 ### 📝 Mini resumen
@@ -3032,6 +3782,17 @@ Continúa con [15.4. DBoW2 → KeyFrameDatabase → LoopClosing](#15-4-dbow2-key
 El siguiente recorrido parte del descriptor ORB de un KeyFrame, sigue su representación BoW y la consulta de candidatos, y termina en la verificación/corrección de LoopClosing. Esto separa claramente retrieval de geometric verification.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["15.4. DBoW2 → KeyFrameDatabase → LoopClosing"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - El siguiente recorrido parte del descriptor ORB de un KeyFrame, sigue su representación BoW y la consulta de candidatos, y termina en la verificación/corrección de LoopClosing.
@@ -3048,6 +3809,17 @@ Continúa con [15.5. Atlas e IMU](#15-5-atlas-e-imu).
 
 
 Atlas se estudia después de conocer Map; IMU después de dominar Tracking/LocalMapping visual. Hacerlo al revés añade estados y transformaciones antes de disponer del esqueleto conceptual necesario.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["15.5. Atlas e IMU"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 
 ### 📝 Mini resumen
@@ -3160,6 +3932,17 @@ Una ejecución con un mapa “bonito” no demuestra precisión, y una trayector
 Se registrarán estados de Tracking, número de inliers, keyframes, MapPoints, loops/merges y tiempos por etapa. Estas métricas explican por qué una trayectoria se degrada. Por ejemplo, un pico de error precedido por caída de inliers y RECENTLY_LOST tiene una interpretación distinta de un salto justo después de una corrección de loop.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["16.1. Estados, inliers y estadísticas internas"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Se registrarán estados de Tracking, número de inliers, keyframes, MapPoints, loops/merges y tiempos por etapa.
@@ -3176,6 +3959,17 @@ Continúa con [16.2. Formatos de trayectoria y consistencia de frames](#16-2-for
 
 
 Antes de evaluar se debe saber qué frame y convención contiene el archivo, qué timestamps utiliza y si la pose es camera-to-world o world-to-camera. Convertir sin documentar puede producir una gráfica aparentemente razonable pero invertida.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["16.2. Formatos de trayectoria y consistencia de frames"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 La herramienta de evaluación guardará el transform de alineamiento utilizado, no solo la métrica final.
 
@@ -3196,6 +3990,17 @@ Continúa con [16.3. ATE, RPE y alineamiento con ground truth](#16-3-ate-rpe-y-a
 
 
 ATE resume error global de trayectoria después del alineamiento definido; RPE observa error relativo sobre intervalos y ayuda a caracterizar deriva local. La derivación y variantes se explican en [[SLAM]], evitando duplicidad.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["16.3. ATE, RPE y alineamiento con ground truth"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 Para monocular se debe decidir explícitamente si el alineamiento permite escala. Para stereo/VI métrico, permitir Sim(3) sin justificar puede ocultar un fallo de escala que precisamente se desea medir.
 
@@ -3218,6 +4023,17 @@ Continúa con [16.4. Evaluación según modalidad de sensor](#16-4-evaluacion-se
 Cada modalidad exige preguntas adicionales. Monocular: estabilidad de escala relativa y fallos de inicialización. Stereo/RGB-D: sensibilidad a profundidad/calibración. VI: tiempo de inicialización, bias, escala, sincronización y recuperación visual-inercial. Una única tabla de ATE no cubre estas propiedades.
 
 
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["16.4. Evaluación según modalidad de sensor"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
+
+
 ### 📝 Mini resumen
 
 - Cada modalidad exige preguntas adicionales.
@@ -3234,6 +4050,17 @@ Continúa con [16.5. Reproducibilidad experimental](#16-5-reproducibilidad-exper
 
 
 Cada resultado deberá registrar: commit upstream, patches, compilador, dependencias, dataset/secuencia, configuración, vocabulario, comando, hardware y timestamp del experimento. Los datasets grandes se descargan externamente; el repositorio almacena scripts y checksums cuando sea posible.
+
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["16.5. Reproducibilidad experimental"]
+    A --> I1["Idea central"]
+    A --> I2["Criterios y funcionamiento"]
+    A --> I3["Papel dentro del sistema"]
+```
 
 
 ### 📝 Mini resumen
@@ -3344,7 +4171,7 @@ La idea de estudio más importante es mantener separadas tres preguntas: **qué 
 
 | Destino | Relación |
 |---|---|
-| [Detección de Keypoints](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Detección-de-Keypoints) | Continuación o concepto directamente relacionado con esta hoja. |
+| [Detección de Keypoints](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#8-features) | Continuación o concepto directamente relacionado con esta hoja. |
 | [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM) | Continuación o concepto directamente relacionado con esta hoja. |
 | [Proyecto Final](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final) | Continuación o concepto directamente relacionado con esta hoja. |
 | [Métodos Matemáticos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki) | Fuente canónica para álgebra, transformaciones y herramientas matemáticas generales. |

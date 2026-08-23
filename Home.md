@@ -1,133 +1,51 @@
 # 📷 Visión por Computador
 
-> Base de conocimiento sobre formación de imágenes, procesamiento, geometría de cámara, reconstrucción 3D y SLAM, conectada con el código del repositorio y con el resto del ecosistema de robótica.
+> Wiki de percepción para robótica que recorre la visión 2D, la geometría de cámara, la percepción 3D y SLAM, conectando teoría, implementación y evaluación reproducible.
 
-Esta portada conserva la organización temática de las hojas que ya existían y añade la navegación necesaria para recorrerlas de forma progresiva. Las explicaciones detalladas permanecen dentro de cada hoja.
+La documentación activa se concentra deliberadamente en unas pocas **hojas lógicas**. El material histórico que ya no debe aparecer como página independiente se conserva en `legacy`, fuera de la navegación principal.
 
 > **TODO:** añadir aquí una imagen, GIF o miniatura real del Proyecto Final cuando exista una ejecución estable.
 
 ---
 
-<a id="areas"></a>
-
 ## 🧭 Áreas principales
 
-### 🧱 Fundamentos y formación de imagen
+### 📷 OpenCV
 
-Desde la adquisición física hasta el modelo de cámara, la calibración y las herramientas matemáticas utilizadas directamente en visión.
+Desde la adquisición y formación de imagen hasta calibración, procesamiento, features, geometría epipolar, estéreo y reconstrucción multivista.
 
-### 🖼️ Procesamiento y características
+[Explorar OpenCV →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV)
 
-Filtrado, segmentación, representación, descriptores y puntos de interés para convertir píxeles en información geométrica o semántica útil.
+### ☁️ Open3D
 
-### 🌐 Geometría 3D
+Nubes de puntos, RGB-D, geometría local, registro, pose graphs, superficies, TSDF y pipelines 3D.
 
-Reconstrucción desde varias vistas y tratamiento de nubes de puntos, RGB-D, registro y superficies con Open3D.
+[Explorar Open3D →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D)
 
 ### 🗺️ SLAM
 
-Localización y mapeado general, junto con el estudio de ORB-SLAM3 como implementación concreta.
+Teoría general de localización y mapeado, frontend/backend, cierres de bucle, observabilidad y evaluación. Se mantiene genérica para facilitar su futura migración a Robótica.
+
+[Explorar SLAM →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM)
+
+### 🛰️ ORB-SLAM3
+
+Arquitectura interna e implementación de ORB-SLAM3, utilizando la hoja de SLAM como fuente para la teoría general.
+
+[Explorar ORB-SLAM3 →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3)
 
 ```mermaid
 flowchart LR
-    V["Visión por Computador"] --> I["Imagen y cámara"]
-    I --> P["Procesamiento y features"]
-    P --> R["Reconstrucción 3D"]
-    R --> O["Open3D"]
-    R --> S["SLAM"]
-    S --> ORB["ORB-SLAM3"]
-    O --> PF["Proyecto Final"]
-    ORB --> PF
-    click I "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Introducción-a-la-Visión-por-Computador" "Comenzar por la introducción"
-    click P "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Procesamiento-de-Imágenes" "Abrir Procesamiento de Imágenes"
-    click R "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Reconstrucción-3D" "Abrir Reconstrucción 3D"
-    click O "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D" "Abrir Open3D"
-    click S "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM" "Abrir SLAM"
-    click ORB "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3" "Abrir ORB-SLAM3"
-    click PF "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final" "Abrir Proyecto Final"
-```
-
----
-
-<a id="explorar"></a>
-
-## 📚 Explorar la wiki
-
-### 🧱 Fundamentos y formación de imagen
-
-| Hoja | Qué encontrarás | Nivel | Enlace |
-|---|---|---|---|
-| Introducción a la Visión por Computador | Base de la disciplina y etapas de un sistema de visión | Básico | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Introducción-a-la-Visión-por-Computador) |
-| Adquisición de Imágenes | Iluminación, color, sensores, cámaras y digitalización | Básico | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Adquisición-de-Imágenes) |
-| Formación de Imágenes | Modelo geométrico completo de la cámara | Intermedio | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Formación-de-Imágenes) |
-| Geometría para la Formación de Imágenes | Lentes, transformaciones y puente histórico hacia calibración | Intermedio | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Geometría-para-la-Formación-de-Imágenes) |
-| Calibración de la Cámara | Intrínsecos, extrínsecos, distorsión, DLT y Zhang | Intermedio | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Calibración-de-la-Cámara) |
-| Herramientas Matemáticas | Convolución, correlación, histogramas y Fourier aplicados | Básico | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Herramientas-Matemáticas) |
-
-### 🖼️ Procesamiento, segmentación y características
-
-| Hoja | Qué encontrarás | Nivel | Enlace |
-|---|---|---|---|
-| Procesamiento de Imágenes | Ruido, filtrado, realce, gradientes y Canny | Intermedio | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Procesamiento-de-Imágenes) |
-| Segmentación de Imágenes | Fronteras, umbralización, regiones y Hough | Intermedio | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Segmentación-de-Imágenes) |
-| Representación y Descripción | Descriptores, morfología, textura y representación de regiones | Intermedio | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Representación-y-Descripción) |
-| Detección de Keypoints | Harris, KLT, SIFT, SURF, FAST, BRIEF, ORB y matching | Intermedio | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Detección-de-Keypoints) |
-| Comandos y referencia rápida | Consulta rápida de API y ejemplos históricos | Básico | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Comandos) |
-
-### 🌐 Geometría 3D y reconstrucción
-
-| Hoja | Qué encontrarás | Nivel | Enlace |
-|---|---|---|---|
-| Reconstrucción 3D | Triangulación, estéreo, epipolaridad y correspondencias | Avanzado | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Reconstrucción-3D) |
-| Open3D | Nubes, RGB-D, registro, pose graphs, TSDF y superficies | Avanzado | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D) |
-
-### 🗺️ Localización y mapeado
-
-| Hoja | Qué encontrarás | Nivel | Enlace |
-|---|---|---|---|
-| SLAM | Teoría general de frontend, backend, loops, mapas y evaluación | Avanzado | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM) |
-| ORB-SLAM3 | Arquitectura e implementación del sistema ORB-SLAM3 | Avanzado | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3) |
-
-### 🛠️ Entorno, proyecto y material en migración
-
-| Hoja | Qué encontrarás | Nivel | Enlace |
-|---|---|---|---|
-| Instalación | Entorno reproducible para Python, C++, OpenCV y Open3D | Básico | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Instalación) |
-| Proyecto Final | Pipeline integrador de percepción y reconstrucción 3D | Avanzado | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final) |
-| Reconocimiento de Patrones | Material histórico preservado para futura migración a IA | Intermedio | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Reconocimiento-de-Patrones) |
-
----
-
-<a id="mapa"></a>
-
-## 🧠 Mapa de la wiki
-
-```mermaid
-flowchart LR
-    A["Adquisición"] --> F["Formación de Imágenes"]
-    F --> C["Calibración"]
-    H["Herramientas Matemáticas"] --> P["Procesamiento"]
-    P --> S["Segmentación"]
-    S --> D["Representación y Descripción"]
-    P --> K["Keypoints"]
-    F --> K
-    C --> R["Reconstrucción 3D"]
-    K --> R
-    R --> O3D["Open3D"]
-    R --> SL["SLAM"]
-    K --> SL
+    V["Visión por Computador"] --> CV["OpenCV"]
+    V --> O3D["Open3D"]
+    CV --> SL["SLAM"]
+    O3D --> SL
     SL --> ORB["ORB-SLAM3"]
-    O3D --> PF["Proyecto Final"]
+    CV --> PF["Proyecto Final"]
+    O3D --> PF
+    SL --> PF
     ORB --> PF
-    click A "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Adquisición-de-Imágenes" "Abrir Adquisición"
-    click F "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Formación-de-Imágenes" "Abrir Formación"
-    click C "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Calibración-de-la-Cámara" "Abrir Calibración"
-    click H "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Herramientas-Matemáticas" "Abrir Herramientas Matemáticas"
-    click P "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Procesamiento-de-Imágenes" "Abrir Procesamiento"
-    click S "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Segmentación-de-Imágenes" "Abrir Segmentación"
-    click D "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Representación-y-Descripción" "Abrir Representación"
-    click K "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Detección-de-Keypoints" "Abrir Keypoints"
-    click R "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Reconstrucción-3D" "Abrir Reconstrucción 3D"
+    click CV "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV" "Abrir OpenCV"
     click O3D "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D" "Abrir Open3D"
     click SL "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM" "Abrir SLAM"
     click ORB "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3" "Abrir ORB-SLAM3"
@@ -136,61 +54,95 @@ flowchart LR
 
 ---
 
-<a id="proyecto-final"></a>
+## 📚 Explorar la wiki
+
+### 📷 Visión 2D y geometría multivista
+
+| Hoja | Qué encontrarás | Nivel | Enlace |
+|---|---|---|---|
+| OpenCV | Imagen, cámara, calibración, procesamiento, features, estéreo y reconstrucción | Básico → Avanzado | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV) |
+
+### 🌐 Percepción 3D
+
+| Hoja | Qué encontrarás | Nivel | Enlace |
+|---|---|---|---|
+| Open3D | Nubes, registro, RGB-D, TSDF, superficies y pipelines 3D | Intermedio → Avanzado | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D) |
+
+### 🗺️ Localización y mapeado
+
+| Hoja | Qué encontrarás | Nivel | Enlace |
+|---|---|---|---|
+| SLAM | Teoría general de estimación, mapas, loops y evaluación | Avanzado | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM) |
+| ORB-SLAM3 | Arquitectura e implementación de un sistema visual / visual-inercial | Avanzado | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3) |
+
+### 🚀 Proyecto
+
+| Hoja | Qué encontrarás | Nivel | Enlace |
+|---|---|---|---|
+| Proyecto Final | Integración reproducible de visión 2D, 3D y SLAM | Avanzado | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final) |
+
+---
+
+## 🧠 Mapa de la wiki
+
+```mermaid
+flowchart LR
+    A["OpenCV · imagen y geometría"] --> B["Open3D · percepción 3D"]
+    A --> C["SLAM · estimación y mapa"]
+    B --> C
+    C --> D["ORB-SLAM3 · implementación"]
+    A --> P["Proyecto Final"]
+    B --> P
+    C --> P
+    D --> P
+    click A "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV" "Abrir OpenCV"
+    click B "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D" "Abrir Open3D"
+    click C "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM" "Abrir SLAM"
+    click D "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3" "Abrir ORB-SLAM3"
+    click P "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final" "Abrir Proyecto Final"
+```
+
+---
 
 ## 🚀 Proyecto Final
 
-### Percepción visual y reconstrucción 3D reproducible
+### Pipeline de percepción visual y reconstrucción 3D reproducible
 
-El Proyecto Final está diseñado como culminación de la wiki: adquisición y calibración, frontend visual, geometría multivista, representación 3D con Open3D y extensión a SLAM.
+El proyecto integrador combina calibración, correspondencias, geometría multivista, reconstrucción 3D, registro y evaluación, dejando preparada una extensión hacia SLAM / ORB-SLAM3.
 
-**Conceptos integrados:** formación de imágenes, calibración, keypoints y matching, triangulación/estéreo, nubes de puntos, registro y SLAM.
+**Conceptos integrados:**
 
-**Otras disciplinas relacionadas:** [Métodos Matemáticos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki), [Gazebo](https://github.com/IvanCS-Chenfu/Gazebo/wiki) y [ROS2](https://github.com/IvanCS-Chenfu/ROS2/wiki) cuando aporten datos, simulación o integración robótica.
+- modelo de cámara y calibración;
+- features, matching y verificación geométrica;
+- triangulación / profundidad;
+- nubes de puntos y registro con Open3D;
+- estimación de trayectoria y evaluación;
+- integración progresiva con SLAM.
 
 > **TODO:** completar implementación, imagen y vídeo durante la fase práctica del Proyecto Final.
 
-[📘 Ver explicación completa →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final)
+[📘 Ver Proyecto Final →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final)
 
 ---
-
-<a id="rutas"></a>
 
 ## 🛣️ Cómo recorrer esta wiki
 
-### 📷 Ruta de visión clásica
+### 📷 Ruta principal
 
 ```mermaid
 flowchart LR
-    I["Introducción"] --> A["Adquisición"] --> F["Formación"] --> C["Calibración"] --> P["Procesamiento"] --> S["Segmentación"] --> K["Keypoints"] --> R["Reconstrucción 3D"]
-    click I "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Introducción-a-la-Visión-por-Computador" "Abrir Introducción"
-    click A "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Adquisición-de-Imágenes" "Abrir Adquisición"
-    click F "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Formación-de-Imágenes" "Abrir Formación"
-    click C "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Calibración-de-la-Cámara" "Abrir Calibración"
-    click P "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Procesamiento-de-Imágenes" "Abrir Procesamiento"
-    click S "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Segmentación-de-Imágenes" "Abrir Segmentación"
-    click K "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Detección-de-Keypoints" "Abrir Keypoints"
-    click R "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Reconstrucción-3D" "Abrir Reconstrucción 3D"
-```
-
-### 🌐 Ruta 3D y robótica
-
-```mermaid
-flowchart LR
-    F["Formación"] --> C["Calibración"] --> R["Reconstrucción 3D"] --> O["Open3D"] --> PF["Proyecto Final"]
-    R --> S["SLAM"] --> ORB["ORB-SLAM3"] --> PF
-    click F "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Formación-de-Imágenes" "Abrir Formación"
-    click C "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Calibración-de-la-Cámara" "Abrir Calibración"
-    click R "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Reconstrucción-3D" "Abrir Reconstrucción 3D"
-    click O "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D" "Abrir Open3D"
-    click S "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM" "Abrir SLAM"
-    click ORB "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3" "Abrir ORB-SLAM3"
+    CV["OpenCV"] --> O3D["Open3D"] --> SL["SLAM"] --> ORB["ORB-SLAM3"] --> PF["Proyecto Final"]
+    CV --> SL
+    click CV "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV" "Comenzar por OpenCV"
+    click O3D "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D" "Continuar con Open3D"
+    click SL "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM" "Estudiar SLAM"
+    click ORB "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3" "Estudiar ORB-SLAM3"
     click PF "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final" "Abrir Proyecto Final"
 ```
 
----
+Dentro de **OpenCV** la progresión interna ya recorre fundamentos → formación de imagen → calibración → procesamiento → segmentación → features → geometría multivista → reconstrucción, por lo que no es necesario mantener esas antiguas divisiones como páginas separadas.
 
-<a id="conexiones"></a>
+---
 
 ## 🌐 Conexiones con otras wikis
 
@@ -199,27 +151,28 @@ flowchart LR
     CV["Visión por Computador"] --> MM["Métodos Matemáticos"]
     CV --> ROS2["ROS2"]
     CV --> GZ["Gazebo"]
-    CV --> TFG["TFG / proyectos robóticos"]
+    CV --> WP["Wiki Principal"]
     click MM "https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki" "Abrir Métodos Matemáticos"
     click ROS2 "https://github.com/IvanCS-Chenfu/ROS2/wiki" "Abrir ROS2"
     click GZ "https://github.com/IvanCS-Chenfu/Gazebo/wiki" "Abrir Gazebo"
+    click WP "https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki" "Abrir Wiki Principal"
 ```
 
 | Wiki | Relación |
 |---|---|
-| [Métodos Matemáticos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki) | Transformaciones, álgebra y formulaciones matemáticas reutilizadas por cámaras, geometría y SLAM. |
-| [ROS2](https://github.com/IvanCS-Chenfu/ROS2/wiki) | Transporte e integración de imágenes, sensores y resultados de percepción en sistemas robóticos. |
-| [Gazebo](https://github.com/IvanCS-Chenfu/Gazebo/wiki) | Generación reproducible de datos de cámara, profundidad, LiDAR e IMU para pruebas. |
-| [Wiki Principal](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki) | Mapa global de disciplinas y proyectos del ecosistema. |
+| [Métodos Matemáticos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki) | Transformaciones, álgebra, optimización y herramientas matemáticas transversales. |
+| [Programación](https://github.com/IvanCS-Chenfu/Programacion/wiki) | Python, C++, CMake y conceptos de software que aquí solo se contextualizan. |
+| [ROS2](https://github.com/IvanCS-Chenfu/ROS2/wiki) | Transporte e integración de datos de percepción en sistemas robóticos. |
+| [Gazebo](https://github.com/IvanCS-Chenfu/Gazebo/wiki) | Generación reproducible de imágenes, profundidad, LiDAR e IMU simulados. |
 
 ---
 
-<a id="accesos"></a>
-
 ## 🔗 Accesos rápidos
 
-- 📚 [Explorar las hojas](#explorar)
-- 🛣️ [Rutas de aprendizaje](#rutas)
+- 📷 [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV)
+- ☁️ [Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D)
+- 🗺️ [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM)
+- 🛰️ [ORB-SLAM3](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3)
 - 🚀 [Proyecto Final](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final)
-- 🛠️ [Repositorio de código](https://github.com/IvanCS-Chenfu/Vision-por-Computador)
+- 💻 [Repositorio de código](https://github.com/IvanCS-Chenfu/Vision-por-Computador)
 - 🏠 [Volver a la Wiki Principal](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
