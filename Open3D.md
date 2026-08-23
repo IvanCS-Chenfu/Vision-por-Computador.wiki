@@ -1,10 +1,8 @@
 <a id="inicio"></a>
 
-# Open3D — Percepción 3D, nubes de puntos, registro y reconstrucción geométrica
+# Open3D
 
-> Esta hoja desarrolla de forma progresiva el tratamiento de **datos tridimensionales** con Open3D, desde la interpretación de una nube de puntos hasta el registro, la optimización multi-vista, la reconstrucción de superficies, la integración volumétrica y las consultas geométricas utilizadas en percepción robótica.
->
-> El objetivo no es convertir Open3D en una lista de funciones. Cada operación se introduce a partir del problema geométrico que resuelve, de las hipótesis que necesita y de los errores que puede introducir. Las páginas breves creadas durante la primera reorganización y los scripts antiguos del repositorio se utilizan como referencia temática, pero esta explicación se ha diseñado de nuevo para formar un temario coherente y más profundo.
+> Desarrolla percepción geométrica 3D con nubes de puntos, RGB-D, transformaciones, normales, registro, pose graphs, superficies, TSDF y pipelines robóticos, conectando cada concepto con el código del repositorio.
 
 ---
 
@@ -12,157 +10,192 @@
 
 | Campo | Información |
 |---|---|
-| Disciplina | Visión por Computador / Percepción Robótica 3D |
-| Tema | Nubes de puntos, RGB-D, LiDAR, registro, pose graphs, mallas y TSDF |
-| Nivel | Básico → Intermedio → Avanzado |
-| Requisitos | Álgebra lineal, geometría 3D, probabilidad básica y visión por computador |
-| Herramientas | Open3D 0.19.x como referencia de API, NumPy, C++17 y CMake |
-| Lenguajes previstos | Python y C++ |
-| Datos habituales | PLY, PCD, RGB-D, secuencias de profundidad, mallas y nubes LiDAR |
-| Aplicaciones | Mapping 3D, reconstrucción, inspección, localización, registro, simulación y robótica |
-| Conexiones | [[OpenCV]], [[SLAM]] y [[ORB-SLAM3]] |
+| Disciplina | Visión por Computador |
+| Tema | Open3D |
+| Nivel | Intermedio → Avanzado |
+| Requisitos | Reconstrucción 3D y matrices de transformación |
+| Herramientas | Open3D · Python · C++17 |
+| Repositorio práctico | [Vision-por-Computador](https://github.com/IvanCS-Chenfu/Vision-por-Computador) |
+| Aplicaciones | Percepción, procesamiento visual, geometría y robótica según el contenido de la hoja |
 
 ---
 
-## 🧭 Antes de leer esta hoja
+## 🧭 Antes de leer esta página
 
-Esta hoja utiliza conceptos que ya tienen una fuente canónica en otras wikis:
+Para aprovechar la hoja conviene tener presentes los conceptos relacionados que ya están desarrollados en el ecosistema. La teoría transversal se enlaza en lugar de duplicarse.
 
-- [Matrices de Transformación — Métodos Matemáticos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n): frames, matrices homogéneas, composición, inversión y representación de poses.
-- [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV): formación de imagen, calibración, profundidad estéreo, triangulación y paso de datos 2D a 3D.
-- [Python — Wiki de Programación](https://github.com/IvanCS-Chenfu/Programacion/wiki/Python) y [C++ — Wiki de Programación](https://github.com/IvanCS-Chenfu/Programacion/wiki/Cpp): detalles del lenguaje y organización de programas.
-
-Aquí se recordará solo la matemática imprescindible para entender el algoritmo 3D. Cuando aparezca una transformación \(T_{ab}\), lo importante será especificar con precisión **qué frame transforma en cuál**, no volver a desarrollar la teoría general de transformaciones homogéneas.
+- [Reconstrucción 3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Reconstrucción-3D)
+- [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM)
+- [Matrices de Transformación](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Matrices-de-Transformaci%C3%B3n) — cuando aparezcan cambios de sistema de referencia, poses u homografías.
 
 ---
 
 <a id="indice"></a>
 
-## 📑 Índice general
+## 📑 Índice
 
-El índice muestra únicamente los niveles **`X` y `X.Y`**. Dentro del texto se utilizan subsubapartados `X.Y.Z` cuando hacen falta para ordenar una explicación extensa.
-
-- [1. Fundamentos de percepción 3D y representación geométrica](#1-fundamentos-3d)
-  - [1.1. Qué representa una nube de puntos](#1-1-nube-puntos)
-  - [1.2. Datos, atributos y modelos de Open3D](#1-2-datos-modelos)
-  - [1.3. Unidades, escala, precisión y calidad de la medida](#1-3-unidades-calidad)
-  - [1.4. Entrada, salida y visualización como diagnóstico](#1-4-io-visualizacion)
-  - [1.5. De la medida discreta a la geometría](#1-5-medida-geometria)
-- [2. Adquisición 3D: profundidad, RGB-D y LiDAR](#2-adquisicion-3d)
-  - [2.1. Qué significa una imagen de profundidad](#2-1-imagen-profundidad)
-  - [2.2. De RGB-D a nube de puntos](#2-2-rgbd-nube)
-  - [2.3. Sincronización, registro RGB-depth y datos inválidos](#2-3-sincronizacion)
-  - [2.4. Frames, extrínsecos y transformación a un sistema común](#2-4-frames-transformaciones)
-  - [2.5. Nubes procedentes de LiDAR](#2-5-lidar)
-  - [2.6. Sensores simulados y adquisición reproducible](#2-6-simulacion)
-- [3. Estructuras espaciales y geometría local](#3-geometria-local)
-  - [3.1. Vecindarios, KD-tree, voxel grid y octree](#3-1-vecindarios)
-  - [3.2. Estimación y orientación de normales](#3-2-normales-curvatura)
-  - [3.3. Covarianza local, curvatura y saliencia geométrica](#3-3-covarianza-curvatura)
-  - [3.4. Distancias, cajas envolventes y convex hull](#3-4-distancias-bounding)
-  - [3.5. Visibilidad y hidden point removal](#3-5-visibilidad)
-- [4. Limpieza, submuestreo y segmentación geométrica](#4-limpieza-segmentacion)
-  - [4.1. Submuestreo y elección de la escala de trabajo](#4-1-muestreo)
-  - [4.2. Eliminación estadística y radial de outliers](#4-2-outliers)
-  - [4.3. Segmentación de planos con RANSAC](#4-3-ransac-planos)
-  - [4.4. Parches planares y clustering DBSCAN](#4-4-parches-dbscan)
-  - [4.5. ROI, selección y organización de una nube](#4-5-roi-seleccion)
-  - [4.6. Diseño de un preprocesado 3D](#4-6-preprocesado)
-- [5. Keypoints y descriptores geométricos 3D](#5-features-3d)
-  - [5.1. Puntos de interés 3D e ISS](#5-1-iss)
-  - [5.2. PFH y FPFH](#5-2-fpfh)
-  - [5.3. Correspondencias en espacio de descriptor](#5-3-correspondencias)
-  - [5.4. Consistencia geométrica y rechazo de asociaciones falsas](#5-4-consistencia)
-  - [5.5. Degeneraciones, simetrías y elección de escala](#5-5-degeneraciones-features)
-- [6. Registro par a par de nubes de puntos](#6-registro)
-  - [6.1. Formulación, observabilidad y función de coste](#6-1-formulacion-registro)
-  - [6.2. Registro global con FPFH, RANSAC y FGR](#6-2-global)
-  - [6.3. ICP point-to-point](#6-3-icp)
-  - [6.4. Point-to-plane, Generalized ICP y Colored ICP](#6-4-icp-avanzado)
-  - [6.5. ICP multiescala, kernels robustos y convergencia](#6-5-icp-multiescala)
-  - [6.6. Fitness, RMSE e información: cómo evaluar un registro](#6-6-evaluacion-registro)
-- [7. Registro multiway y optimización de pose graphs](#7-multiway)
-  - [7.1. Por qué acumular transformaciones produce drift](#7-1-drift)
-  - [7.2. Nodos, aristas y restricciones de un pose graph](#7-2-pose-graph)
-  - [7.3. Aristas de odometría y cierres no fiables](#7-3-aristas)
-  - [7.4. Optimización global y matrices de información](#7-4-optimizacion-global)
-  - [7.5. Relación con SLAM](#7-5-relacion-slam)
-- [8. Reconstrucción de superficies y tratamiento de mallas](#8-superficies)
-  - [8.1. De muestras discretas a una superficie](#8-1-puntos-superficie)
-  - [8.2. Alpha Shapes, Ball Pivoting y Poisson](#8-2-metodos-reconstruccion)
-  - [8.3. Topología, normales y orientación de la malla](#8-3-topologia-normales)
-  - [8.4. Limpieza, suavizado y simplificación](#8-4-limpieza-malla)
-  - [8.5. Muestreo de puntos desde una malla](#8-5-muestreo-malla)
-  - [8.6. Selección del método de reconstrucción](#8-6-seleccion-reconstruccion)
-- [9. Integración volumétrica y reconstrucción densa](#9-integracion-volumetrica)
-  - [9.1. Occupancy, SDF y TSDF](#9-1-sdf-tsdf)
-  - [9.2. Integración TSDF de secuencias RGB-D](#9-2-tsdf)
-  - [9.3. Error de pose y consistencia volumétrica](#9-3-error-pose)
-  - [9.4. VoxelBlockGrid, Tensor API y reconstrucción escalable](#9-4-voxelblock)
-  - [9.5. Extracción de nube y malla](#9-5-extraccion)
-  - [9.6. Fallos típicos de una reconstrucción densa](#9-6-fallos-densa)
-- [10. Ray casting, consultas de distancia y representaciones volumétricas](#10-mallas-raycasting)
-  - [10.1. RaycastingScene y geometría de rayos](#10-1-raycasting)
-  - [10.2. Distancia, signed distance y puntos más cercanos](#10-2-distancias-sdf)
-  - [10.3. Profundidad sintética y validación geométrica](#10-3-profundidad-sintetica)
-  - [10.4. Voxel grids y octrees](#10-4-voxels-octrees)
-  - [10.5. Aplicaciones en percepción y simulación](#10-5-aplicaciones-consultas)
-- [11. Pipelines de percepción 3D para robótica](#11-pipelines)
-  - [11.1. Pipeline RGB-D](#11-1-pipeline-rgbd)
+- [1. Fundamentos de percepción 3D y representación geométrica](#1-fundamentos-de-percepcion-3d-y-representacion-geometrica)
+  - [1.1. Qué representa una nube de puntos](#1-1-que-representa-una-nube-de-puntos)
+  - [1.2. Datos, atributos y modelos de Open3D](#1-2-datos-atributos-y-modelos-de-open3d)
+  - [1.3. Unidades, escala, precisión y calidad de la medida](#1-3-unidades-escala-precision-y-calidad-de-la-medida)
+  - [1.4. Entrada, salida y visualización como diagnóstico](#1-4-entrada-salida-y-visualizacion-como-diagnostico)
+  - [1.5. De la medida discreta a la geometría](#1-5-de-la-medida-discreta-a-la-geometria)
+- [2. Adquisición 3D: profundidad, RGB-D y LiDAR](#2-adquisicion-3d-profundidad-rgb-d-y-lidar)
+  - [2.1. Qué significa una imagen de profundidad](#2-1-que-significa-una-imagen-de-profundidad)
+  - [2.2. De RGB-D a nube de puntos](#2-2-de-rgb-d-a-nube-de-puntos)
+  - [2.3. Sincronización, registro RGB-depth y datos inválidos](#2-3-sincronizacion-registro-rgb-depth-y-datos-invalidos)
+  - [2.4. Frames, extrínsecos y transformación a un sistema común](#2-4-frames-extrinsecos-y-transformacion-a-un-sistema-comun)
+  - [2.5. Nubes procedentes de LiDAR](#2-5-nubes-procedentes-de-lidar)
+  - [2.6. Sensores simulados y adquisición reproducible](#2-6-sensores-simulados-y-adquisicion-reproducible)
+- [3. Estructuras espaciales y geometría local](#3-estructuras-espaciales-y-geometria-local)
+  - [3.1. Vecindarios, KD-tree, voxel grid y octree](#3-1-vecindarios-kd-tree-voxel-grid-y-octree)
+  - [3.2. Estimación y orientación de normales](#3-2-estimacion-y-orientacion-de-normales)
+  - [3.3. Covarianza local, curvatura y saliencia geométrica](#3-3-covarianza-local-curvatura-y-saliencia-geometrica)
+  - [3.4. Distancias, cajas envolventes y convex hull](#3-4-distancias-cajas-envolventes-y-convex-hull)
+  - [3.5. Visibilidad y hidden point removal](#3-5-visibilidad-y-hidden-point-removal)
+- [4. Limpieza, submuestreo y segmentación geométrica](#4-limpieza-submuestreo-y-segmentacion-geometrica)
+  - [4.1. Submuestreo y elección de la escala de trabajo](#4-1-submuestreo-y-eleccion-de-la-escala-de-trabajo)
+  - [4.2. Eliminación estadística y radial de outliers](#4-2-eliminacion-estadistica-y-radial-de-outliers)
+  - [4.3. Segmentación de planos con RANSAC](#4-3-segmentacion-de-planos-con-ransac)
+  - [4.4. Parches planares y clustering DBSCAN](#4-4-parches-planares-y-clustering-dbscan)
+  - [4.5. ROI, selección y organización de una nube](#4-5-roi-seleccion-y-organizacion-de-una-nube)
+  - [4.6. Diseño de un preprocesado 3D](#4-6-diseno-de-un-preprocesado-3d)
+- [5. Keypoints y descriptores geométricos 3D](#5-keypoints-y-descriptores-geometricos-3d)
+  - [5.1. Puntos de interés 3D e ISS](#5-1-puntos-de-interes-3d-e-iss)
+  - [5.2. PFH y FPFH](#5-2-pfh-y-fpfh)
+  - [5.3. Correspondencias en espacio de descriptor](#5-3-correspondencias-en-espacio-de-descriptor)
+  - [5.4. Consistencia geométrica y rechazo de asociaciones falsas](#5-4-consistencia-geometrica-y-rechazo-de-asociaciones-falsas)
+  - [5.5. Degeneraciones, simetrías y elección de escala](#5-5-degeneraciones-simetrias-y-eleccion-de-escala)
+- [6. Registro par a par de nubes de puntos](#6-registro-par-a-par-de-nubes-de-puntos)
+  - [6.1. Formulación, observabilidad y función de coste](#6-1-formulacion-observabilidad-y-funcion-de-coste)
+  - [6.2. Registro global con FPFH, RANSAC y FGR](#6-2-registro-global-con-fpfh-ransac-y-fgr)
+  - [6.3. ICP point-to-point](#6-3-icp-point-to-point)
+  - [6.4. Point-to-plane, Generalized ICP y Colored ICP](#6-4-point-to-plane-generalized-icp-y-colored-icp)
+  - [6.5. ICP multiescala, kernels robustos y convergencia](#6-5-icp-multiescala-kernels-robustos-y-convergencia)
+  - [6.6. Fitness, RMSE e información: cómo evaluar un registro](#6-6-fitness-rmse-e-informacion-como-evaluar-un-registro)
+- [7. Registro multiway y optimización de pose graphs](#7-registro-multiway-y-optimizacion-de-pose-graphs)
+  - [7.1. Por qué acumular transformaciones produce drift](#7-1-por-que-acumular-transformaciones-produce-drift)
+  - [7.2. Nodos, aristas y restricciones de un pose graph](#7-2-nodos-aristas-y-restricciones-de-un-pose-graph)
+  - [7.3. Aristas de odometría y cierres no fiables](#7-3-aristas-de-odometria-y-cierres-no-fiables)
+  - [7.4. Optimización global y matrices de información](#7-4-optimizacion-global-y-matrices-de-informacion)
+  - [7.5. Relación con SLAM](#7-5-relacion-con-slam)
+- [8. Reconstrucción de superficies y tratamiento de mallas](#8-reconstruccion-de-superficies-y-tratamiento-de-mallas)
+  - [8.1. De muestras discretas a una superficie](#8-1-de-muestras-discretas-a-una-superficie)
+  - [8.2. Alpha Shapes, Ball Pivoting y Poisson](#8-2-alpha-shapes-ball-pivoting-y-poisson)
+  - [8.3. Topología, normales y orientación de la malla](#8-3-topologia-normales-y-orientacion-de-la-malla)
+  - [8.4. Limpieza, suavizado y simplificación](#8-4-limpieza-suavizado-y-simplificacion)
+  - [8.5. Muestreo de puntos desde una malla](#8-5-muestreo-de-puntos-desde-una-malla)
+  - [8.6. Selección del método de reconstrucción](#8-6-seleccion-del-metodo-de-reconstruccion)
+- [9. Integración volumétrica y reconstrucción densa](#9-integracion-volumetrica-y-reconstruccion-densa)
+  - [9.1. Occupancy, SDF y TSDF](#9-1-occupancy-sdf-y-tsdf)
+  - [9.2. Integración TSDF de secuencias RGB-D](#9-2-integracion-tsdf-de-secuencias-rgb-d)
+  - [9.3. Error de pose y consistencia volumétrica](#9-3-error-de-pose-y-consistencia-volumetrica)
+  - [9.4. VoxelBlockGrid, Tensor API y reconstrucción escalable](#9-4-voxelblockgrid-tensor-api-y-reconstruccion-escalable)
+  - [9.5. Extracción de nube y malla](#9-5-extraccion-de-nube-y-malla)
+  - [9.6. Fallos típicos de una reconstrucción densa](#9-6-fallos-tipicos-de-una-reconstruccion-densa)
+- [10. Ray casting, consultas de distancia y representaciones volumétricas](#10-ray-casting-consultas-de-distancia-y-representaciones-volumetricas)
+  - [10.1. RaycastingScene y geometría de rayos](#10-1-raycastingscene-y-geometria-de-rayos)
+  - [10.2. Distancia, signed distance y puntos más cercanos](#10-2-distancia-signed-distance-y-puntos-mas-cercanos)
+  - [10.3. Profundidad sintética y validación geométrica](#10-3-profundidad-sintetica-y-validacion-geometrica)
+  - [10.4. Voxel grids y octrees](#10-4-voxel-grids-y-octrees)
+  - [10.5. Aplicaciones en percepción y simulación](#10-5-aplicaciones-en-percepcion-y-simulacion)
+- [11. Pipelines de percepción 3D para robótica](#11-pipelines-de-percepcion-3d-para-robotica)
+  - [11.1. Pipeline RGB-D](#11-1-pipeline-rgb-d)
   - [11.2. Pipeline LiDAR](#11-2-pipeline-lidar)
-  - [11.3. Ejemplo con Gazebo y transporte ROS 2](#11-3-gazebo)
-  - [11.4. Datasets, métricas y reproducibilidad](#11-4-datasets)
-  - [11.5. Conexión con OpenCV, SLAM y ORB-SLAM3](#11-5-conexiones)
-- [12. Rendimiento, Tensor API y diseño de software 3D](#12-rendimiento)
-  - [12.1. Legacy Geometry frente a Tensor Geometry](#12-1-legacy-tensor)
-  - [12.2. Device, dtype, CPU y aceleración](#12-2-device-dtype)
-  - [12.3. Atributos personalizados y conversiones](#12-3-atributos)
-  - [12.4. Medición de rendimiento y uso de memoria](#12-4-benchmark)
-  - [12.5. Criterios para una implementación mantenible](#12-5-mantenibilidad)
+  - [11.3. Ejemplo con Gazebo y transporte ROS 2](#11-3-ejemplo-con-gazebo-y-transporte-ros-2)
+  - [11.4. Datasets, métricas y reproducibilidad](#11-4-datasets-metricas-y-reproducibilidad)
+  - [11.5. Conexión con OpenCV, SLAM y ORB-SLAM3](#11-5-conexion-con-opencv-slam-y-orb-slam3)
+- [12. Rendimiento, Tensor API y diseño de software 3D](#12-rendimiento-tensor-api-y-diseno-de-software-3d)
+  - [12.1. Legacy Geometry frente a Tensor Geometry](#12-1-legacy-geometry-frente-a-tensor-geometry)
+  - [12.2. Device, dtype, CPU y aceleración](#12-2-device-dtype-cpu-y-aceleracion)
+  - [12.3. Atributos personalizados y conversiones](#12-3-atributos-personalizados-y-conversiones)
+  - [12.4. Medición de rendimiento y uso de memoria](#12-4-medicion-de-rendimiento-y-uso-de-memoria)
+  - [12.5. Criterios para una implementación mantenible](#12-5-criterios-para-una-implementacion-mantenible)
 
 ---
 
-## 🧠 Mapa general de la hoja
+## 🧠 Mapa mental general de la hoja
 
 ```mermaid
 flowchart LR
-    A[Depth / RGB-D / LiDAR / PLY] --> B[Nube de puntos]
-    B --> C[Unidades + frames + limpieza]
-    C --> D[Vecindarios + normales]
-    D --> E[Features 3D]
-    E --> F[Registro global]
-    F --> G[ICP]
-    G --> H[Pose graph]
-    H --> I[Mapa global]
-    I --> J[TSDF]
-    I --> K[Reconstrucción de superficie]
-    J --> L[Malla / nube densa]
-    K --> M[Ray casting y consultas]
-    G --> N[SLAM / localización]
+    ROOT["Open3D"]
+    ROOT --> S1["1. Fundamentos de percepción 3D y representación geom…"]
+    click S1 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#1-fundamentos-de-percepcion-3d-y-representacion-geometrica" "Ir a 1. Fundamentos de percepción 3D y rep…"
+    ROOT --> S2["2. Adquisición 3D: profundidad, RGB-D y LiDAR"]
+    click S2 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#2-adquisicion-3d-profundidad-rgb-d-y-lidar" "Ir a 2. Adquisición 3D: profundidad, RGB-D…"
+    ROOT --> S3["3. Estructuras espaciales y geometría local"]
+    click S3 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#3-estructuras-espaciales-y-geometria-local" "Ir a 3. Estructuras espaciales y geometría…"
+    ROOT --> S4["4. Limpieza, submuestreo y segmentación geométrica"]
+    click S4 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#4-limpieza-submuestreo-y-segmentacion-geometrica" "Ir a 4. Limpieza, submuestreo y segmentaci…"
+    ROOT --> S5["5. Keypoints y descriptores geométricos 3D"]
+    click S5 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#5-keypoints-y-descriptores-geometricos-3d" "Ir a 5. Keypoints y descriptores geométric…"
+    ROOT --> S6["6. Registro par a par de nubes de puntos"]
+    click S6 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#6-registro-par-a-par-de-nubes-de-puntos" "Ir a 6. Registro par a par de nubes de pun…"
+    ROOT --> S7["7. Registro multiway y optimización de pose graphs"]
+    click S7 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#7-registro-multiway-y-optimizacion-de-pose-graphs" "Ir a 7. Registro multiway y optimización d…"
+    ROOT --> S8["8. Reconstrucción de superficies y tratamiento de mal…"]
+    click S8 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#8-reconstruccion-de-superficies-y-tratamiento-de-mallas" "Ir a 8. Reconstrucción de superficies y tr…"
+    ROOT --> S9["9. Integración volumétrica y reconstrucción densa"]
+    click S9 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#9-integracion-volumetrica-y-reconstruccion-densa" "Ir a 9. Integración volumétrica y reconstr…"
+    ROOT --> S10["10. Ray casting, consultas de distancia y representac…"]
+    click S10 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#10-ray-casting-consultas-de-distancia-y-representaciones-volumetricas" "Ir a 10. Ray casting, consultas de distanc…"
+    ROOT --> S11["11. Pipelines de percepción 3D para robótica"]
+    click S11 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#11-pipelines-de-percepcion-3d-para-robotica" "Ir a 11. Pipelines de percepción 3D para r…"
+    ROOT --> S12["12. Rendimiento, Tensor API y diseño de software 3D"]
+    click S12 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#12-rendimiento-tensor-api-y-diseno-de-software-3d" "Ir a 12. Rendimiento, Tensor API y diseño…"
 ```
 
-La progresión tiene una idea recurrente: **la escala y la convención geométrica deben estar definidas antes de optimizar**. Un algoritmo sofisticado no puede corregir una nube expresada en unidades incorrectas, una transformación invertida o una profundidad mal registrada.
-
 ---
-
-<a id="1-fundamentos-3d"></a>
+<a id="1-fundamentos-de-percepcion-3d-y-representacion-geometrica"></a>
 
 # 1. Fundamentos de percepción 3D y representación geométrica
 
-Una imagen conserva una estructura de rejilla: el píxel \((u,v)\) tiene vecinos definidos por su posición en la matriz. Una nube de puntos, en cambio, suele representarse como un conjunto de muestras \(\{\mathbf p_i\}\) en \(\mathbb R^3\) sin conectividad explícita. Dos elementos consecutivos del vector pueden estar alejados en el espacio y dos puntos geométricamente próximos pueden ocupar posiciones arbitrarias en memoria. Esta diferencia obliga a construir vecindarios y estructuras espaciales antes de aplicar muchas operaciones que en imagen parecen inmediatas.
-
-El carácter discreto de la nube también cambia la forma de interpretar una superficie. Una pared no aparece como un plano continuo, sino como miles de muestras ruidosas con densidad variable, huecos y posibles outliers. Cualquier estimación de normal, curvatura, correspondencia o superficie depende de **qué escala local** se utilice para interpretar esas muestras.
-
-## Bibliografía y enlaces de interés
-
+## 📚 Bibliografía y enlaces de interés
 - [Open3D 0.19 Documentation](https://www.open3d.org/docs/release/) — referencia principal de la API y de los tutoriales geométricos.
 - [Zhou, Park & Koltun — *Open3D: A Modern Library for 3D Data Processing*](https://arxiv.org/abs/1801.09847) — artículo de diseño de la biblioteca.
 - [Rusu — *Semantic 3D Object Maps for Everyday Manipulation in Human Living Environments*](https://www2.informatik.uni-freiburg.de/~rusu/publications/RusuPhDThesis.pdf) — referencia extensa para procesamiento de nubes y features 3D.
 - [PCL documentation](https://pointclouds.org/documentation/) — referencia complementaria útil para contrastar conceptos clásicos de point clouds.
 
-<a id="1-1-nube-puntos"></a>
+
+## 🧠 Mapa del apartado 1
+
+```mermaid
+flowchart LR
+    A["1. Fundamentos de percepción 3D y representación geom…"]
+    A --> S1["1.1. Qué representa una nube de puntos"]
+    click S1 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#1-1-que-representa-una-nube-de-puntos" "Ir a 1.1. Qué representa una nube de puntos"
+    A --> S2["1.2. Datos, atributos y modelos de Open3D"]
+    click S2 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#1-2-datos-atributos-y-modelos-de-open3d" "Ir a 1.2. Datos, atributos y modelos de Op…"
+    A --> S3["1.3. Unidades, escala, precisión y calidad de la medi…"]
+    click S3 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#1-3-unidades-escala-precision-y-calidad-de-la-medida" "Ir a 1.3. Unidades, escala, precisión y ca…"
+    A --> S4["1.4. Entrada, salida y visualización como diagnóstico"]
+    click S4 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#1-4-entrada-salida-y-visualizacion-como-diagnostico" "Ir a 1.4. Entrada, salida y visualización…"
+    A --> S5["1.5. De la medida discreta a la geometría"]
+    click S5 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#1-5-de-la-medida-discreta-a-la-geometria" "Ir a 1.5. De la medida discreta a la geome…"
+```
+
+
+Una imagen conserva una estructura de rejilla: el píxel \((u,v)\) tiene vecinos definidos por su posición en la matriz. Una nube de puntos, en cambio, suele representarse como un conjunto de muestras \(\{\mathbf p_i\}\) en \(\mathbb R^3\) sin conectividad explícita. Dos elementos consecutivos del vector pueden estar alejados en el espacio y dos puntos geométricamente próximos pueden ocupar posiciones arbitrarias en memoria. Esta diferencia obliga a construir vecindarios y estructuras espaciales antes de aplicar muchas operaciones que en imagen parecen inmediatas.
+
+El carácter discreto de la nube también cambia la forma de interpretar una superficie. Una pared no aparece como un plano continuo, sino como miles de muestras ruidosas con densidad variable, huecos y posibles outliers. Cualquier estimación de normal, curvatura, correspondencia o superficie depende de **qué escala local** se utilice para interpretar esas muestras.
+
+
+<a id="1-1-que-representa-una-nube-de-puntos"></a>
 
 ## 1.1. Qué representa una nube de puntos
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["1.1. Qué representa una nube de puntos"]
+    A --> I1["1.1.1. Posición no equivale a superficie"]
+    A --> I2["1.1.2. Atributos asociados"]
+    A --> I3["1.1.3. Nube organizada y no organizada"]
+    A --> I4["1.1.4. Densidad y muestreo"]
+    A --> I5["Implementación práctica prevista — inspección de una…"]
+```
+
 
 ### 1.1.1. Posición no equivale a superficie
 
@@ -255,9 +288,30 @@ El ejemplo deberá:
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="1-2-datos-modelos"></a>
+
+### 📝 Mini resumen
+
+- Una nube básica contiene posiciones: Estas coordenadas solo tienen significado si se conoce: Una nube sin estos metadatos puede visualizarse y parecer razonable, pero no es suficiente para una pipeline reproducible.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [1.2. Datos, atributos y modelos de Open3D](#1-2-datos-atributos-y-modelos-de-open3d).
+
+<a id="1-2-datos-atributos-y-modelos-de-open3d"></a>
 
 ## 1.2. Datos, atributos y modelos de Open3D
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["1.2. Datos, atributos y modelos de Open3D"]
+    A --> I1["1.2.1. API geométrica clásica"]
+    A --> I2["1.2.2. Tensor API"]
+    A --> I3["1.2.3. Nube, malla, voxel y volumen"]
+    A --> I4["1.2.4. Copias, referencias y mutabilidad"]
+```
+
 
 ### 1.2.1. API geométrica clásica
 
@@ -308,9 +362,30 @@ En Python conviene distinguir entre:
 
 En C++ la propiedad y duración de los objetos importa todavía más. Estos detalles pertenecen al lenguaje y se explicarán en la wiki de Programación; aquí se documentará únicamente qué objeto geométrico representa cada estado de la pipeline.
 
-<a id="1-3-unidades-calidad"></a>
+
+### 📝 Mini resumen
+
+- La API histórica de Open3D utiliza objetos como: Es una interfaz muy cómoda para aprendizaje, visualización y gran parte de los algoritmos geométricos.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [1.3. Unidades, escala, precisión y calidad de la medida](#1-3-unidades-escala-precision-y-calidad-de-la-medida).
+
+<a id="1-3-unidades-escala-precision-y-calidad-de-la-medida"></a>
 
 ## 1.3. Unidades, escala, precisión y calidad de la medida
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["1.3. Unidades, escala, precisión y calidad de la medi…"]
+    A --> I1["1.3.1. La escala es parte del dato"]
+    A --> I2["1.3.2. Precisión numérica frente a precisión física"]
+    A --> I3["1.3.3. Rango dinámico de profundidad"]
+    A --> I4["1.3.4. Condicionamiento geométrico"]
+```
+
 
 ### 1.3.1. La escala es parte del dato
 
@@ -357,9 +432,30 @@ y registrar cuántas muestras se descartan.
 
 Una nube puede tener muchos puntos y aun así aportar poca información para una transformación. Una pared perfectamente plana restringe bien el movimiento normal al plano, pero ofrece información limitada para determinados movimientos tangenciales o rotaciones según la configuración. La geometría, no solo el número de puntos, determina la observabilidad.
 
-<a id="1-4-io-visualizacion"></a>
+
+### 📝 Mini resumen
+
+- Open3D no impone una unidad.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [1.4. Entrada, salida y visualización como diagnóstico](#1-4-entrada-salida-y-visualizacion-como-diagnostico).
+
+<a id="1-4-entrada-salida-y-visualizacion-como-diagnostico"></a>
 
 ## 1.4. Entrada, salida y visualización como diagnóstico
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["1.4. Entrada, salida y visualización como diagnóstico"]
+    A --> I1["1.4.1. Formatos"]
+    A --> I2["1.4.2. Visualizar no valida"]
+    A --> I3["1.4.3. Reproducibilidad de la cámara de visualización"]
+    A --> I4["Implementación práctica prevista — I/O y visualizador…"]
+```
+
 
 ### 1.4.1. Formatos
 
@@ -424,9 +520,29 @@ El ejemplo deberá:
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="1-5-medida-geometria"></a>
+
+### 📝 Mini resumen
+
+- Los formatos más frecuentes no son intercambiables sin pérdida: Antes de convertir debe comprobarse qué metadatos desaparecerán.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [1.5. De la medida discreta a la geometría](#1-5-de-la-medida-discreta-a-la-geometria).
+
+<a id="1-5-de-la-medida-discreta-a-la-geometria"></a>
 
 ## 1.5. De la medida discreta a la geometría
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["1.5. De la medida discreta a la geometría"]
+    A --> I1["1.5.1. Una superficie es una hipótesis local"]
+    A --> I2["1.5.2. Escala de análisis"]
+    A --> I3["1.5.3. Pipeline geométrica como secuencia de hipótesis"]
+```
+
 
 ### 1.5.1. Una superficie es una hipótesis local
 
@@ -473,25 +589,73 @@ Cambiar el orden puede modificar el significado del dato. Por ejemplo, estimar n
 
 ---
 
-<a id="2-adquisicion-3d"></a>
+
+### 📝 Mini resumen
+
+- Cuando se estima una normal o una curvatura se está suponiendo que un conjunto de muestras proviene de una superficie local suficientemente regular.
+
+
+## 📝 Mini resumen del apartado 1
+
+- **1.1. Qué representa una nube de puntos**
+- **1.2. Datos, atributos y modelos de Open3D**
+- **1.3. Unidades, escala, precisión y calidad de la medida**
+- **1.4. Entrada, salida y visualización como diagnóstico**
+- **1.5. De la medida discreta a la geometría**
+
+<a id="2-adquisicion-3d-profundidad-rgb-d-y-lidar"></a>
 
 # 2. Adquisición 3D: profundidad, RGB-D y LiDAR
 
-Open3D suele recibir datos ya capturados, pero interpretar correctamente esos datos exige entender cómo se generaron. Una “profundidad” puede representar distancia axial \(Z\), rango a lo largo del rayo, disparidad convertida a profundidad o una medida de ToF. El nombre del fichero no es suficiente: debe conocerse el modelo.
-
-La teoría completa de calibración y formación de imagen se desarrolla en [[OpenCV]]. Aquí se utiliza para reconstruir puntos 3D y para mantener coherencia entre frames.
-
-## Bibliografía y enlaces de interés
-
+## 📚 Bibliografía y enlaces de interés
 - [Open3D — RGB-D images](https://www.open3d.org/docs/release/tutorial/geometry/rgbd_image.html) — creación y tratamiento de RGBDImage.
 - [Open3D — Point Cloud](https://www.open3d.org/docs/release/tutorial/geometry/pointcloud.html) — operaciones fundamentales sobre nubes.
 - [TUM RGB-D Dataset](https://cvg.cit.tum.de/data/datasets/rgbd-dataset) — secuencias RGB-D con trayectorias de referencia.
 - [Intel RealSense documentation](https://dev.intelrealsense.com/docs) — ejemplo de sensor RGB-D real.
 - [KITTI Vision Benchmark](https://www.cvlibs.net/datasets/kitti/) — referencia para cámaras y LiDAR en conducción.
 
-<a id="2-1-imagen-profundidad"></a>
+
+## 🧠 Mapa del apartado 2
+
+```mermaid
+flowchart LR
+    A["2. Adquisición 3D: profundidad, RGB-D y LiDAR"]
+    A --> S1["2.1. Qué significa una imagen de profundidad"]
+    click S1 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#2-1-que-significa-una-imagen-de-profundidad" "Ir a 2.1. Qué significa una imagen de prof…"
+    A --> S2["2.2. De RGB-D a nube de puntos"]
+    click S2 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#2-2-de-rgb-d-a-nube-de-puntos" "Ir a 2.2. De RGB-D a nube de puntos"
+    A --> S3["2.3. Sincronización, registro RGB-depth y datos invál…"]
+    click S3 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#2-3-sincronizacion-registro-rgb-depth-y-datos-invalidos" "Ir a 2.3. Sincronización, registro RGB-dep…"
+    A --> S4["2.4. Frames, extrínsecos y transformación a un sistem…"]
+    click S4 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#2-4-frames-extrinsecos-y-transformacion-a-un-sistema-comun" "Ir a 2.4. Frames, extrínsecos y transforma…"
+    A --> S5["2.5. Nubes procedentes de LiDAR"]
+    click S5 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#2-5-nubes-procedentes-de-lidar" "Ir a 2.5. Nubes procedentes de LiDAR"
+    A --> S6["2.6. Sensores simulados y adquisición reproducible"]
+    click S6 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#2-6-sensores-simulados-y-adquisicion-reproducible" "Ir a 2.6. Sensores simulados y adquisición…"
+```
+
+
+Open3D suele recibir datos ya capturados, pero interpretar correctamente esos datos exige entender cómo se generaron. Una “profundidad” puede representar distancia axial \(Z\), rango a lo largo del rayo, disparidad convertida a profundidad o una medida de ToF. El nombre del fichero no es suficiente: debe conocerse el modelo.
+
+La teoría completa de calibración y formación de imagen se desarrolla en [[OpenCV]]. Aquí se utiliza para reconstruir puntos 3D y para mantener coherencia entre frames.
+
+
+<a id="2-1-que-significa-una-imagen-de-profundidad"></a>
 
 ## 2.1. Qué significa una imagen de profundidad
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["2.1. Qué significa una imagen de profundidad"]
+    A --> I1["2.1.1. Profundidad axial"]
+    A --> I2["2.1.2. Range a lo largo del rayo"]
+    A --> I3["2.1.3. Escala y codificación"]
+    A --> I4["2.1.4. Píxeles inválidos"]
+    A --> I5["Implementación práctica prevista — comparación entre…"]
+```
+
 
 ### 2.1.1. Profundidad axial
 
@@ -575,9 +739,31 @@ El ejemplo deberá:
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="2-2-rgbd-nube"></a>
+
+### 📝 Mini resumen
+
+- En el modelo pinhole, una reconstrucción habitual utiliza \(Z\) como coordenada a lo largo del eje óptico.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [2.2. De RGB-D a nube de puntos](#2-2-de-rgb-d-a-nube-de-puntos).
+
+<a id="2-2-de-rgb-d-a-nube-de-puntos"></a>
 
 ## 2.2. De RGB-D a nube de puntos
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["2.2. De RGB-D a nube de puntos"]
+    A --> I1["2.2.1. Intrínsecos"]
+    A --> I2["2.2.2. Asociación de color"]
+    A --> I3["2.2.3. Creación de RGBDImage"]
+    A --> I4["2.2.4. Doble representación"]
+    A --> I5["Implementación práctica prevista — RGB-D → PointCloud…"]
+```
+
 
 ### 2.2.1. Intrínsecos
 
@@ -659,9 +845,30 @@ Un vídeo corto recorrerá la nube y mostrará de forma sincronizada el píxel s
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="2-3-sincronizacion"></a>
+
+### 📝 Mini resumen
+
+- Para convertir depth a 3D se necesita la matriz intrínseca.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [2.3. Sincronización, registro RGB-depth y datos inválidos](#2-3-sincronizacion-registro-rgb-depth-y-datos-invalidos).
+
+<a id="2-3-sincronizacion-registro-rgb-depth-y-datos-invalidos"></a>
 
 ## 2.3. Sincronización, registro RGB-depth y datos inválidos
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["2.3. Sincronización, registro RGB-depth y datos invál…"]
+    A --> I1["2.3.1. Sincronización temporal"]
+    A --> I2["2.3.2. Registro geométrico entre sensores"]
+    A --> I3["2.3.3. Oclusiones"]
+    A --> I4["2.3.4. Hole filling y filtros"]
+```
+
 
 ### 2.3.1. Sincronización temporal
 
@@ -691,9 +898,31 @@ Rellenar huecos puede mejorar una visualización, pero también inventa geometr�
 - datos interpolados;
 - datos descartados.
 
-<a id="2-4-frames-transformaciones"></a>
+
+### 📝 Mini resumen
+
+- En una escena dinámica, asociar color de \(t1\) con profundidad de \(t2\) puede crear “fantasmas” aunque cada sensor esté perfectamente calibrado.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [2.4. Frames, extrínsecos y transformación a un sistema común](#2-4-frames-extrinsecos-y-transformacion-a-un-sistema-comun).
+
+<a id="2-4-frames-extrinsecos-y-transformacion-a-un-sistema-comun"></a>
 
 ## 2.4. Frames, extrínsecos y transformación a un sistema común
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["2.4. Frames, extrínsecos y transformación a un sistem…"]
+    A --> I1["2.4.1. Frame del sensor y frame global"]
+    A --> I2["2.4.2. Transformar normales"]
+    A --> I3["2.4.3. Composición"]
+    A --> I4["2.4.4. Convenciones de ejes"]
+    A --> I5["Implementación práctica prevista — frames y composici…"]
+```
+
 
 ### 2.4.1. Frame del sensor y frame global
 
@@ -779,9 +1008,30 @@ El ejemplo deberá:
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="2-5-lidar"></a>
+
+### 📝 Mini resumen
+
+- Cada captura nace en un frame local.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [2.5. Nubes procedentes de LiDAR](#2-5-nubes-procedentes-de-lidar).
+
+<a id="2-5-nubes-procedentes-de-lidar"></a>
 
 ## 2.5. Nubes procedentes de LiDAR
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["2.5. Nubes procedentes de LiDAR"]
+    A --> I1["2.5.1. Medida angular"]
+    A --> I2["2.5.2. Motion distortion"]
+    A --> I3["2.5.3. Intensidad"]
+    A --> I4["2.5.4. Ground removal y geometría urbana"]
+```
+
 
 ### 2.5.1. Medida angular
 
@@ -810,9 +1060,27 @@ La intensidad no equivale directamente a color ni a una propiedad material pura.
 
 En robótica móvil, segmentar el suelo cambia drásticamente la distribución de la nube. Un único plano RANSAC puede funcionar en superficies aproximadamente planas, pero fallar en rampas, bordillos o terrenos irregulares.
 
-<a id="2-6-simulacion"></a>
+
+### 📝 Mini resumen
+
+- Un LiDAR 3D mide distancias en direcciones discretas.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [2.6. Sensores simulados y adquisición reproducible](#2-6-sensores-simulados-y-adquisicion-reproducible).
+
+<a id="2-6-sensores-simulados-y-adquisicion-reproducible"></a>
 
 ## 2.6. Sensores simulados y adquisición reproducible
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["2.6. Sensores simulados y adquisición reproducible"]
+    A --> I1["Implementación práctica prevista — sensor RGB-D/LiDAR…"]
+```
+
 
 Gazebo puede proporcionar cámaras RGB, depth y sensores LiDAR en un mundo controlado. En los ejemplos futuros se permitirá utilizar ROS 2 como transporte de datos, pero **esta wiki no explicará ROS 2**: la explicación comenzará cuando los datos de percepción ya estén disponibles.
 
@@ -865,9 +1133,49 @@ Se grabará un recorrido del sensor en el mundo y una visualización simultánea
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
 ---
-<a id="3-geometria-local"></a>
+
+
+### 📝 Mini resumen
+
+- Gazebo puede proporcionar cámaras RGB, depth y sensores LiDAR en un mundo controlado.
+
+
+## 📝 Mini resumen del apartado 2
+
+- **2.1. Qué significa una imagen de profundidad**
+- **2.2. De RGB-D a nube de puntos**
+- **2.3. Sincronización, registro RGB-depth y datos inválidos**
+- **2.4. Frames, extrínsecos y transformación a un sistema común**
+- **2.5. Nubes procedentes de LiDAR**
+- **2.6. Sensores simulados y adquisición reproducible**
+
+<a id="3-estructuras-espaciales-y-geometria-local"></a>
 
 # 3. Estructuras espaciales y geometría local
+
+## 📚 Bibliografía y enlaces de interés
+- [Open3D documentation](https://www.open3d.org/docs/latest/) — Documentación oficial de geometría, pipelines y API.
+- [Open3D pipelines](https://www.open3d.org/docs/latest/tutorial/pipelines/index.html) — Tutoriales oficiales de registro, odometría, pose graphs e integración RGB-D.
+- [Repositorio Vision-por-Computador — Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/Open3D) — Implementaciones Python/C++ asociadas a la hoja.
+
+
+## 🧠 Mapa del apartado 3
+
+```mermaid
+flowchart LR
+    A["3. Estructuras espaciales y geometría local"]
+    A --> S1["3.1. Vecindarios, KD-tree, voxel grid y octree"]
+    click S1 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#3-1-vecindarios-kd-tree-voxel-grid-y-octree" "Ir a 3.1. Vecindarios, KD-tree, voxel grid…"
+    A --> S2["3.2. Estimación y orientación de normales"]
+    click S2 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#3-2-estimacion-y-orientacion-de-normales" "Ir a 3.2. Estimación y orientación de norm…"
+    A --> S3["3.3. Covarianza local, curvatura y saliencia geométri…"]
+    click S3 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#3-3-covarianza-local-curvatura-y-saliencia-geometrica" "Ir a 3.3. Covarianza local, curvatura y sa…"
+    A --> S4["3.4. Distancias, cajas envolventes y convex hull"]
+    click S4 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#3-4-distancias-cajas-envolventes-y-convex-hull" "Ir a 3.4. Distancias, cajas envolventes y…"
+    A --> S5["3.5. Visibilidad y hidden point removal"]
+    click S5 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#3-5-visibilidad-y-hidden-point-removal" "Ir a 3.5. Visibilidad y hidden point remov…"
+```
+
 
 La mayor parte de la geometría 3D se construye a partir de relaciones locales: vecinos cercanos, planos tangentes, normales, densidad y distancias. Una búsqueda exhaustiva entre \(N\) puntos puede ser demasiado costosa, por lo que se utilizan estructuras espaciales y discretizaciones.
 
@@ -876,16 +1184,31 @@ La pregunta fundamental es siempre doble:
 1. ¿cómo busco vecinos de forma eficiente?
 2. ¿qué escala física debe tener ese vecindario?
 
-## Bibliografía y enlaces de interés
 
+## 📚 Bibliografía y enlaces de interés
 - [Open3D — KDTree](https://www.open3d.org/docs/release/tutorial/geometry/kdtree.html) — búsquedas de vecinos.
 - [Open3D — Point Cloud](https://www.open3d.org/docs/release/tutorial/geometry/pointcloud.html) — normales, distancias, clustering, planos y visibilidad.
 - [Open3D — Voxelization](https://www.open3d.org/docs/release/tutorial/geometry/voxelization.html) — representación voxel.
 - [Hoppe et al. — *Surface Reconstruction from Unorganized Points*](https://hhoppe.com/recon.pdf) — referencia clásica para normales y superficie.
 
-<a id="3-1-vecindarios"></a>
+<a id="3-1-vecindarios-kd-tree-voxel-grid-y-octree"></a>
 
 ## 3.1. Vecindarios, KD-tree, voxel grid y octree
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["3.1. Vecindarios, KD-tree, voxel grid y octree"]
+    A --> I1["3.1.1. k-nearest neighbors"]
+    A --> I2["3.1.2. Radius search"]
+    A --> I3["3.1.3. Búsqueda híbrida"]
+    A --> I4["3.1.4. KD-tree"]
+    A --> I5["3.1.5. Voxel grid"]
+    A --> I6["3.1.6. Octree"]
+    A --> I7["Implementación práctica prevista — comparación de est…"]
+```
+
 
 ### 3.1.1. k-nearest neighbors
 
@@ -968,9 +1291,31 @@ El ejemplo deberá:
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="3-2-normales-curvatura"></a>
+
+### 📝 Mini resumen
+
+- Para un punto \(\mathbf p\), k-NN devuelve los \(k\) puntos más próximos.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [3.2. Estimación y orientación de normales](#3-2-estimacion-y-orientacion-de-normales).
+
+<a id="3-2-estimacion-y-orientacion-de-normales"></a>
 
 ## 3.2. Estimación y orientación de normales
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["3.2. Estimación y orientación de normales"]
+    A --> I1["3.2.1. Plano tangente mediante PCA"]
+    A --> I2["3.2.2. Interpretación de autovalores"]
+    A --> I3["3.2.3. Ambigüedad de signo"]
+    A --> I4["3.2.4. Radio pequeño y grande"]
+    A --> I5["Implementación práctica prevista — normales, orientac…"]
+```
+
 
 ### 3.2.1. Plano tangente mediante PCA
 
@@ -1071,9 +1416,30 @@ El ejemplo deberá:
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="3-3-covarianza-curvatura"></a>
+
+### 📝 Mini resumen
+
+- Dado un vecindario \(\{\mathbf pi\}\), se calcula el centroide: y la matriz de covarianza: Si los puntos proceden de una superficie aproximadamente plana, el autovector asociado al menor autovalor indica la dirección…
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [3.3. Covarianza local, curvatura y saliencia geométrica](#3-3-covarianza-local-curvatura-y-saliencia-geometrica).
+
+<a id="3-3-covarianza-local-curvatura-y-saliencia-geometrica"></a>
 
 ## 3.3. Covarianza local, curvatura y saliencia geométrica
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["3.3. Covarianza local, curvatura y saliencia geométri…"]
+    A --> I1["3.3.1. Medidas derivadas de autovalores"]
+    A --> I2["3.3.2. Bordes y esquinas 3D"]
+    A --> I3["3.3.3. Saliencia"]
+    A --> I4["3.3.4. Multiescala"]
+```
+
 
 ### 3.3.1. Medidas derivadas de autovalores
 
@@ -1107,9 +1473,30 @@ Calcular medidas en varios radios permite distinguir:
 
 Esta idea reaparece en ISS y en pipelines coarse-to-fine.
 
-<a id="3-4-distancias-bounding"></a>
+
+### 📝 Mini resumen
+
+- Una estimación sencilla de cambio de superficie puede construirse como: No es una “curvatura exacta” de la superficie continua, pero sirve como indicador local dependiente de escala.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [3.4. Distancias, cajas envolventes y convex hull](#3-4-distancias-cajas-envolventes-y-convex-hull).
+
+<a id="3-4-distancias-cajas-envolventes-y-convex-hull"></a>
 
 ## 3.4. Distancias, cajas envolventes y convex hull
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["3.4. Distancias, cajas envolventes y convex hull"]
+    A --> I1["3.4.1. Distancia nube-nube"]
+    A --> I2["3.4.2. Axis-Aligned Bounding Box"]
+    A --> I3["3.4.3. Oriented Bounding Box"]
+    A --> I4["3.4.4. Convex hull"]
+```
+
 
 ### 3.4.1. Distancia nube-nube
 
@@ -1144,9 +1531,21 @@ El convex hull es el menor conjunto convexo que contiene los puntos. Resume envo
 - preprocesado;
 - análisis de visibilidad.
 
-<a id="3-5-visibilidad"></a>
+
+### 📝 Mini resumen
+
+- La distancia de cada punto de una nube a su vecino más cercano en otra es útil como diagnóstico, pero no es simétrica salvo que se calcule en ambos sentidos.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [3.5. Visibilidad y hidden point removal](#3-5-visibilidad-y-hidden-point-removal).
+
+<a id="3-5-visibilidad-y-hidden-point-removal"></a>
 
 ## 3.5. Visibilidad y hidden point removal
+
+
+
 
 Una nube no contiene automáticamente información de oclusión. Al visualizar todos los puntos desde un punto de vista, las muestras traseras pueden verse “a través” de huecos.
 
@@ -1160,22 +1559,70 @@ La visibilidad real en un sensor también depende de resolución, superficie y d
 
 ---
 
-<a id="4-limpieza-segmentacion"></a>
+
+### 📝 Mini resumen
+
+- Una nube no contiene automáticamente información de oclusión.
+
+
+## 📝 Mini resumen del apartado 3
+
+- **3.1. Vecindarios, KD-tree, voxel grid y octree**
+- **3.2. Estimación y orientación de normales**
+- **3.3. Covarianza local, curvatura y saliencia geométrica**
+- **3.4. Distancias, cajas envolventes y convex hull**
+- **3.5. Visibilidad y hidden point removal**
+
+<a id="4-limpieza-submuestreo-y-segmentacion-geometrica"></a>
 
 # 4. Limpieza, submuestreo y segmentación geométrica
 
-Preprocesar una nube no consiste en “limpiarla hasta que se vea bien”. Cada operación elimina o agrupa medidas y por tanto cambia la geometría disponible. El objetivo es aumentar la relación entre información útil y coste sin ocultar errores del sensor.
-
-## Bibliografía y enlaces de interés
-
+## 📚 Bibliografía y enlaces de interés
 - [Open3D — Point cloud outlier removal](https://www.open3d.org/docs/release/tutorial/geometry/pointcloud_outlier_removal.html).
 - [Open3D — Point cloud operations](https://www.open3d.org/docs/release/tutorial/geometry/pointcloud.html) — voxel downsampling, DBSCAN, planos y planar patches.
 - [Fischler & Bolles — RANSAC](https://dl.acm.org/doi/10.1145/358669.358692) — formulación original del estimador robusto.
 - [Ester et al. — DBSCAN](https://www.aaai.org/Papers/KDD/1996/KDD96-037.pdf) — clustering basado en densidad.
 
-<a id="4-1-muestreo"></a>
+
+## 🧠 Mapa del apartado 4
+
+```mermaid
+flowchart LR
+    A["4. Limpieza, submuestreo y segmentación geométrica"]
+    A --> S1["4.1. Submuestreo y elección de la escala de trabajo"]
+    click S1 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#4-1-submuestreo-y-eleccion-de-la-escala-de-trabajo" "Ir a 4.1. Submuestreo y elección de la esc…"
+    A --> S2["4.2. Eliminación estadística y radial de outliers"]
+    click S2 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#4-2-eliminacion-estadistica-y-radial-de-outliers" "Ir a 4.2. Eliminación estadística y radial…"
+    A --> S3["4.3. Segmentación de planos con RANSAC"]
+    click S3 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#4-3-segmentacion-de-planos-con-ransac" "Ir a 4.3. Segmentación de planos con RANSAC"
+    A --> S4["4.4. Parches planares y clustering DBSCAN"]
+    click S4 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#4-4-parches-planares-y-clustering-dbscan" "Ir a 4.4. Parches planares y clustering DB…"
+    A --> S5["4.5. ROI, selección y organización de una nube"]
+    click S5 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#4-5-roi-seleccion-y-organizacion-de-una-nube" "Ir a 4.5. ROI, selección y organización de…"
+    A --> S6["4.6. Diseño de un preprocesado 3D"]
+    click S6 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#4-6-diseno-de-un-preprocesado-3d" "Ir a 4.6. Diseño de un preprocesado 3D"
+```
+
+
+Preprocesar una nube no consiste en “limpiarla hasta que se vea bien”. Cada operación elimina o agrupa medidas y por tanto cambia la geometría disponible. El objetivo es aumentar la relación entre información útil y coste sin ocultar errores del sensor.
+
+
+<a id="4-1-submuestreo-y-eleccion-de-la-escala-de-trabajo"></a>
 
 ## 4.1. Submuestreo y elección de la escala de trabajo
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["4.1. Submuestreo y elección de la escala de trabajo"]
+    A --> I1["4.1.1. Voxel downsampling"]
+    A --> I2["4.1.2. Uniform downsampling"]
+    A --> I3["4.1.3. Random sampling"]
+    A --> I4["4.1.4. Voxel size como parámetro maestro"]
+    A --> I5["Implementación práctica prevista — comparación de sub…"]
+```
+
 
 ### 4.1.1. Voxel downsampling
 
@@ -1242,9 +1689,31 @@ El ejemplo deberá:
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="4-2-outliers"></a>
+
+### 📝 Mini resumen
+
+- El espacio se divide en vóxeles de lado \(v\).
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [4.2. Eliminación estadística y radial de outliers](#4-2-eliminacion-estadistica-y-radial-de-outliers).
+
+<a id="4-2-eliminacion-estadistica-y-radial-de-outliers"></a>
 
 ## 4.2. Eliminación estadística y radial de outliers
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["4.2. Eliminación estadística y radial de outliers"]
+    A --> I1["4.2.1. Statistical Outlier Removal"]
+    A --> I2["4.2.2. Radius Outlier Removal"]
+    A --> I3["4.2.3. No borrar antes de diagnosticar"]
+    A --> I4["4.2.4. Filtros encadenados"]
+    A --> I5["Implementación práctica prevista — outliers con ruido…"]
+```
+
 
 ### 4.2.1. Statistical Outlier Removal
 
@@ -1315,9 +1784,30 @@ El ejemplo deberá:
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="4-3-ransac-planos"></a>
+
+### 📝 Mini resumen
+
+- Para cada punto se estima una distancia media a vecinos.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [4.3. Segmentación de planos con RANSAC](#4-3-segmentacion-de-planos-con-ransac).
+
+<a id="4-3-segmentacion-de-planos-con-ransac"></a>
 
 ## 4.3. Segmentación de planos con RANSAC
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["4.3. Segmentación de planos con RANSAC"]
+    A --> I1["4.3.1. Modelo"]
+    A --> I2["4.3.2. Umbral de distancia"]
+    A --> I3["4.3.3. Iteraciones y probabilidad"]
+    A --> I4["4.3.4. Segmentación iterativa"]
+```
+
 
 ### 4.3.1. Modelo
 
@@ -1372,9 +1862,30 @@ encontrar plano dominante
 
 El orden importa: superficies grandes tienden a aparecer primero.
 
-<a id="4-4-parches-dbscan"></a>
+
+### 📝 Mini resumen
+
+- Un plano se expresa como: con normal: RANSAC selecciona subconjuntos mínimos, estima un modelo y cuenta inliers según un umbral de distancia.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [4.4. Parches planares y clustering DBSCAN](#4-4-parches-planares-y-clustering-dbscan).
+
+<a id="4-4-parches-planares-y-clustering-dbscan"></a>
 
 ## 4.4. Parches planares y clustering DBSCAN
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["4.4. Parches planares y clustering DBSCAN"]
+    A --> I1["4.4.1. Planar patches"]
+    A --> I2["4.4.2. DBSCAN"]
+    A --> I3["4.4.3. Segmentación no es reconocimiento"]
+    A --> I4["Implementación práctica prevista — planos, objetos y…"]
+```
+
 
 ### 4.4.1. Planar patches
 
@@ -1441,9 +1952,28 @@ Un vídeo permitirá variar el umbral RANSAC y `eps` para observar fusiones y fr
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="4-5-roi-seleccion"></a>
+
+### 📝 Mini resumen
+
+- Detectar múltiples parches localmente planos permite describir paredes, mesas o fachadas sin depender solo del plano global dominante.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [4.5. ROI, selección y organización de una nube](#4-5-roi-seleccion-y-organizacion-de-una-nube).
+
+<a id="4-5-roi-seleccion-y-organizacion-de-una-nube"></a>
 
 ## 4.5. ROI, selección y organización de una nube
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["4.5. ROI, selección y organización de una nube"]
+    A --> I1["4.5.1. Índices frente a copias"]
+    A --> I2["4.5.2. Crop en frame correcto"]
+```
+
 
 Antes de un algoritmo costoso conviene limitar el espacio de interés. Una ROI 3D puede definirse mediante:
 
@@ -1464,9 +1994,21 @@ Muchas funciones devuelven índices de inliers. Conservarlos permite relacionar 
 
 Una caja definida en mundo y una nube en sensor no pueden compararse directamente. Deben expresarse en el mismo frame.
 
-<a id="4-6-preprocesado"></a>
+
+### 📝 Mini resumen
+
+- Antes de un algoritmo costoso conviene limitar el espacio de interés.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [4.6. Diseño de un preprocesado 3D](#4-6-diseno-de-un-preprocesado-3d).
+
+<a id="4-6-diseno-de-un-preprocesado-3d"></a>
 
 ## 4.6. Diseño de un preprocesado 3D
+
+
+
 
 Un pipeline razonable no empieza eligiendo filtros, sino respondiendo:
 
@@ -1491,22 +2033,66 @@ pero no es una receta universal. Para reconstrucción fina quizá se conserve un
 
 ---
 
-<a id="5-features-3d"></a>
+
+### 📝 Mini resumen
+
+- Un pipeline razonable no empieza eligiendo filtros, sino respondiendo: 1.
+
+
+## 📝 Mini resumen del apartado 4
+
+- **4.1. Submuestreo y elección de la escala de trabajo**
+- **4.2. Eliminación estadística y radial de outliers**
+- **4.3. Segmentación de planos con RANSAC**
+- **4.4. Parches planares y clustering DBSCAN**
+- **4.5. ROI, selección y organización de una nube**
+- **4.6. Diseño de un preprocesado 3D**
+
+<a id="5-keypoints-y-descriptores-geometricos-3d"></a>
 
 # 5. Keypoints y descriptores geométricos 3D
 
-En registro global no se conoce todavía la transformación. Se necesitan elementos locales que puedan compararse entre source y target pese al cambio de pose. Los descriptores 3D intentan resumir geometría local de forma suficientemente distintiva.
-
-## Bibliografía y enlaces de interés
-
+## 📚 Bibliografía y enlaces de interés
 - [Open3D — Global registration](https://www.open3d.org/docs/release/tutorial/pipelines/global_registration.html) — pipeline FPFH + RANSAC/FGR.
 - [Rusu, Blodow & Beetz — Fast Point Feature Histograms](https://www.researchgate.net/publication/224347624_Fast_Point_Feature_Histograms_FPFH_for_3D_registration) — FPFH.
 - [Zhong — Intrinsic Shape Signatures](https://ieeexplore.ieee.org/document/5457637) — ISS keypoints.
 - [PCL Feature overview](https://pointclouds.org/documentation/tutorials/how_features_work.html) — intuición geométrica complementaria.
 
-<a id="5-1-iss"></a>
+
+## 🧠 Mapa del apartado 5
+
+```mermaid
+flowchart LR
+    A["5. Keypoints y descriptores geométricos 3D"]
+    A --> S1["5.1. Puntos de interés 3D e ISS"]
+    click S1 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#5-1-puntos-de-interes-3d-e-iss" "Ir a 5.1. Puntos de interés 3D e ISS"
+    A --> S2["5.2. PFH y FPFH"]
+    click S2 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#5-2-pfh-y-fpfh" "Ir a 5.2. PFH y FPFH"
+    A --> S3["5.3. Correspondencias en espacio de descriptor"]
+    click S3 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#5-3-correspondencias-en-espacio-de-descriptor" "Ir a 5.3. Correspondencias en espacio de d…"
+    A --> S4["5.4. Consistencia geométrica y rechazo de asociacione…"]
+    click S4 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#5-4-consistencia-geometrica-y-rechazo-de-asociaciones-falsas" "Ir a 5.4. Consistencia geométrica y rechaz…"
+    A --> S5["5.5. Degeneraciones, simetrías y elección de escala"]
+    click S5 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#5-5-degeneraciones-simetrias-y-eleccion-de-escala" "Ir a 5.5. Degeneraciones, simetrías y elec…"
+```
+
+
+En registro global no se conoce todavía la transformación. Se necesitan elementos locales que puedan compararse entre source y target pese al cambio de pose. Los descriptores 3D intentan resumir geometría local de forma suficientemente distintiva.
+
+
+<a id="5-1-puntos-de-interes-3d-e-iss"></a>
 
 ## 5.1. Puntos de interés 3D e ISS
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["5.1. Puntos de interés 3D e ISS"]
+    A --> I1["5.1.1. Repetibilidad"]
+    A --> I2["5.1.2. Keypoint y descriptor son problemas distintos"]
+```
+
 
 Un keypoint reduce el conjunto de posiciones en las que se calculan descriptores y busca regiones repetibles. En 3D la “esquina” depende de distribución espacial y escala.
 
@@ -1525,9 +2111,31 @@ Un buen detector debe seleccionar posiciones similares cuando:
 
 El detector decide **dónde** describir. El descriptor decide **cómo** representar ese entorno. FPFH puede calcularse densamente o sobre puntos seleccionados según la pipeline.
 
-<a id="5-2-fpfh"></a>
+
+### 📝 Mini resumen
+
+- Un keypoint reduce el conjunto de posiciones en las que se calculan descriptores y busca regiones repetibles.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [5.2. PFH y FPFH](#5-2-pfh-y-fpfh).
+
+<a id="5-2-pfh-y-fpfh"></a>
 
 ## 5.2. PFH y FPFH
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["5.2. PFH y FPFH"]
+    A --> I1["5.2.1. Geometría de pares"]
+    A --> I2["5.2.2. Coste de PFH"]
+    A --> I3["5.2.3. Dependencia de normales"]
+    A --> I4["5.2.4. Dimensión y distancia"]
+    A --> I5["Implementación práctica prevista — ISS + FPFH y visua…"]
+```
+
 
 ### 5.2.1. Geometría de pares
 
@@ -1589,9 +2197,29 @@ El ejemplo deberá:
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="5-3-correspondencias"></a>
+
+### 📝 Mini resumen
+
+- PFH describe relaciones angulares entre normales de pares de puntos de un vecindario.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [5.3. Correspondencias en espacio de descriptor](#5-3-correspondencias-en-espacio-de-descriptor).
+
+<a id="5-3-correspondencias-en-espacio-de-descriptor"></a>
 
 ## 5.3. Correspondencias en espacio de descriptor
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["5.3. Correspondencias en espacio de descriptor"]
+    A --> I1["5.3.1. Nearest neighbor y mutual check"]
+    A --> I2["5.3.2. Ratio y ambigüedad"]
+    A --> I3["5.3.3. Correspondencias sparse y dense"]
+```
+
 
 Para cada descriptor source puede buscarse el vecino más próximo en target. Una correspondencia candidata es:
 
@@ -1613,9 +2241,21 @@ La idea del ratio test puede trasladarse conceptualmente: si el mejor y el segun
 
 El registro global puede trabajar con puntos reducidos y features. El refinamiento local después utiliza correspondencias geométricas densas. Separar ambas etapas reduce coste.
 
-<a id="5-4-consistencia"></a>
+
+### 📝 Mini resumen
+
+- Para cada descriptor source puede buscarse el vecino más próximo en target.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [5.4. Consistencia geométrica y rechazo de asociaciones falsas](#5-4-consistencia-geometrica-y-rechazo-de-asociaciones-falsas).
+
+<a id="5-4-consistencia-geometrica-y-rechazo-de-asociaciones-falsas"></a>
 
 ## 5.4. Consistencia geométrica y rechazo de asociaciones falsas
+
+
+
 
 Una transformación rígida preserva distancias:
 
@@ -1635,9 +2275,21 @@ Los `CorrespondenceChecker` de Open3D aplican restricciones de:
 
 RANSAC combina estas comprobaciones con hipótesis aleatorias de transformación.
 
-<a id="5-5-degeneraciones-features"></a>
+
+### 📝 Mini resumen
+
+- Una transformación rígida preserva distancias: Este hecho permite descartar grupos de correspondencias incompatibles antes de optimizar.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [5.5. Degeneraciones, simetrías y elección de escala](#5-5-degeneraciones-simetrias-y-eleccion-de-escala).
+
+<a id="5-5-degeneraciones-simetrias-y-eleccion-de-escala"></a>
 
 ## 5.5. Degeneraciones, simetrías y elección de escala
+
+
+
 
 Una habitación con paredes lisas y objetos repetidos puede producir descriptores poco distintivos. Un cilindro o esfera posee simetrías que hacen ambiguas ciertas rotaciones.
 
@@ -1654,9 +2306,49 @@ Esta idea es fundamental para entender por qué el registro global no puede gara
 
 ---
 
-<a id="6-registro"></a>
+
+### 📝 Mini resumen
+
+- Una habitación con paredes lisas y objetos repetidos puede producir descriptores poco distintivos.
+
+
+## 📝 Mini resumen del apartado 5
+
+- **5.1. Puntos de interés 3D e ISS**
+- **5.2. PFH y FPFH**
+- **5.3. Correspondencias en espacio de descriptor**
+- **5.4. Consistencia geométrica y rechazo de asociaciones falsas**
+- **5.5. Degeneraciones, simetrías y elección de escala**
+
+<a id="6-registro-par-a-par-de-nubes-de-puntos"></a>
 
 # 6. Registro par a par de nubes de puntos
+
+## 📚 Bibliografía y enlaces de interés
+- [Open3D documentation](https://www.open3d.org/docs/latest/) — Documentación oficial de geometría, pipelines y API.
+- [Open3D pipelines](https://www.open3d.org/docs/latest/tutorial/pipelines/index.html) — Tutoriales oficiales de registro, odometría, pose graphs e integración RGB-D.
+- [Repositorio Vision-por-Computador — Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/Open3D) — Implementaciones Python/C++ asociadas a la hoja.
+
+
+## 🧠 Mapa del apartado 6
+
+```mermaid
+flowchart LR
+    A["6. Registro par a par de nubes de puntos"]
+    A --> S1["6.1. Formulación, observabilidad y función de coste"]
+    click S1 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#6-1-formulacion-observabilidad-y-funcion-de-coste" "Ir a 6.1. Formulación, observabilidad y fu…"
+    A --> S2["6.2. Registro global con FPFH, RANSAC y FGR"]
+    click S2 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#6-2-registro-global-con-fpfh-ransac-y-fgr" "Ir a 6.2. Registro global con FPFH, RANSAC…"
+    A --> S3["6.3. ICP point-to-point"]
+    click S3 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#6-3-icp-point-to-point" "Ir a 6.3. ICP point-to-point"
+    A --> S4["6.4. Point-to-plane, Generalized ICP y Colored ICP"]
+    click S4 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#6-4-point-to-plane-generalized-icp-y-colored-icp" "Ir a 6.4. Point-to-plane, Generalized ICP…"
+    A --> S5["6.5. ICP multiescala, kernels robustos y convergencia"]
+    click S5 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#6-5-icp-multiescala-kernels-robustos-y-convergencia" "Ir a 6.5. ICP multiescala, kernels robusto…"
+    A --> S6["6.6. Fitness, RMSE e información: cómo evaluar un reg…"]
+    click S6 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#6-6-fitness-rmse-e-informacion-como-evaluar-un-registro" "Ir a 6.6. Fitness, RMSE e información: cóm…"
+```
+
 
 Registrar una nube source \(\mathcal S\) con una target \(\mathcal T\) consiste en estimar una transformación que las exprese en el mismo frame. En el caso rígido:
 
@@ -1666,8 +2358,8 @@ Registrar una nube source \(\mathcal S\) con una target \(\mathcal T\) consiste 
 
 La teoría de \(SE(3)\) se encuentra en Matrices de Transformación. Aquí se estudian correspondencias, funciones de coste, inicialización y validación.
 
-## Bibliografía y enlaces de interés
 
+## 📚 Bibliografía y enlaces de interés
 - [Besl & McKay — *A Method for Registration of 3-D Shapes*](https://ieeexplore.ieee.org/document/121791) — ICP point-to-point.
 - [Chen & Medioni — *Object Modelling by Registration of Multiple Range Images*](https://ieeexplore.ieee.org/document/148069) — point-to-plane.
 - [Open3D — ICP registration](https://www.open3d.org/docs/release/tutorial/pipelines/icp_registration.html).
@@ -1675,9 +2367,21 @@ La teoría de \(SE(3)\) se encuentra en Matrices de Transformación. Aquí se es
 - [Zhou, Park & Koltun — Fast Global Registration](https://vladlen.info/publications/fast-global-registration/) — FGR.
 - [Park, Zhou & Koltun — Colored Point Cloud Registration](https://arxiv.org/abs/1612.01960) — Colored ICP.
 
-<a id="6-1-formulacion-registro"></a>
+<a id="6-1-formulacion-observabilidad-y-funcion-de-coste"></a>
 
 ## 6.1. Formulación, observabilidad y función de coste
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["6.1. Formulación, observabilidad y función de coste"]
+    A --> I1["6.1.1. Source-to-target"]
+    A --> I2["6.1.2. Solape"]
+    A --> I3["6.1.3. Observabilidad"]
+    A --> I4["6.1.4. Inicialización global y refinamiento local"]
+```
+
 
 ### 6.1.1. Source-to-target
 
@@ -1709,9 +2413,31 @@ estimación gruesa
 
 es una idea más robusta que esperar que ICP resuelva una rotación arbitraria desde identidad.
 
-<a id="6-2-global"></a>
+
+### 📝 Mini resumen
+
+- La dirección debe documentarse: Aplicar la inversa puede producir una nube “movida” que todavía parece plausible.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [6.2. Registro global con FPFH, RANSAC y FGR](#6-2-registro-global-con-fpfh-ransac-y-fgr).
+
+<a id="6-2-registro-global-con-fpfh-ransac-y-fgr"></a>
 
 ## 6.2. Registro global con FPFH, RANSAC y FGR
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["6.2. Registro global con FPFH, RANSAC y FGR"]
+    A --> I1["6.2.1. Pipeline clásica"]
+    A --> I2["6.2.2. RANSAC"]
+    A --> I3["6.2.3. Checkers"]
+    A --> I4["6.2.4. Fast Global Registration"]
+    A --> I5["Implementación práctica prevista — registro global re…"]
+```
+
 
 ### 6.2.1. Pipeline clásica
 
@@ -1776,9 +2502,30 @@ El ejemplo deberá:
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="6-3-icp"></a>
+
+### 📝 Mini resumen
+
+- Open3D documenta una secuencia: 1.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [6.3. ICP point-to-point](#6-3-icp-point-to-point).
+
+<a id="6-3-icp-point-to-point"></a>
 
 ## 6.3. ICP point-to-point
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["6.3. ICP point-to-point"]
+    A --> I1["6.3.1. Correspondencias dependen de la pose"]
+    A --> I2["6.3.2. Umbral máximo de correspondencia"]
+    A --> I3["6.3.3. Criterio de parada"]
+    A --> I4["Implementación práctica prevista — ICP point-to-point…"]
+```
+
 
 ICP alterna:
 
@@ -1858,9 +2605,31 @@ Animación source→target mostrando la transformación acumulada y corresponden
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="6-4-icp-avanzado"></a>
+
+### 📝 Mini resumen
+
+- ICP alterna: 1.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [6.4. Point-to-plane, Generalized ICP y Colored ICP](#6-4-point-to-plane-generalized-icp-y-colored-icp).
+
+<a id="6-4-point-to-plane-generalized-icp-y-colored-icp"></a>
 
 ## 6.4. Point-to-plane, Generalized ICP y Colored ICP
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["6.4. Point-to-plane, Generalized ICP y Colored ICP"]
+    A --> I1["6.4.1. Point-to-plane"]
+    A --> I2["6.4.2. Interpretación geométrica"]
+    A --> I3["6.4.3. Generalized ICP"]
+    A --> I4["6.4.4. Colored ICP"]
+    A --> I5["Implementación práctica prevista — comparación point-…"]
+```
+
 
 ### 6.4.1. Point-to-plane
 
@@ -1939,9 +2708,30 @@ El ejemplo deberá:
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="6-5-icp-multiescala"></a>
+
+### 📝 Mini resumen
+
+- Con normal target \(\mathbf nj\), el residuo: mide separación en dirección normal.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [6.5. ICP multiescala, kernels robustos y convergencia](#6-5-icp-multiescala-kernels-robustos-y-convergencia).
+
+<a id="6-5-icp-multiescala-kernels-robustos-y-convergencia"></a>
 
 ## 6.5. ICP multiescala, kernels robustos y convergencia
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["6.5. ICP multiescala, kernels robustos y convergencia"]
+    A --> I1["6.5.1. Coarse-to-fine"]
+    A --> I2["6.5.2. Kernels robustos"]
+    A --> I3["6.5.3. Robustez no sustituye correspondencias correct…"]
+    A --> I4["6.5.4. Callback y diagnóstico"]
+```
+
 
 ### 6.5.1. Coarse-to-fine
 
@@ -1988,9 +2778,31 @@ La Tensor API permite observar métricas por iteración en ICP. Registrar esta e
 - salto de correspondencias;
 - ausencia de solape.
 
-<a id="6-6-evaluacion-registro"></a>
+
+### 📝 Mini resumen
+
+- En escala gruesa: En escala fina: Una estrategia: Outliers residuales pueden limitarse con pérdidas robustas.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [6.6. Fitness, RMSE e información: cómo evaluar un registro](#6-6-fitness-rmse-e-informacion-como-evaluar-un-registro).
+
+<a id="6-6-fitness-rmse-e-informacion-como-evaluar-un-registro"></a>
 
 ## 6.6. Fitness, RMSE e información: cómo evaluar un registro
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["6.6. Fitness, RMSE e información: cómo evaluar un reg…"]
+    A --> I1["6.6.1. Fitness"]
+    A --> I2["6.6.2. Inlier RMSE"]
+    A --> I3["6.6.3. Error de pose"]
+    A --> I4["6.6.4. Matriz de información"]
+    A --> I5["6.6.5. Evaluación multidimensional"]
+```
+
 
 ### 6.6.1. Fitness
 
@@ -2034,24 +2846,61 @@ Un resultado de registro debería acompañarse de:
 
 ---
 
-<a id="7-multiway"></a>
+
+### 📝 Mini resumen
+
+- Fitness suele expresar fracción de puntos/correspondencias aceptadas bajo un umbral.
+
+
+## 📝 Mini resumen del apartado 6
+
+- **6.1. Formulación, observabilidad y función de coste**
+- **6.2. Registro global con FPFH, RANSAC y FGR**
+- **6.3. ICP point-to-point**
+- **6.4. Point-to-plane, Generalized ICP y Colored ICP**
+- **6.5. ICP multiescala, kernels robustos y convergencia**
+- **6.6. Fitness, RMSE e información: cómo evaluar un registro**
+
+<a id="7-registro-multiway-y-optimizacion-de-pose-graphs"></a>
 
 # 7. Registro multiway y optimización de pose graphs
 
-Alinear una secuencia de nubes solo con transformaciones consecutivas acumula error. El registro multiway representa las poses como variables conectadas por restricciones y optimiza el conjunto.
-
-Este apartado utiliza un **pose graph geométrico**. La teoría general de grafos está en [Grafos — Métodos Matemáticos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Grafos), y la formulación de SLAM se desarrolla en [[SLAM]].
-
-## Bibliografía y enlaces de interés
-
+## 📚 Bibliografía y enlaces de interés
 - [Open3D — Multiway registration](https://www.open3d.org/docs/release/tutorial/pipelines/multiway_registration.html).
 - [Choi, Zhou & Koltun — *Robust Reconstruction of Indoor Scenes*](https://vladlen.info/publications/robust-reconstruction-of-indoor-scenes/) — optimización y reconstrucción multi-view.
 - [Open3D global optimization API](https://www.open3d.org/docs/release/python_api/open3d.pipelines.registration.global_optimization.html).
 - [Grafos — Métodos Matemáticos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Grafos).
 
-<a id="7-1-drift"></a>
+
+## 🧠 Mapa del apartado 7
+
+```mermaid
+flowchart LR
+    A["7. Registro multiway y optimización de pose graphs"]
+    A --> S1["7.1. Por qué acumular transformaciones produce drift"]
+    click S1 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#7-1-por-que-acumular-transformaciones-produce-drift" "Ir a 7.1. Por qué acumular transformacione…"
+    A --> S2["7.2. Nodos, aristas y restricciones de un pose graph"]
+    click S2 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#7-2-nodos-aristas-y-restricciones-de-un-pose-graph" "Ir a 7.2. Nodos, aristas y restricciones d…"
+    A --> S3["7.3. Aristas de odometría y cierres no fiables"]
+    click S3 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#7-3-aristas-de-odometria-y-cierres-no-fiables" "Ir a 7.3. Aristas de odometría y cierres n…"
+    A --> S4["7.4. Optimización global y matrices de información"]
+    click S4 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#7-4-optimizacion-global-y-matrices-de-informacion" "Ir a 7.4. Optimización global y matrices d…"
+    A --> S5["7.5. Relación con SLAM"]
+    click S5 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#7-5-relacion-con-slam" "Ir a 7.5. Relación con SLAM"
+```
+
+
+Alinear una secuencia de nubes solo con transformaciones consecutivas acumula error. El registro multiway representa las poses como variables conectadas por restricciones y optimiza el conjunto.
+
+Este apartado utiliza un **pose graph geométrico**. La teoría general de grafos está en [Grafos — Métodos Matemáticos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki/Grafos), y la formulación de SLAM se desarrolla en [[SLAM]].
+
+
+<a id="7-1-por-que-acumular-transformaciones-produce-drift"></a>
 
 ## 7.1. Por qué acumular transformaciones produce drift
+
+
+
 
 Si:
 
@@ -2068,9 +2917,27 @@ cada error relativo se propaga. Incluso pequeños sesgos producen drift crecient
 
 Si la secuencia vuelve al inicio, la pose acumulada puede no cerrar el ciclo. Ese desacuerdo aporta una restricción global útil.
 
-<a id="7-2-pose-graph"></a>
+
+### 📝 Mini resumen
+
+- Si: cada error relativo se propaga.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [7.2. Nodos, aristas y restricciones de un pose graph](#7-2-nodos-aristas-y-restricciones-de-un-pose-graph).
+
+<a id="7-2-nodos-aristas-y-restricciones-de-un-pose-graph"></a>
 
 ## 7.2. Nodos, aristas y restricciones de un pose graph
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["7.2. Nodos, aristas y restricciones de un pose graph"]
+    A --> I1["7.2.1. Gauge freedom"]
+```
+
 
 Cada nodo representa una pose \(T_i\). Cada arista contiene una medida relativa \(Z_{ij}\) entre dos nodos.
 
@@ -2092,9 +2959,27 @@ La teoría de Lie y parametrización puede consultarse en Matrices de Transforma
 
 Si solo importan transformaciones relativas, mover todo el mapa rígidamente no cambia los errores. Se fija un nodo de referencia para eliminar esa libertad.
 
-<a id="7-3-aristas"></a>
+
+### 📝 Mini resumen
+
+- Cada nodo representa una pose \(Ti\).
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [7.3. Aristas de odometría y cierres no fiables](#7-3-aristas-de-odometria-y-cierres-no-fiables).
+
+<a id="7-3-aristas-de-odometria-y-cierres-no-fiables"></a>
 
 ## 7.3. Aristas de odometría y cierres no fiables
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["7.3. Aristas de odometría y cierres no fiables"]
+    A --> I1["7.3.1. Loop geométrico frente a loop de SLAM"]
+```
+
 
 Open3D diferencia conceptualmente:
 
@@ -2107,9 +2992,29 @@ Una falsa loop edge puede deformar todo el mapa. Por eso las restricciones no se
 
 En una colección de scans sin semántica temporal, un “loop” es simplemente una restricción entre dos geometrías alejadas en la secuencia. En SLAM existe además detección de lugar, estado del robot y mapas activos.
 
-<a id="7-4-optimizacion-global"></a>
+
+### 📝 Mini resumen
+
+- Open3D diferencia conceptualmente: Una falsa loop edge puede deformar todo el mapa.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [7.4. Optimización global y matrices de información](#7-4-optimizacion-global-y-matrices-de-informacion).
+
+<a id="7-4-optimizacion-global-y-matrices-de-informacion"></a>
 
 ## 7.4. Optimización global y matrices de información
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["7.4. Optimización global y matrices de información"]
+    A --> I1["7.4.1. Información de una arista"]
+    A --> I2["7.4.2. Optimizar no corrige un loop falso arbitrario"]
+    A --> I3["Implementación práctica prevista — registro multiway…"]
+```
+
 
 Open3D permite Gauss-Newton y Levenberg-Marquardt. La optimización utiliza:
 
@@ -2167,9 +3072,21 @@ Animación del pose graph deformándose desde la inicialización acumulada hasta
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="7-5-relacion-slam"></a>
+
+### 📝 Mini resumen
+
+- Open3D permite Gauss-Newton y Levenberg-Marquardt.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [7.5. Relación con SLAM](#7-5-relacion-con-slam).
+
+<a id="7-5-relacion-con-slam"></a>
 
 ## 7.5. Relación con SLAM
+
+
+
 
 El pose graph de Open3D permite entender de forma aislada una idea central de SLAM: combinar restricciones locales y globales para reducir drift.
 
@@ -2188,25 +3105,71 @@ Por eso esta hoja no sustituye [[SLAM]]. Open3D se utilizará como laboratorio g
 
 ---
 
-<a id="8-superficies"></a>
+
+### 📝 Mini resumen
+
+- El pose graph de Open3D permite entender de forma aislada una idea central de SLAM: combinar restricciones locales y globales para reducir drift.
+
+
+## 📝 Mini resumen del apartado 7
+
+- **7.1. Por qué acumular transformaciones produce drift**
+- **7.2. Nodos, aristas y restricciones de un pose graph**
+- **7.3. Aristas de odometría y cierres no fiables**
+- **7.4. Optimización global y matrices de información**
+- **7.5. Relación con SLAM**
+
+<a id="8-reconstruccion-de-superficies-y-tratamiento-de-mallas"></a>
 
 # 8. Reconstrucción de superficies y tratamiento de mallas
 
-Una nube muestrea una superficie, pero no especifica qué puntos están conectados. Para render, simulación, cálculo de área, ray casting o fabricación, suele necesitarse una malla.
-
-La reconstrucción de superficie es un problema inverso: existen muchas superficies compatibles con el mismo conjunto de muestras. Los métodos se distinguen por las hipótesis que imponen.
-
-## Bibliografía y enlaces de interés
-
+## 📚 Bibliografía y enlaces de interés
 - [Open3D — Surface reconstruction](https://www.open3d.org/docs/release/tutorial/geometry/surface_reconstruction.html).
 - [Edelsbrunner & Mücke — Alpha Shapes](https://dl.acm.org/doi/10.1145/174462.156635).
 - [Bernardini et al. — Ball-Pivoting Algorithm](https://ieeexplore.ieee.org/document/817351).
 - [Kazhdan, Bolitho & Hoppe — Poisson Surface Reconstruction](https://hhoppe.com/poissonrecon.pdf).
 - [Open3D — Mesh](https://www.open3d.org/docs/release/tutorial/geometry/mesh.html).
 
-<a id="8-1-puntos-superficie"></a>
+
+## 🧠 Mapa del apartado 8
+
+```mermaid
+flowchart LR
+    A["8. Reconstrucción de superficies y tratamiento de mal…"]
+    A --> S1["8.1. De muestras discretas a una superficie"]
+    click S1 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#8-1-de-muestras-discretas-a-una-superficie" "Ir a 8.1. De muestras discretas a una supe…"
+    A --> S2["8.2. Alpha Shapes, Ball Pivoting y Poisson"]
+    click S2 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#8-2-alpha-shapes-ball-pivoting-y-poisson" "Ir a 8.2. Alpha Shapes, Ball Pivoting y Po…"
+    A --> S3["8.3. Topología, normales y orientación de la malla"]
+    click S3 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#8-3-topologia-normales-y-orientacion-de-la-malla" "Ir a 8.3. Topología, normales y orientació…"
+    A --> S4["8.4. Limpieza, suavizado y simplificación"]
+    click S4 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#8-4-limpieza-suavizado-y-simplificacion" "Ir a 8.4. Limpieza, suavizado y simplifica…"
+    A --> S5["8.5. Muestreo de puntos desde una malla"]
+    click S5 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#8-5-muestreo-de-puntos-desde-una-malla" "Ir a 8.5. Muestreo de puntos desde una mal…"
+    A --> S6["8.6. Selección del método de reconstrucción"]
+    click S6 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#8-6-seleccion-del-metodo-de-reconstruccion" "Ir a 8.6. Selección del método de reconstr…"
+```
+
+
+Una nube muestrea una superficie, pero no especifica qué puntos están conectados. Para render, simulación, cálculo de área, ray casting o fabricación, suele necesitarse una malla.
+
+La reconstrucción de superficie es un problema inverso: existen muchas superficies compatibles con el mismo conjunto de muestras. Los métodos se distinguen por las hipótesis que imponen.
+
+
+<a id="8-1-de-muestras-discretas-a-una-superficie"></a>
 
 ## 8.1. De muestras discretas a una superficie
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["8.1. De muestras discretas a una superficie"]
+    A --> I1["8.1.1. Información que falta"]
+    A --> I2["8.1.2. Muestreo y ruido"]
+    A --> I3["8.1.3. Normales"]
+```
+
 
 ### 8.1.1. Información que falta
 
@@ -2228,9 +3191,30 @@ Si la separación entre puntos es mayor que el detalle a reconstruir, el detalle
 
 BPA y especialmente Poisson se benefician o dependen de normales consistentes. La orientación incorrecta puede invertir regiones o degradar la superficie.
 
-<a id="8-2-metodos-reconstruccion"></a>
+
+### 📝 Mini resumen
+
+- Los puntos no indican explícitamente: Un método de reconstrucción debe inferir parte de esa estructura.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [8.2. Alpha Shapes, Ball Pivoting y Poisson](#8-2-alpha-shapes-ball-pivoting-y-poisson).
+
+<a id="8-2-alpha-shapes-ball-pivoting-y-poisson"></a>
 
 ## 8.2. Alpha Shapes, Ball Pivoting y Poisson
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["8.2. Alpha Shapes, Ball Pivoting y Poisson"]
+    A --> I1["8.2.1. Alpha Shapes"]
+    A --> I2["8.2.2. Ball Pivoting"]
+    A --> I3["8.2.3. Poisson"]
+    A --> I4["Implementación práctica prevista — Alpha Shapes vs BP…"]
+```
+
 
 ### 8.2.1. Alpha Shapes
 
@@ -2303,9 +3287,29 @@ El ejemplo deberá:
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="8-3-topologia-normales"></a>
+
+### 📝 Mini resumen
+
+- Alpha Shapes puede entenderse como una generalización del convex hull controlada por \(\alpha\).
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [8.3. Topología, normales y orientación de la malla](#8-3-topologia-normales-y-orientacion-de-la-malla).
+
+<a id="8-3-topologia-normales-y-orientacion-de-la-malla"></a>
 
 ## 8.3. Topología, normales y orientación de la malla
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["8.3. Topología, normales y orientación de la malla"]
+    A --> I1["8.3.1. Vértices, aristas y triángulos"]
+    A --> I2["8.3.2. Normales de cara y vértice"]
+    A --> I3["8.3.3. Manifold"]
+```
+
 
 ### 8.3.1. Vértices, aristas y triángulos
 
@@ -2335,9 +3339,29 @@ Una malla manifold 2D tiene una estructura local semejante a un disco —salvo b
 
 Estas propiedades importan para simulación o fabricación aunque la malla “se vea bien”.
 
-<a id="8-4-limpieza-malla"></a>
+
+### 📝 Mini resumen
+
+- Una malla triangular: contiene vértices \(V\) y caras \(F\) que referencian índices de vértice.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [8.4. Limpieza, suavizado y simplificación](#8-4-limpieza-suavizado-y-simplificacion).
+
+<a id="8-4-limpieza-suavizado-y-simplificacion"></a>
 
 ## 8.4. Limpieza, suavizado y simplificación
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["8.4. Limpieza, suavizado y simplificación"]
+    A --> I1["8.4.1. Limpieza"]
+    A --> I2["8.4.2. Suavizado"]
+    A --> I3["8.4.3. Simplificación"]
+```
+
 
 ### 8.4.1. Limpieza
 
@@ -2359,9 +3383,21 @@ Reducir triángulos es útil para render y cálculo. Quadric error metrics inten
 
 La simplificación debe evaluarse por error geométrico, no solo por porcentaje de triángulos eliminados.
 
-<a id="8-5-muestreo-malla"></a>
+
+### 📝 Mini resumen
+
+- Operaciones típicas: Un filtro Laplaciano mueve vértices respecto a vecinos y puede reducir ruido, pero también contraer la superficie.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [8.5. Muestreo de puntos desde una malla](#8-5-muestreo-de-puntos-desde-una-malla).
+
+<a id="8-5-muestreo-de-puntos-desde-una-malla"></a>
 
 ## 8.5. Muestreo de puntos desde una malla
+
+
+
 
 Una malla puede convertirse de nuevo a point cloud mediante:
 
@@ -2370,9 +3406,21 @@ Una malla puede convertirse de nuevo a point cloud mediante:
 
 Poisson disk busca distribución más regular y evita acumulaciones aleatorias. Es útil para construir datasets sintéticos de registro donde se conoce la geometría original.
 
-<a id="8-6-seleccion-reconstruccion"></a>
+
+### 📝 Mini resumen
+
+- Una malla puede convertirse de nuevo a point cloud mediante: Poisson disk busca distribución más regular y evita acumulaciones aleatorias.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [8.6. Selección del método de reconstrucción](#8-6-seleccion-del-metodo-de-reconstruccion).
+
+<a id="8-6-seleccion-del-metodo-de-reconstruccion"></a>
 
 ## 8.6. Selección del método de reconstrucción
+
+
+
 
 | Situación | Método candidato | Motivo |
 |---|---|---|
@@ -2385,22 +3433,69 @@ No es una tabla de reglas absolutas. La densidad, topología esperada y aplicaci
 
 ---
 
-<a id="9-integracion-volumetrica"></a>
+
+### 📝 Mini resumen
+
+- No es una tabla de reglas absolutas.
+
+
+## 📝 Mini resumen del apartado 8
+
+- **8.1. De muestras discretas a una superficie**
+- **8.2. Alpha Shapes, Ball Pivoting y Poisson**
+- **8.3. Topología, normales y orientación de la malla**
+- **8.4. Limpieza, suavizado y simplificación**
+- **8.5. Muestreo de puntos desde una malla**
+- **8.6. Selección del método de reconstrucción**
+
+<a id="9-integracion-volumetrica-y-reconstruccion-densa"></a>
 
 # 9. Integración volumétrica y reconstrucción densa
 
-Registrar nubes y concatenarlas conserva todas las muestras y puede producir superficies gruesas o duplicadas por ruido. Una representación volumétrica integra observaciones dentro de una rejilla y estima una superficie implícita.
-
-## Bibliografía y enlaces de interés
-
+## 📚 Bibliografía y enlaces de interés
 - [Curless & Levoy — *A Volumetric Method for Building Complex Models from Range Images*](https://graphics.stanford.edu/papers/volrange/).
 - [Open3D — RGB-D integration / reconstruction system](https://www.open3d.org/docs/release/tutorial/reconstruction_system/index.html).
 - [Open3D — VoxelBlockGrid integration](https://www.open3d.org/docs/release/tutorial/t_reconstruction_system/integration.html).
 - [Newcombe et al. — KinectFusion](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/ismar2011.pdf) — referencia histórica de fusión TSDF en tiempo real.
 
-<a id="9-1-sdf-tsdf"></a>
+
+## 🧠 Mapa del apartado 9
+
+```mermaid
+flowchart LR
+    A["9. Integración volumétrica y reconstrucción densa"]
+    A --> S1["9.1. Occupancy, SDF y TSDF"]
+    click S1 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#9-1-occupancy-sdf-y-tsdf" "Ir a 9.1. Occupancy, SDF y TSDF"
+    A --> S2["9.2. Integración TSDF de secuencias RGB-D"]
+    click S2 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#9-2-integracion-tsdf-de-secuencias-rgb-d" "Ir a 9.2. Integración TSDF de secuencias R…"
+    A --> S3["9.3. Error de pose y consistencia volumétrica"]
+    click S3 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#9-3-error-de-pose-y-consistencia-volumetrica" "Ir a 9.3. Error de pose y consistencia vol…"
+    A --> S4["9.4. VoxelBlockGrid, Tensor API y reconstrucción esca…"]
+    click S4 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#9-4-voxelblockgrid-tensor-api-y-reconstruccion-escalable" "Ir a 9.4. VoxelBlockGrid, Tensor API y rec…"
+    A --> S5["9.5. Extracción de nube y malla"]
+    click S5 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#9-5-extraccion-de-nube-y-malla" "Ir a 9.5. Extracción de nube y malla"
+    A --> S6["9.6. Fallos típicos de una reconstrucción densa"]
+    click S6 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#9-6-fallos-tipicos-de-una-reconstruccion-densa" "Ir a 9.6. Fallos típicos de una reconstruc…"
+```
+
+
+Registrar nubes y concatenarlas conserva todas las muestras y puede producir superficies gruesas o duplicadas por ruido. Una representación volumétrica integra observaciones dentro de una rejilla y estima una superficie implícita.
+
+
+<a id="9-1-occupancy-sdf-y-tsdf"></a>
 
 ## 9.1. Occupancy, SDF y TSDF
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["9.1. Occupancy, SDF y TSDF"]
+    A --> I1["9.1.1. Occupancy"]
+    A --> I2["9.1.2. Signed Distance Function"]
+    A --> I3["9.1.3. Truncated SDF"]
+```
+
 
 ### 9.1.1. Occupancy
 
@@ -2437,9 +3532,29 @@ donde \(\mu\) es la distancia de truncado.
 
 Integrar varias observaciones promedia ruido cerca de la superficie.
 
-<a id="9-2-tsdf"></a>
+
+### 📝 Mini resumen
+
+- Una rejilla de ocupación representa si una celda se considera libre, ocupada o desconocida.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [9.2. Integración TSDF de secuencias RGB-D](#9-2-integracion-tsdf-de-secuencias-rgb-d).
+
+<a id="9-2-integracion-tsdf-de-secuencias-rgb-d"></a>
 
 ## 9.2. Integración TSDF de secuencias RGB-D
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["9.2. Integración TSDF de secuencias RGB-D"]
+    A --> I1["9.2.1. Peso"]
+    A --> I2["9.2.2. Color"]
+    A --> I3["Implementación práctica prevista — integración TSDF c…"]
+```
+
 
 Para cada frame se necesitan:
 
@@ -2510,9 +3625,30 @@ Reconstrucción incremental mostrando cómo el volumen incorpora cada frame.
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="9-3-error-pose"></a>
+
+### 📝 Mini resumen
+
+- Para cada frame se necesitan: La pose transforma la observación al volumen global.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [9.3. Error de pose y consistencia volumétrica](#9-3-error-de-pose-y-consistencia-volumetrica).
+
+<a id="9-3-error-de-pose-y-consistencia-volumetrica"></a>
 
 ## 9.3. Error de pose y consistencia volumétrica
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["9.3. Error de pose y consistencia volumétrica"]
+    A --> I1["9.3.1. Traslación"]
+    A --> I2["9.3.2. Rotación"]
+    A --> I3["9.3.3. Drift"]
+    A --> I4["9.3.4. Loop closure y reintegración"]
+```
+
 
 ### 9.3.1. Traslación
 
@@ -2536,9 +3672,28 @@ En una secuencia larga, integrar directamente una trayectoria con drift produce 
 
 Cuando SLAM corrige la trayectoria, la reconstrucción densa puede necesitar actualizarse. Esta interfaz entre pose estimation y mapping denso es una decisión de arquitectura importante.
 
-<a id="9-4-voxelblock"></a>
+
+### 📝 Mini resumen
+
+- Un error de centímetros desplaza la superficie observada.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [9.4. VoxelBlockGrid, Tensor API y reconstrucción escalable](#9-4-voxelblockgrid-tensor-api-y-reconstruccion-escalable).
+
+<a id="9-4-voxelblockgrid-tensor-api-y-reconstruccion-escalable"></a>
 
 ## 9.4. VoxelBlockGrid, Tensor API y reconstrucción escalable
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["9.4. VoxelBlockGrid, Tensor API y reconstrucción esca…"]
+    A --> I1["9.4.1. Hashing espacial"]
+    A --> I2["9.4.2. Resolución frente a memoria"]
+```
+
 
 Una rejilla densa reserva memoria incluso en espacio vacío. VoxelBlockGrid utiliza bloques activos para trabajar de forma más escalable.
 
@@ -2557,9 +3712,21 @@ Una estructura hash permite localizar bloques por coordenadas discretas sin rese
 
 Reducir voxel size por 2 en cada eje puede aumentar el número potencial de celdas volumétricas aproximadamente por 8. La resolución debe responder a una necesidad física.
 
-<a id="9-5-extraccion"></a>
+
+### 📝 Mini resumen
+
+- Una rejilla densa reserva memoria incluso en espacio vacío.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [9.5. Extracción de nube y malla](#9-5-extraccion-de-nube-y-malla).
+
+<a id="9-5-extraccion-de-nube-y-malla"></a>
 
 ## 9.5. Extracción de nube y malla
+
+
+
 
 Del volumen se puede extraer:
 
@@ -2569,9 +3736,21 @@ Del volumen se puede extraer:
 
 El resultado debe distinguirse del conjunto de puntos originales: representa una **estimación integrada**.
 
-<a id="9-6-fallos-densa"></a>
+
+### 📝 Mini resumen
+
+- Del volumen se puede extraer: El resultado debe distinguirse del conjunto de puntos originales: representa una estimación integrada.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [9.6. Fallos típicos de una reconstrucción densa](#9-6-fallos-tipicos-de-una-reconstruccion-densa).
+
+<a id="9-6-fallos-tipicos-de-una-reconstruccion-densa"></a>
 
 ## 9.6. Fallos típicos de una reconstrucción densa
+
+
+
 
 | Síntoma | Causa posible |
 |---|---|
@@ -2587,24 +3766,61 @@ La visualización final no basta. Debe conservarse la trazabilidad hacia poses y
 
 ---
 
-<a id="10-mallas-raycasting"></a>
+
+### 📝 Mini resumen
+
+- La visualización final no basta.
+
+
+## 📝 Mini resumen del apartado 9
+
+- **9.1. Occupancy, SDF y TSDF**
+- **9.2. Integración TSDF de secuencias RGB-D**
+- **9.3. Error de pose y consistencia volumétrica**
+- **9.4. VoxelBlockGrid, Tensor API y reconstrucción escalable**
+- **9.5. Extracción de nube y malla**
+- **9.6. Fallos típicos de una reconstrucción densa**
+
+<a id="10-ray-casting-consultas-de-distancia-y-representaciones-volumetricas"></a>
 
 # 10. Ray casting, consultas de distancia y representaciones volumétricas
 
-Una vez existe una malla o geometría implícita, pueden formularse consultas: ¿dónde intersecta un rayo?, ¿qué distancia hay a la superficie?, ¿un punto está dentro?, ¿cuál es el punto más cercano?
-
-Estas operaciones convierten una reconstrucción en una estructura útil para percepción, simulación y validación.
-
-## Bibliografía y enlaces de interés
-
+## 📚 Bibliografía y enlaces de interés
 - [Open3D — Ray Casting](https://www.open3d.org/docs/release/tutorial/geometry/ray_casting.html).
 - [Open3D — Distance queries](https://www.open3d.org/docs/release/tutorial/geometry/distance_queries.html).
 - [Open3D — Voxelization](https://www.open3d.org/docs/release/tutorial/geometry/voxelization.html).
 - [Open3D — Octree](https://www.open3d.org/docs/release/tutorial/geometry/octree.html).
 
-<a id="10-1-raycasting"></a>
+
+## 🧠 Mapa del apartado 10
+
+```mermaid
+flowchart LR
+    A["10. Ray casting, consultas de distancia y representac…"]
+    A --> S1["10.1. RaycastingScene y geometría de rayos"]
+    click S1 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#10-1-raycastingscene-y-geometria-de-rayos" "Ir a 10.1. RaycastingScene y geometría de…"
+    A --> S2["10.2. Distancia, signed distance y puntos más cercanos"]
+    click S2 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#10-2-distancia-signed-distance-y-puntos-mas-cercanos" "Ir a 10.2. Distancia, signed distance y pu…"
+    A --> S3["10.3. Profundidad sintética y validación geométrica"]
+    click S3 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#10-3-profundidad-sintetica-y-validacion-geometrica" "Ir a 10.3. Profundidad sintética y validac…"
+    A --> S4["10.4. Voxel grids y octrees"]
+    click S4 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#10-4-voxel-grids-y-octrees" "Ir a 10.4. Voxel grids y octrees"
+    A --> S5["10.5. Aplicaciones en percepción y simulación"]
+    click S5 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#10-5-aplicaciones-en-percepcion-y-simulacion" "Ir a 10.5. Aplicaciones en percepción y si…"
+```
+
+
+Una vez existe una malla o geometría implícita, pueden formularse consultas: ¿dónde intersecta un rayo?, ¿qué distancia hay a la superficie?, ¿un punto está dentro?, ¿cuál es el punto más cercano?
+
+Estas operaciones convierten una reconstrucción en una estructura útil para percepción, simulación y validación.
+
+
+<a id="10-1-raycastingscene-y-geometria-de-rayos"></a>
 
 ## 10.1. RaycastingScene y geometría de rayos
+
+
+
 
 Un rayo:
 
@@ -2626,9 +3842,29 @@ Aplicaciones:
 
 Open3D `t.geometry.RaycastingScene` trabaja con geometría tensor y puede responder muchas consultas en lote.
 
-<a id="10-2-distancias-sdf"></a>
+
+### 📝 Mini resumen
+
+- Un rayo: Ray casting busca la primera intersección con una superficie.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [10.2. Distancia, signed distance y puntos más cercanos](#10-2-distancia-signed-distance-y-puntos-mas-cercanos).
+
+<a id="10-2-distancia-signed-distance-y-puntos-mas-cercanos"></a>
 
 ## 10.2. Distancia, signed distance y puntos más cercanos
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["10.2. Distancia, signed distance y puntos más cercanos"]
+    A --> I1["10.2.1. Closest point"]
+    A --> I2["10.2.2. Signed distance"]
+    A --> I3["10.2.3. Occupancy"]
+```
+
 
 ### 10.2.1. Closest point
 
@@ -2655,9 +3891,27 @@ Si la malla es cerrada y orientada, el signo permite distinguir interior/exterio
 
 Una consulta binaria interior/exterior simplifica ciertos problemas, pero pierde distancia.
 
-<a id="10-3-profundidad-sintetica"></a>
+
+### 📝 Mini resumen
+
+- Para query \(\mathbf x\): Puede utilizarse para: Si la malla es cerrada y orientada, el signo permite distinguir interior/exterior.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [10.3. Profundidad sintética y validación geométrica](#10-3-profundidad-sintetica-y-validacion-geometrica).
+
+<a id="10-3-profundidad-sintetica-y-validacion-geometrica"></a>
 
 ## 10.3. Profundidad sintética y validación geométrica
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["10.3. Profundidad sintética y validación geométrica"]
+    A --> I1["Implementación práctica prevista — ray casting y dept…"]
+```
+
 
 Dado un modelo 3D y una cámara virtual, el ray casting puede generar una imagen de profundidad ground truth. Esto es extremadamente útil para:
 
@@ -2702,9 +3956,29 @@ El ejemplo deberá:
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="10-4-voxels-octrees"></a>
+
+### 📝 Mini resumen
+
+- Dado un modelo 3D y una cámara virtual, el ray casting puede generar una imagen de profundidad ground truth.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [10.4. Voxel grids y octrees](#10-4-voxel-grids-y-octrees).
+
+<a id="10-4-voxel-grids-y-octrees"></a>
 
 ## 10.4. Voxel grids y octrees
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["10.4. Voxel grids y octrees"]
+    A --> I1["10.4.1. Ocupación discreta"]
+    A --> I2["10.4.2. Octree multiresolución"]
+    A --> I3["10.4.3. Cuantización"]
+```
+
 
 ### 10.4.1. Ocupación discreta
 
@@ -2718,9 +3992,21 @@ Un octree permite explorar distintas profundidades. Regiones vacías no necesita
 
 La discretización introduce un error de posición del orden del voxel. Reducirlo aumenta coste. Para planificación o colisión debe elegirse una resolución coherente con tamaño del robot y margen de seguridad, aunque la planificación propiamente dicha se trate en Robótica.
 
-<a id="10-5-aplicaciones-consultas"></a>
+
+### 📝 Mini resumen
+
+- Un voxel grid puede construirse desde point cloud o mesh.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [10.5. Aplicaciones en percepción y simulación](#10-5-aplicaciones-en-percepcion-y-simulacion).
+
+<a id="10-5-aplicaciones-en-percepcion-y-simulacion"></a>
 
 ## 10.5. Aplicaciones en percepción y simulación
+
+
+
 
 Estas consultas permiten construir pruebas de consistencia:
 
@@ -2734,23 +4020,67 @@ No deben confundirse con motores físicos completos. Open3D aporta geometría y 
 
 ---
 
-<a id="11-pipelines"></a>
+
+### 📝 Mini resumen
+
+- Estas consultas permiten construir pruebas de consistencia: No deben confundirse con motores físicos completos.
+
+
+## 📝 Mini resumen del apartado 10
+
+- **10.1. RaycastingScene y geometría de rayos**
+- **10.2. Distancia, signed distance y puntos más cercanos**
+- **10.3. Profundidad sintética y validación geométrica**
+- **10.4. Voxel grids y octrees**
+- **10.5. Aplicaciones en percepción y simulación**
+
+<a id="11-pipelines-de-percepcion-3d-para-robotica"></a>
 
 # 11. Pipelines de percepción 3D para robótica
 
-Hasta aquí se han estudiado operaciones por separado. En un sistema real, el reto es mantener coherencia de unidades, frames, timestamps y parámetros durante toda la cadena.
-
-## Bibliografía y enlaces de interés
-
+## 📚 Bibliografía y enlaces de interés
 - [Open3D reconstruction system](https://www.open3d.org/docs/release/tutorial/reconstruction_system/index.html).
 - [TUM RGB-D Dataset](https://cvg.cit.tum.de/data/datasets/rgbd-dataset).
 - [KITTI](https://www.cvlibs.net/datasets/kitti/).
 - [OpenCV — reconstrucción y profundidad](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV#10-reconstruccion).
 - [[SLAM]] — estimación de pose y mapas.
 
-<a id="11-1-pipeline-rgbd"></a>
+
+## 🧠 Mapa del apartado 11
+
+```mermaid
+flowchart LR
+    A["11. Pipelines de percepción 3D para robótica"]
+    A --> S1["11.1. Pipeline RGB-D"]
+    click S1 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#11-1-pipeline-rgb-d" "Ir a 11.1. Pipeline RGB-D"
+    A --> S2["11.2. Pipeline LiDAR"]
+    click S2 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#11-2-pipeline-lidar" "Ir a 11.2. Pipeline LiDAR"
+    A --> S3["11.3. Ejemplo con Gazebo y transporte ROS 2"]
+    click S3 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#11-3-ejemplo-con-gazebo-y-transporte-ros-2" "Ir a 11.3. Ejemplo con Gazebo y transporte…"
+    A --> S4["11.4. Datasets, métricas y reproducibilidad"]
+    click S4 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#11-4-datasets-metricas-y-reproducibilidad" "Ir a 11.4. Datasets, métricas y reproducib…"
+    A --> S5["11.5. Conexión con OpenCV, SLAM y ORB-SLAM3"]
+    click S5 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#11-5-conexion-con-opencv-slam-y-orb-slam3" "Ir a 11.5. Conexión con OpenCV, SLAM y ORB…"
+```
+
+
+Hasta aquí se han estudiado operaciones por separado. En un sistema real, el reto es mantener coherencia de unidades, frames, timestamps y parámetros durante toda la cadena.
+
+
+<a id="11-1-pipeline-rgb-d"></a>
 
 ## 11.1. Pipeline RGB-D
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["11.1. Pipeline RGB-D"]
+    A --> I1["11.1.1. Dos resoluciones"]
+    A --> I2["11.1.2. Diagnóstico"]
+    A --> I3["Implementación práctica prevista — pipeline RGB-D end…"]
+```
+
 
 Una cadena didáctica completa:
 
@@ -2829,9 +4159,29 @@ Vídeo en tres paneles: frame RGB-D, nube local y mapa global en crecimiento.
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
+
+### 📝 Mini resumen
+
+- Una cadena didáctica completa: Es habitual utilizar: Así se separan coste de estimación y calidad del mapa.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [11.2. Pipeline LiDAR](#11-2-pipeline-lidar).
+
 <a id="11-2-pipeline-lidar"></a>
 
 ## 11.2. Pipeline LiDAR
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["11.2. Pipeline LiDAR"]
+    A --> I1["11.2.1. Scan-to-scan"]
+    A --> I2["11.2.2. Scan-to-map"]
+    A --> I3["11.2.3. SLAM LiDAR"]
+```
+
 
 Una cadena LiDAR puede ser:
 
@@ -2861,9 +4211,27 @@ Registra contra una representación local del mapa y puede usar más geometría,
 
 La implementación completa de un SLAM LiDAR está fuera del alcance de Open3D; aquí la librería se usa para estudiar los bloques geométricos.
 
-<a id="11-3-gazebo"></a>
+
+### 📝 Mini resumen
+
+- Una cadena LiDAR puede ser: La densidad anisotrópica y el motion distortion cambian la elección de parámetros respecto a RGB-D.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [11.3. Ejemplo con Gazebo y transporte ROS 2](#11-3-ejemplo-con-gazebo-y-transporte-ros-2).
+
+<a id="11-3-ejemplo-con-gazebo-y-transporte-ros-2"></a>
 
 ## 11.3. Ejemplo con Gazebo y transporte ROS 2
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["11.3. Ejemplo con Gazebo y transporte ROS 2"]
+    A --> I1["Implementación práctica prevista — pipeline robótica…"]
+```
+
 
 La segunda pasada incluirá un ejemplo de mundo Gazebo con:
 
@@ -2922,9 +4290,28 @@ Recorrido de Gazebo sincronizado con mapa Open3D y curva de error.
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="11-4-datasets"></a>
+
+### 📝 Mini resumen
+
+- La segunda pasada incluirá un ejemplo de mundo Gazebo con: ROS 2 podrá transportar mensajes, pero no se explicarán publishers, subscribers, QoS ni launch files.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [11.4. Datasets, métricas y reproducibilidad](#11-4-datasets-metricas-y-reproducibilidad).
+
+<a id="11-4-datasets-metricas-y-reproducibilidad"></a>
 
 ## 11.4. Datasets, métricas y reproducibilidad
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["11.4. Datasets, métricas y reproducibilidad"]
+    A --> I1["11.4.1. Datos recomendados"]
+    A --> I2["11.4.2. Métricas"]
+```
+
 
 Los datasets grandes no se subirán al repositorio. Se utilizarán scripts de descarga y una estructura local ignorada por Git.
 
@@ -2967,9 +4354,29 @@ Según tarea:
 
 No se mezclará una métrica de registro con una de reconstrucción sin explicar qué mide.
 
-<a id="11-5-conexiones"></a>
+
+### 📝 Mini resumen
+
+- Los datasets grandes no se subirán al repositorio.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [11.5. Conexión con OpenCV, SLAM y ORB-SLAM3](#11-5-conexion-con-opencv-slam-y-orb-slam3).
+
+<a id="11-5-conexion-con-opencv-slam-y-orb-slam3"></a>
 
 ## 11.5. Conexión con OpenCV, SLAM y ORB-SLAM3
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["11.5. Conexión con OpenCV, SLAM y ORB-SLAM3"]
+    A --> I1["OpenCV"]
+    A --> I2["SLAM"]
+    A --> I3["ORB-SLAM3"]
+```
+
 
 ### OpenCV
 
@@ -2999,22 +4406,58 @@ ORB-SLAM3 produce poses y mapa sparse de MapPoints. Open3D puede utilizar trayec
 
 ---
 
-<a id="12-rendimiento"></a>
+
+### 📝 Mini resumen
+
+- Proporciona: Open3D toma el relevo cuando la representación principal ya es 3D.
+
+
+## 📝 Mini resumen del apartado 11
+
+- **11.1. Pipeline RGB-D**
+- **11.2. Pipeline LiDAR**
+- **11.3. Ejemplo con Gazebo y transporte ROS 2**
+- **11.4. Datasets, métricas y reproducibilidad**
+- **11.5. Conexión con OpenCV, SLAM y ORB-SLAM3**
+
+<a id="12-rendimiento-tensor-api-y-diseno-de-software-3d"></a>
 
 # 12. Rendimiento, Tensor API y diseño de software 3D
 
-Una pipeline puede ser geométricamente correcta y aun así ser inutilizable por memoria, latencia o transferencias CPU/GPU. La última parte de la hoja introduce criterios para que los futuros ejemplos Python/C++ sean comparables y mantenibles.
-
-## Bibliografía y enlaces de interés
-
+## 📚 Bibliografía y enlaces de interés
 - [Open3D — Tensor](https://www.open3d.org/docs/release/tutorial/core/tensor.html).
 - [Open3D — Tensor geometry](https://www.open3d.org/docs/release/tutorial/t_geometry/index.html).
 - [Open3D — Tensor pipelines](https://www.open3d.org/docs/release/tutorial/t_pipelines/index.html).
 - [Open3D — C++ project integration](https://www.open3d.org/docs/release/cpp_project.html).
 
-<a id="12-1-legacy-tensor"></a>
+
+## 🧠 Mapa del apartado 12
+
+```mermaid
+flowchart LR
+    A["12. Rendimiento, Tensor API y diseño de software 3D"]
+    A --> S1["12.1. Legacy Geometry frente a Tensor Geometry"]
+    click S1 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#12-1-legacy-geometry-frente-a-tensor-geometry" "Ir a 12.1. Legacy Geometry frente a Tensor…"
+    A --> S2["12.2. Device, dtype, CPU y aceleración"]
+    click S2 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#12-2-device-dtype-cpu-y-aceleracion" "Ir a 12.2. Device, dtype, CPU y aceleración"
+    A --> S3["12.3. Atributos personalizados y conversiones"]
+    click S3 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#12-3-atributos-personalizados-y-conversiones" "Ir a 12.3. Atributos personalizados y conv…"
+    A --> S4["12.4. Medición de rendimiento y uso de memoria"]
+    click S4 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#12-4-medicion-de-rendimiento-y-uso-de-memoria" "Ir a 12.4. Medición de rendimiento y uso d…"
+    A --> S5["12.5. Criterios para una implementación mantenible"]
+    click S5 "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D#12-5-criterios-para-una-implementacion-mantenible" "Ir a 12.5. Criterios para una implementaci…"
+```
+
+
+Una pipeline puede ser geométricamente correcta y aun así ser inutilizable por memoria, latencia o transferencias CPU/GPU. La última parte de la hoja introduce criterios para que los futuros ejemplos Python/C++ sean comparables y mantenibles.
+
+
+<a id="12-1-legacy-geometry-frente-a-tensor-geometry"></a>
 
 ## 12.1. Legacy Geometry frente a Tensor Geometry
+
+
+
 
 La wiki no presentará una API como “la buena” y otra como “la mala”.
 
@@ -3034,9 +4477,29 @@ La wiki no presentará una API como “la buena” y otra como “la mala”.
 
 Cada futuro ejemplo indicará cuál usa y por qué.
 
-<a id="12-2-device-dtype"></a>
+
+### 📝 Mini resumen
+
+- La wiki no presentará una API como “la buena” y otra como “la mala”.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [12.2. Device, dtype, CPU y aceleración](#12-2-device-dtype-cpu-y-aceleracion).
+
+<a id="12-2-device-dtype-cpu-y-aceleracion"></a>
 
 ## 12.2. Device, dtype, CPU y aceleración
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["12.2. Device, dtype, CPU y aceleración"]
+    A --> I1["12.2.1. dtype"]
+    A --> I2["12.2.2. Device"]
+    A --> I3["12.2.3. Benchmark correcto"]
+```
+
 
 ### 12.2.1. dtype
 
@@ -3062,9 +4525,21 @@ El timing debe especificar si incluye:
 - primera ejecución/warm-up;
 - visualización.
 
-<a id="12-3-atributos"></a>
+
+### 📝 Mini resumen
+
+- Un tensor puede usar float32 o float64.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [12.3. Atributos personalizados y conversiones](#12-3-atributos-personalizados-y-conversiones).
+
+<a id="12-3-atributos-personalizados-y-conversiones"></a>
 
 ## 12.3. Atributos personalizados y conversiones
+
+
+
 
 La Tensor API permite asociar atributos a puntos. Esto facilita conservar:
 
@@ -3077,9 +4552,30 @@ Pero toda operación que submuestrea o selecciona puntos debe propagar atributos
 
 Una conversión legacy↔tensor puede perder atributos que no tengan correspondencia. Los ejemplos comprobarán explícitamente esa pérdida.
 
-<a id="12-4-benchmark"></a>
+
+### 📝 Mini resumen
+
+- La Tensor API permite asociar atributos a puntos.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [12.4. Medición de rendimiento y uso de memoria](#12-4-medicion-de-rendimiento-y-uso-de-memoria).
+
+<a id="12-4-medicion-de-rendimiento-y-uso-de-memoria"></a>
 
 ## 12.4. Medición de rendimiento y uso de memoria
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["12.4. Medición de rendimiento y uso de memoria"]
+    A --> I1["12.4.1. Medir por escala de problema"]
+    A --> I2["12.4.2. Separar etapas"]
+    A --> I3["12.4.3. Python frente a C++"]
+    A --> I4["Implementación práctica prevista — benchmark Python/C…"]
+```
+
 
 ### 12.4.1. Medir por escala de problema
 
@@ -3148,9 +4644,30 @@ El ejemplo deberá:
 
 El ejemplo deberá guardar los parámetros utilizados junto a los resultados. La sintaxis propia de Python o C++ se explicará solo cuando sea imprescindible y se enlazará a la wiki de Programación para los detalles del lenguaje.
 
-<a id="12-5-mantenibilidad"></a>
+
+### 📝 Mini resumen
+
+- No basta con “tardó 20 ms”.
+
+### ➡️ Siguiente lectura recomendada
+
+Continúa con [12.5. Criterios para una implementación mantenible](#12-5-criterios-para-una-implementacion-mantenible).
+
+<a id="12-5-criterios-para-una-implementacion-mantenible"></a>
 
 ## 12.5. Criterios para una implementación mantenible
+
+### 🧠 Mapa del subapartado
+
+```mermaid
+flowchart LR
+    A["12.5. Criterios para una implementación mantenible"]
+    A --> I1["12.5.1. Configuración externa"]
+    A --> I2["12.5.2. Determinismo"]
+    A --> I3["12.5.3. Validación antes de visualización"]
+    A --> I4["12.5.4. Material legacy"]
+```
+
 
 Los programas de la segunda fase seguirán una estructura común:
 
@@ -3219,3 +4736,33 @@ La idea más importante no es una función concreta de la librería. Es mantener
 [⬆️ Volver al índice](#indice)  
 [🏠 Volver al inicio](#inicio)
 
+### 📝 Mini resumen
+
+- Los programas de la segunda fase seguirán una estructura común: Los ejemplos grandes podrán dividirse cuando sea más didáctico.
+
+
+## 📝 Mini resumen del apartado 12
+
+- **12.1. Legacy Geometry frente a Tensor Geometry**
+- **12.2. Device, dtype, CPU y aceleración**
+- **12.3. Atributos personalizados y conversiones**
+- **12.4. Medición de rendimiento y uso de memoria**
+- **12.5. Criterios para una implementación mantenible**
+
+---
+
+## 🔗 Conexiones de la hoja
+
+| Destino | Relación |
+|---|---|
+| [Reconstrucción 3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Reconstrucción-3D) | Continuación o concepto directamente relacionado con esta hoja. |
+| [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM) | Continuación o concepto directamente relacionado con esta hoja. |
+| [Proyecto Final](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final) | Continuación o concepto directamente relacionado con esta hoja. |
+| [Métodos Matemáticos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki) | Fuente canónica para álgebra, transformaciones y herramientas matemáticas generales. |
+| [Programación](https://github.com/IvanCS-Chenfu/Programacion/wiki) | Fuente canónica para detalles generales de Python, C++ y organización de código. |
+
+---
+
+[⬆️ Volver al índice](#indice)  
+[🏠 Volver al inicio](#inicio)  
+[🌐 Volver a la Wiki Principal](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
