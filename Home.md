@@ -1,178 +1,96 @@
-# 📷 Visión por Computador
+# 🌍 Visión por Computador
 
-> Wiki de percepción para robótica que recorre la visión 2D, la geometría de cámara, la percepción 3D y SLAM, conectando teoría, implementación y evaluación reproducible.
+> Aprende a procesar imágenes, recuperar geometría 3D, detectar objetos y combinar percepción en escenas espaciales.
 
-La documentación activa se concentra deliberadamente en unas pocas **hojas lógicas**. El material histórico que ya no debe aparecer como página independiente se conserva en `legacy`, fuera de la navegación principal.
+Esta wiki recorre cinco temas que conectan visión clásica, percepción 3D, detección aprendida y SLAM visual. Está dirigida a personas con programación básica en Python/C++ y fundamentos de vectores, matrices y geometría. La primera versión teórica está en revisión: los ejemplos prácticos completos, imágenes principales y vídeos figuran como TODO por subapartado.
 
-> **TODO:** añadir aquí una imagen, GIF o miniatura real del Proyecto Final cuando exista una ejecución estable.
+## 🎯 Qué encontrarás
 
----
+- **Visión 2D y reconstrucción geométrica:** imagen digital, cámara, OpenCV, segmentación, keypoints, matching, estéreo y profundidad.
+- **Nubes de puntos con Open3D:** representación, filtros, voxelización, normales, RANSAC, registro e integración.
+- **Detección visual con YOLO:** tarea, funcionamiento, inferencia Python/C++ y evaluación de modelos existentes.
+- **SLAM visual con ORB-SLAM3:** modos de sensor, arquitectura, configuración, ejecución y evaluación.
+- **Scene understanding:** asociación semántica y geométrica, scene graphs e interfaces/librerías existentes.
 
-## 🧭 Áreas principales
+> [!IMPORTANT]
+> Los ejemplos prácticos completos se realizarán después de aceptar estas explicaciones. Los códigos de OpenCV, Open3D y YOLO se plantean en Python y C++; para YOLO, la ruta C++ dependerá de exportación/runtime compatible.
 
-### 📷 OpenCV
+## 🧭 Explorar la wiki
 
-Desde la adquisición y formación de imagen hasta calibración, procesamiento, features, geometría epipolar, estéreo y reconstrucción multivista.
+### 📷 Visión 2D y geometría
 
-[Explorar OpenCV →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV)
+| Hoja | Qué aprenderás | Nivel | Enlace |
+|---|---|---|---|
+| 📷 Visión 2D y reconstrucción geométrica | Cámara, procesamiento OpenCV, correspondencias y profundidad estéreo | Inicial → avanzado | [Abrir](Vision-2D-y-reconstruccion-geometrica) |
 
-### ☁️ Open3D
+### ☁️ Percepción geométrica 3D
 
-Nubes de puntos, RGB-D, geometría local, registro, pose graphs, superficies, TSDF y pipelines 3D.
+| Hoja | Qué aprenderás | Nivel | Enlace |
+|---|---|---|---|
+| ☁️ Nubes de puntos con Open3D | Limpiar, reducir, segmentar, registrar y evaluar nubes | Intermedio | [Abrir](Nubes-de-puntos-con-Open3D) |
 
-[Explorar Open3D →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D)
+### 🧠 Percepción semántica e integración
 
-### 🗺️ SLAM
+| Hoja | Qué aprenderás | Nivel | Enlace |
+|---|---|---|---|
+| 🧠 Detección visual con YOLO | Inferir y evaluar detecciones de objetos con modelos existentes | Intermedio | [Abrir](Deteccion-visual-con-YOLO) |
+| 🧩 Scene understanding | Asociar objetos con geometría, relaciones e interfaces de percepción | Avanzado | [Abrir](Scene-understanding) |
 
-Teoría general de localización y mapeado, frontend/backend, cierres de bucle, observabilidad y evaluación. Se mantiene genérica para facilitar su futura migración a Robótica.
+### 🧭 Localización y mapeado
 
-[Explorar SLAM →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM)
+| Hoja | Qué aprenderás | Nivel | Enlace |
+|---|---|---|---|
+| 🧭 SLAM visual con ORB-SLAM3 | Ejecutar y analizar SLAM visual, visual-inercial y mapas | Intermedio → avanzado | [Abrir](SLAM-visual-con-ORB-SLAM3) |
 
-### 🛰️ ORB-SLAM3
-
-Arquitectura interna e implementación de ORB-SLAM3, utilizando la hoja de SLAM como fuente para la teoría general.
-
-[Explorar ORB-SLAM3 →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3)
+## 🧠 Mapa global de conocimiento
 
 ```mermaid
 flowchart LR
-    V["Visión por Computador"] --> CV["OpenCV"]
-    V --> O3D["Open3D"]
-    CV --> SL["SLAM"]
-    O3D --> SL
-    SL --> ORB["ORB-SLAM3"]
-    CV --> PF["Proyecto Final"]
-    O3D --> PF
-    SL --> PF
-    ORB --> PF
-    click CV "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV" "Abrir OpenCV"
-    click O3D "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D" "Abrir Open3D"
-    click SL "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM" "Abrir SLAM"
-    click ORB "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3" "Abrir ORB-SLAM3"
-    click PF "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final" "Abrir Proyecto Final"
+    A["Visión 2D y geometría"] --> B["Nubes 3D con Open3D"]
+    A --> C["YOLO"]
+    A --> D["ORB-SLAM3"]
+    B --> E["Scene understanding"]
+    C --> E
+    D --> E
+    click A "Vision-2D-y-reconstruccion-geometrica" "Visión 2D"
+    click B "Nubes-de-puntos-con-Open3D" "Open3D"
+    click C "Deteccion-visual-con-YOLO" "YOLO"
+    click D "SLAM-visual-con-ORB-SLAM3" "ORB-SLAM3"
+    click E "Scene-understanding" "Scene understanding"
 ```
 
----
+## 📚 Ruta de lectura
 
-## 📚 Explorar la wiki
+1. [Visión 2D y reconstrucción geométrica](Vision-2D-y-reconstruccion-geometrica) — adquiere bases de cámara, procesamiento y profundidad.
+2. [Nubes de puntos con Open3D](Nubes-de-puntos-con-Open3D) — procesa la geometría 3D obtenida.
+3. [Detección visual con YOLO](Deteccion-visual-con-YOLO) — añade clases y cajas para identificar objetos.
+4. [SLAM visual con ORB-SLAM3](SLAM-visual-con-ORB-SLAM3) — estudia movimiento y mapa a lo largo del tiempo.
+5. [Scene understanding](Scene-understanding) — integra semántica, profundidad y relaciones espaciales.
 
-### 📷 Visión 2D y geometría multivista
+Las hojas se pueden consultar por separado si ya se dominan sus prerrequisitos. La ruta anterior prioriza dependencias conceptuales; ORB-SLAM3 puede leerse después de los fundamentos geométricos.
 
-| Hoja | Qué encontrarás | Nivel | Enlace |
-|---|---|---|---|
-| OpenCV | Imagen, cámara, calibración, procesamiento, features, estéreo y reconstrucción | Básico → Avanzado | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV) |
+## 🧪 Prácticas y Trabajos Finales
 
-### 🌐 Percepción 3D
+Cada tema termina con un Trabajo Final propio: reconstrucción estéreo, registro de capturas, evaluación/despliegue de detector, ejecución y análisis de una secuencia SLAM y construcción de una escena semántica/geométrica. Sus códigos principales, figuras y vídeos siguen pendientes de la revisión teórica y se trabajarán después subapartado por subapartado.
 
-| Hoja | Qué encontrarás | Nivel | Enlace |
-|---|---|---|---|
-| Open3D | Nubes, registro, RGB-D, TSDF, superficies y pipelines 3D | Intermedio → Avanzado | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D) |
+## 🛠️ Recursos pendientes
 
-### 🗺️ Localización y mapeado
+> [!NOTE]
+> TODO — Códigos principales: preparar ejemplos completos en Python y C++ para OpenCV, Open3D y YOLO; permitirán ejecutar y comparar cada pipeline. La ruta C++ de YOLO empleará un modelo exportado y runtime verificado.
+>
+> TODO — Imágenes principales: crear figuras por subapartado para aclarar geometría de cámara, efectos de filtrado, disparidad, registro 3D, arquitectura SLAM y relaciones de escena.
+>
+> TODO — Vídeos: guiones para demostraciones cortas por subapartado y Trabajos Finales; mostrarán ejecución, resultados y errores observables. El usuario realiza las grabaciones.
 
-| Hoja | Qué encontrarás | Nivel | Enlace |
-|---|---|---|---|
-| SLAM | Teoría general de estimación, mapas, loops y evaluación | Avanzado | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM) |
-| ORB-SLAM3 | Arquitectura e implementación de un sistema visual / visual-inercial | Avanzado | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3) |
-
-### 🚀 Proyecto
-
-| Hoja | Qué encontrarás | Nivel | Enlace |
-|---|---|---|---|
-| Proyecto Final | Integración reproducible de visión 2D, 3D y SLAM | Avanzado | [Abrir →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final) |
-
----
-
-## 🧠 Mapa de la wiki
-
-```mermaid
-flowchart LR
-    A["OpenCV · imagen y geometría"] --> B["Open3D · percepción 3D"]
-    A --> C["SLAM · estimación y mapa"]
-    B --> C
-    C --> D["ORB-SLAM3 · implementación"]
-    A --> P["Proyecto Final"]
-    B --> P
-    C --> P
-    D --> P
-    click A "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV" "Abrir OpenCV"
-    click B "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D" "Abrir Open3D"
-    click C "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM" "Abrir SLAM"
-    click D "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3" "Abrir ORB-SLAM3"
-    click P "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final" "Abrir Proyecto Final"
-```
-
----
-
-## 🚀 Proyecto Final
-
-### Pipeline de percepción visual y reconstrucción 3D reproducible
-
-El proyecto integrador combina calibración, correspondencias, geometría multivista, reconstrucción 3D, registro y evaluación, dejando preparada una extensión hacia SLAM / ORB-SLAM3.
-
-**Conceptos integrados:**
-
-- modelo de cámara y calibración;
-- features, matching y verificación geométrica;
-- triangulación / profundidad;
-- nubes de puntos y registro con Open3D;
-- estimación de trayectoria y evaluación;
-- integración progresiva con SLAM.
-
-> **TODO:** completar implementación, imagen y vídeo durante la fase práctica del Proyecto Final.
-
-[📘 Ver Proyecto Final →](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final)
-
----
-
-## 🛣️ Cómo recorrer esta wiki
-
-### 📷 Ruta principal
-
-```mermaid
-flowchart LR
-    CV["OpenCV"] --> O3D["Open3D"] --> SL["SLAM"] --> ORB["ORB-SLAM3"] --> PF["Proyecto Final"]
-    CV --> SL
-    click CV "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV" "Comenzar por OpenCV"
-    click O3D "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D" "Continuar con Open3D"
-    click SL "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM" "Estudiar SLAM"
-    click ORB "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3" "Estudiar ORB-SLAM3"
-    click PF "https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final" "Abrir Proyecto Final"
-```
-
-Dentro de **OpenCV** la progresión interna ya recorre fundamentos → formación de imagen → calibración → procesamiento → segmentación → features → geometría multivista → reconstrucción, por lo que no es necesario mantener esas antiguas divisiones como páginas separadas.
-
----
-
-## 🌐 Conexiones con otras wikis
-
-```mermaid
-flowchart LR
-    CV["Visión por Computador"] --> MM["Métodos Matemáticos"]
-    CV --> ROS2["ROS2"]
-    CV --> GZ["Gazebo"]
-    CV --> WP["Wiki Principal"]
-    click MM "https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki" "Abrir Métodos Matemáticos"
-    click ROS2 "https://github.com/IvanCS-Chenfu/ROS2/wiki" "Abrir ROS2"
-    click GZ "https://github.com/IvanCS-Chenfu/Gazebo/wiki" "Abrir Gazebo"
-    click WP "https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki" "Abrir Wiki Principal"
-```
+## 🔗 Conexiones con otras wikis
 
 | Wiki | Relación |
 |---|---|
-| [Métodos Matemáticos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki) | Transformaciones, álgebra, optimización y herramientas matemáticas transversales. |
-| [Programación](https://github.com/IvanCS-Chenfu/Programacion/wiki) | Python, C++, CMake y conceptos de software que aquí solo se contextualizan. |
-| [ROS2](https://github.com/IvanCS-Chenfu/ROS2/wiki) | Transporte e integración de datos de percepción en sistemas robóticos. |
-| [Gazebo](https://github.com/IvanCS-Chenfu/Gazebo/wiki) | Generación reproducible de imágenes, profundidad, LiDAR e IMU simulados. |
+| [Programación](https://github.com/IvanCS-Chenfu/Programacion/wiki) | Python, C++, terminal y compilación. |
+| [Métodos Matemáticos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki) | Geometría, álgebra lineal y optimización. |
+| [ROS 2](https://github.com/IvanCS-Chenfu/ROS2/wiki) | Interfaces de mensajes y posible integración robótica. |
 
----
+## 🌐 Accesos
 
-## 🔗 Accesos rápidos
-
-- 📷 [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV)
-- ☁️ [Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D)
-- 🗺️ [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM)
-- 🛰️ [ORB-SLAM3](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3)
-- 🚀 [Proyecto Final](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final)
 - 💻 [Repositorio de código](https://github.com/IvanCS-Chenfu/Vision-por-Computador)
-- 🏠 [Volver a la Wiki Principal](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
+- 🌐 [Wiki principal](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)

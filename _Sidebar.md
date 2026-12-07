@@ -1,24 +1,23 @@
-### 🧭 Visión por Computador
+- 🏠 [Home](Home)
 
-- 🧭 [Visión por Computador](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki)
+### 📷 Visión 2D y geometría
 
-### 📷 Visión 2D y geometría multivista
+- 📷 [Visión 2D y reconstrucción geométrica](Vision-2D-y-reconstruccion-geometrica)
 
-- 📷 [OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/OpenCV)
+### ☁️ Percepción geométrica 3D
 
-### 🌐 Percepción 3D
+- ☁️ [Nubes de puntos con Open3D](Nubes-de-puntos-con-Open3D)
 
-- ☁️ [Open3D](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Open3D)
+### 🧠 Percepción semántica e integración
 
-### 🗺️ Localización y mapeado
+- 🧠 [Detección visual con YOLO](Deteccion-visual-con-YOLO)
 
-- 🧭 [SLAM](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/SLAM)
-- 🛰️ [ORB-SLAM3](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/ORB-SLAM3)
+- 🧩 [Scene understanding](Scene-understanding)
 
-### 🚀 Proyecto integrador
+### 🧭 Localización y mapeado
 
-- 🚀 [Proyecto Final](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Proyecto-Final)
+- 🧭 [SLAM visual con ORB-SLAM3](SLAM-visual-con-ORB-SLAM3)
 
 ### Volver
 
-- 🏠 [Home](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
+- 🌐 [Wiki principal](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
