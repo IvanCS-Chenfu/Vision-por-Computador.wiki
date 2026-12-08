@@ -1,462 +1,250 @@
 # 🧩 Scene understanding
 
-> Cómo combinar detecciones, geometría e incertidumbre para construir una descripción espacial consultable de una escena.
+> Cómo pasar de reconocer elementos en una imagen a mantener una descripción espacial y temporal de un entorno observado.
 
 ## 📌 Ficha rápida
 
 | Campo | Información |
 |---|---|
-| Nivel | Avanzado / integrador |
-| Requisitos | Detección YOLO, cámara/depth y geometría 3D; programación básica; [YOLO](Deteccion-visual-con-YOLO), [Visión 2D](Vision-2D-y-reconstruccion-geometrica) y [Open3D](Nubes-de-puntos-con-Open3D) |
-| Resultado | Crear objetos espaciales, relaciones y una representación evaluable de escena |
-| Enfoque | Cámara estática; sin tracking temporal avanzado ni planificación robótica |
+| Nivel | Intermedio → avanzado |
+| Requisitos | Imágenes y cámara; detección; geometría 3D; coordenadas y transformaciones. Para cámara móvil, conceptos de SLAM. Véanse las referencias enlazadas más abajo. |
+| Resultado | Diseñar una descripción de escena apropiada para una imagen, vídeo de cámara fija o secuencia con cámara móvil, y explicar qué evidencia sostiene cada entidad, relación y cambio. |
+| Alcance | Cuatro escenarios de complejidad creciente. Se estudia la integración; no se reimplementan YOLO, ORB-SLAM3 ni un sistema general de SLAM. |
 
 ## 🧭 Antes de leer
 
-Una lista de cajas no es todavía una descripción de escena. Para construir una representación espacial hay que asociar instancias, clases, posiciones, marcos de coordenadas y relaciones; también hay que distinguir **predicción** de **medición** y conservar incertidumbre.
+Comprender una escena no es una única operación ni tiene una salida universal. Un detector contesta principalmente «qué objetos candidatos aparecen en este fotograma y dónde están en la imagen». Para responder «dónde están en la habitación», «cuál es el mismo objeto que antes» o «se mueve respecto al suelo», hace falta añadir, respectivamente, geometría, asociación temporal y un marco de referencia que tenga en cuenta el movimiento de la cámara.
 
-No existe un único protocolo universal que defina toda la comprensión de escenas. Sí existen interfaces para intercambiar detecciones y sistemas/librerías que construyen representaciones espaciales. Esta hoja diferencia esas funciones y estudia cuándo conviene reutilizarlas. La integración completa con ROS 2 no se asume como prerrequisito.
+La progresión separa dos causas de cambio: **la cámara puede moverse** y **la escena puede cambiar**. En una imagen aislada no existe historia; con cámara fija la comparación entre fotogramas es sencilla pero sensible a iluminación y oclusión; con cámara móvil el fondo también se desplaza en la imagen; y con cámara y objetos móviles hay que estimar ambos movimientos.
 
-## 📑 Índice maestro
+Una detección 2D no trae distancia métrica por sí sola. La profundidad requiere una fuente geométrica —por ejemplo RGB-D o estéreo—, o una estimación monocular con supuestos/modelo y su incertidumbre. Para transformar coordenadas entre píxel, cámara y mundo se necesitan calibración y convenciones coherentes. La [proyección y calibración de cámara](Vision-2D-y-reconstruccion-geometrica#1-2-proyeccion-y-calibracion-de-camara), la [profundidad estéreo](Vision-2D-y-reconstruccion-geometrica#4-2-disparidad-profundidad-y-nube-inicial), las [transformaciones 3D](Nubes-de-puntos-con-Open3D#1-2-sistemas-de-coordenadas-y-transformaciones) y los [modos de sensor de ORB-SLAM3](SLAM-visual-con-ORB-SLAM3#1-2-modos-de-sensor-y-observabilidad) se explican en sus temas respectivos.
 
-- [1. De detecciones a comprensión de escena](#1-de-detecciones-a-comprension-de-escena)
+## 📑 Índice maestro del tema
 
-  - [1.1. Niveles semánticos y geométricos](#1-1-niveles-semanticos-y-geometricos)
+- [1. Bloque I — Una imagen aislada](Scene-understanding-1-imagen-aislada#1-bloque-i-una-imagen-aislada)
 
-  - [1.2. Relaciones espaciales y scene graphs](#1-2-relaciones-espaciales-y-scene-graphs)
+  - [1.1. Hipótesis semánticas en una imagen](Scene-understanding-1-imagen-aislada#11-hipotesis-semanticas-en-una-imagen)
 
-- [2. Asociación de semántica y geometría](#2-asociacion-de-semantica-y-geometria)
+  - [1.2. Geometría de una observación](Scene-understanding-1-imagen-aislada#12-geometria-de-una-observacion)
 
-  - [2.1. De caja 2D a posición 3D](#2-1-de-caja-2d-a-posicion-3d)
+  - [1.3. Representación de una escena instantánea](Scene-understanding-1-imagen-aislada#13-representacion-de-una-escena-instantanea)
 
-  - [2.2. Objetos, atributos y relaciones derivadas](#2-2-objetos-atributos-y-relaciones-derivadas)
+- [2. Bloque II — Cámara fija y escena cambiante](Scene-understanding-2-camara-fija-escena-dinamica#2-bloque-ii-camara-fija-y-escena-cambiante)
 
-- [3. Interfaces y librerías existentes](#3-interfaces-y-librerias-existentes)
+  - [2.1. Fondo, movimiento y semántica](Scene-understanding-2-camara-fija-escena-dinamica#21-fondo-movimiento-y-semantica)
 
-  - [3.1. Interfaces de datos e interoperabilidad](#3-1-interfaces-de-datos-e-interoperabilidad)
+  - [2.2. Identidad y estado a través del vídeo](Scene-understanding-2-camara-fija-escena-dinamica#22-identidad-y-estado-a-traves-del-video)
 
-  - [3.2. Sistemas de scene graph y percepción semántica 3D](#3-2-sistemas-de-scene-graph-y-percepcion-semantica-3d)
+  - [2.3. Estado temporal y eventos de escena](Scene-understanding-2-camara-fija-escena-dinamica#23-estado-temporal-y-eventos-de-escena)
 
-- [4. Evaluación y límites](#4-evaluacion-y-limites)
+- [3. Bloque III — Cámara móvil y entorno estático](Scene-understanding-3-camara-movil-escena-estatica#3-bloque-iii-camara-movil-y-entorno-estatico)
 
-  - [4.1. Consistencia y calidad de la escena](#4-1-consistencia-y-calidad-de-la-escena)
+  - [3.1. Pose de cámara como marco para fusionar vistas](Scene-understanding-3-camara-movil-escena-estatica#31-pose-de-camara-como-marco-para-fusionar-vistas)
 
-  - [4.2. Incertidumbre, ambigüedad y fallos](#4-2-incertidumbre-ambiguedad-y-fallos)
+  - [3.2. Fusionar semántica con MapPoints](Scene-understanding-3-camara-movil-escena-estatica#32-fusionar-semantica-con-mappoints)
 
-- [5. Trabajo Final](#5-trabajo-final)
+  - [3.3. Del mapa disperso a mapa/objetos 3D](Scene-understanding-3-camara-movil-escena-estatica#33-del-mapa-disperso-a-mapaobjetos-3d)
+
+- [4. Bloque IV — Cámara móvil y escena dinámica](Scene-understanding-4-camara-movil-escena-dinamica#4-bloque-iv-camara-movil-y-escena-dinamica)
+
+  - [4.1. Separar ego-motion y movimiento de objetos](Scene-understanding-4-camara-movil-escena-dinamica#41-separar-ego-motion-y-movimiento-de-objetos)
+
+  - [4.2. SLAM robusto y mapa estático en presencia de dinámicos](Scene-understanding-4-camara-movil-escena-dinamica#42-slam-robusto-y-mapa-estatico-en-presencia-de-dinamicos)
+
+  - [4.3. Grafo temporal con objetos estáticos y dinámicos](Scene-understanding-4-camara-movil-escena-dinamica#43-grafo-temporal-con-objetos-estaticos-y-dinamicos)
+
+- [5. Trabajo Final — Describir una habitación bajo cuatro condiciones](#5-trabajo-final-describir-una-habitacion-bajo-cuatro-condiciones)
 
 ## 🧠 Mapa del tema
 
 ```mermaid
 flowchart LR
-    A["1. Entidades y relaciones"] --> B["2. Asociar 2D con 3D"]
-    C["YOLO: clases y cajas"] --> B
-    D["Cámara/depth: geometría"] --> B
-    B --> E["Objetos y relaciones espaciales"]
-    E --> F["3. Interfaces/librerías"]
-    E --> G["4. Validación e incertidumbre"]
-    click A "#1-de-detecciones-a-comprension-de-escena" "Representación"
-    click B "#2-asociacion-de-semantica-y-geometria" "Asociación"
-    click F "#3-interfaces-y-librerias-existentes" "Herramientas"
-    click G "#4-evaluacion-y-limites" "Validación"
+    I["1 · Imagen aislada"] --> S["Semántica y geometría disponible"]
+    S --> G["Descripción instantánea"]
+    G --> F["2 · Cámara fija: comparar fotogramas"]
+    F --> T["Tracks y eventos temporales"]
+    G --> M["3 · Cámara móvil: estimar pose"]
+    M --> P["Fusionar observaciones en marco común"]
+    P --> D["4 · Cámara y escena dinámicas"]
+    D --> R["Separar movimiento de cámara y objetos"]
+    R --> O["Mapa estable + tracks dinámicos + relaciones"]
+    O --> W["Trabajo Final"]
+    click I "Scene-understanding-1-imagen-aislada#1-bloque-i-una-imagen-aislada" "Bloque I"
+    click F "Scene-understanding-2-camara-fija-escena-dinamica#2-bloque-ii-camara-fija-y-escena-cambiante" "Bloque II"
+    click M "Scene-understanding-3-camara-movil-escena-estatica#3-bloque-iii-camara-movil-y-entorno-estatico" "Bloque III"
+    click D "Scene-understanding-4-camara-movil-escena-dinamica#4-bloque-iv-camara-movil-y-escena-dinamica" "Bloque IV"
 ```
 
-<a id="1-de-detecciones-a-comprension-de-escena"></a>
-## 1. De detecciones a comprensión de escena
+<a id="1-que-significa-describir-una-escena"></a>
+## 1. Qué significa describir una escena
 
-Scene understanding organiza evidencias visuales y geométricas para describir qué hay y cómo se relacionan los elementos.
+### De píxeles a afirmaciones justificadas
 
-### 🧠 Grafo del apartado
+Una descripción útil conserva la diferencia entre observación e inferencia. «La red neuronal detecta una silla con score 0,82» es una salida del modelo. «El centro de la silla está a 2,1 m» solo es defendible si hay profundidad, calibración, asociación píxel-profundidad y una definición reproducible de centro. «La silla está delante de la mesa» exige geometría y una regla para esa relación. «La misma silla aparece en dos imágenes» requiere asociación temporal; la clase no basta para distinguir instancias.
 
-```mermaid
-flowchart LR
-    A["1.1 Niveles semánticos y geométricos"] --> B["1.2 Relaciones y scene graphs"]
-    click A "#1-1-niveles-semanticos-y-geometricos" "Niveles"
-    click B "#1-2-relaciones-espaciales-y-scene-graphs" "Grafo"
+Por eso el flujo conceptual no es «YOLO devuelve la escena completa», sino una cadena de módulos con evidencia y límites:
+
+1. **Observar:** adquirir imagen y, si existe, profundidad con marcas de tiempo y calibración.
+2. **Proponer semántica:** detectar clases, cajas o máscaras; guardar score y modelo.
+3. **Añadir geometría:** retroproyectar píxeles con profundidad válida o derivar geometría de estéreo; mantener el sistema de coordenadas.
+4. **Asociar:** relacionar detecciones dentro del fotograma, con tracks anteriores o con entidades del mapa.
+5. **Construir relaciones:** calcular relaciones geométricas o temporales explícitas; si falta evidencia, dejar el valor desconocido.
+6. **Publicar una salida:** lista de instancias, mapa semántico, scene graph, secuencia de eventos o texto derivado.
+
+### Representaciones complementarias
+
+No hay un único formato que sea óptimo para toda aplicación. Cada formato responde preguntas distintas:
+
+| Representación | Contenido típico | Pregunta que permite responder | Lo que no garantiza |
+|---|---|---|---|
+| Detecciones por fotograma | Clase, score, caja/máscara y tiempo | ¿Qué propone el detector en esta imagen? | Distancia, identidad persistente o relaciones globales. |
+| Lista de objetos | Entidades y atributos observados | ¿Qué entidades tenemos registradas? | Estructura espacial completa o historia fiable. |
+| Tracks | IDs temporales y observaciones por frame | ¿Qué detecciones parecen corresponder al mismo objeto durante este clip? | Identidad permanente entre sesiones o movimiento métrico. |
+| Mapa geométrico/semántico | Superficie, puntos o vóxeles con etiquetas | ¿Dónde están las observaciones en un marco común? | Semántica completa ni identidad perfecta por objeto. |
+| Scene graph | Nodos y relaciones tipadas | ¿Qué objetos/espacios y relaciones se conocen? | Verdad automática: depende de estimaciones y reglas previas. |
+| Texto | Resumen generado a partir de campos estructurados | ¿Cómo comunicar una síntesis a una persona? | Trazabilidad si se redacta libremente sin datos fuente. |
+
+Un **scene graph** suele representar entidades como nodos y relaciones como aristas. Puede combinar jerarquía (`habitación contiene mesa`), geometría (`vaso sobre mesa`) y tiempo (`persona se desplaza hacia puerta`). La taxonomía exacta depende del sistema. Una lista JSON de detecciones no se convierte en grafo solo por estar serializada como JSON.
+
+Ejemplo mínimo de registro —no implica que se conozca todo el entorno—:
+
+```json
+{
+  "id": "track-12",
+  "clase": "silla",
+  "observacion": {"frame": 48, "bbox_xyxy": [120, 80, 260, 310], "score": 0.82},
+  "posicion_m": null,
+  "relaciones": [],
+  "estado": "observada",
+  "procedencia": "detector:modelo-X"
+}
 ```
 
-<a id="1-1-niveles-semanticos-y-geometricos"></a>
-### 1.1. Niveles semánticos y geométricos
+`posicion_m: null` es más honesto que fabricar una distancia a partir de una caja RGB. En una aplicación real también se deben guardar unidades, marcos, timestamps, política de asociación y, cuando proceda, incertidumbre.
 
-Una detección puede contener clase, caja, score e identificador local. La geometría agrega posición, orientación, escala y marco de coordenadas. El contexto agrega relaciones o estructura de lugares. Cada nivel responde preguntas distintas: “¿qué clase predice el modelo?”, “¿dónde se encuentra?” y “¿qué relación mantiene con otros elementos?”.
+### Incertidumbre, procedencia y evaluación
 
-Conviene etiquetar el origen de cada valor. La clase y score pueden provenir de YOLO; la profundidad de estéreo/RGB-D; la pose 3D de una proyección calibrada; una relación puede inferirse de distancias, segmentación o contexto. Una inferencia no debe transformarse en una medida con apariencia de certeza.
+Una descripción de escena acumula errores de percepción, geometría, pose y asociación. El score de un detector no es automáticamente una probabilidad calibrada de que la proposición sea cierta; tampoco resume la incertidumbre de profundidad o pose. Conviene conservar campos separados: confianza del detector, validez/rango de profundidad, covarianza de pose si la fuente la proporciona, edad del track y origen de la relación.
 
-Un objeto detectado en 2D aún puede carecer de ubicación 3D fiable. La caja puede incluir fondo, profundidad puede faltar en píxeles ocluidos y una sola vista no siempre revela forma y orientación. Scene understanding debe poder conservar “desconocido” o “no medido” sin inventar un valor.
+La evaluación depende de la salida: detecciones con métricas de detección/segmentación; tracking con métricas de asociación; trayectoria y mapa con métricas geométricas; relaciones con etiquetas de referencia; eventos con anotaciones temporales. Una escena visualmente convincente no es por sí sola prueba de exactitud. La calidad también se comprueba con casos de oclusión, cambios de iluminación, objetos no entrenados, deriva de pose y contradicciones entre fotogramas.
 
-**Resumen.** Integra semántica, geometría y contexto como datos con fuentes diferentes; conserva procedencia e incertidumbre.
+<a id="2-como-leer-los-cuatro-escenarios"></a>
+## 2. Cómo leer los cuatro escenarios
 
-> **Imagen principal — TODO:** presentar una escena como detecciones 2D, objetos 3D y estructura contextual; diferenciar predicción y medida.
->
-> **Vídeo — TODO:** inspeccionar una escena con objetos bien localizados y otro sin profundidad válida; mostrará cuándo no asignar posición.
->
-> **Código principal — TODO:** modelar un objeto con clase, fuente, posición opcional y marco en una estructura Python; elaborar equivalente C++ si sirve a la integración elegida.
+| Escenario | Qué permanece conocido | Problema nuevo | Salida que tiene sentido |
+|---|---|---|---|
+| Imagen aislada | Un único instante | No hay historia ni pose global | Detecciones/relaciones 2D; 3D solo con evidencia de profundidad. |
+| Cámara fija, escena cambiante | Marco de cámara aproximadamente constante | Fondo, objetos y eventos cambian | Tracks, estado temporal e inventario con timestamps. |
+| Cámara móvil, escena estática | El entorno se trata como rígido | Cada vista tiene distinto marco de cámara | Trayectoria y mapa común con semántica fusionada. |
+| Cámara móvil, escena dinámica | Solo algunas partes se consideran estables | Ego-motion y movimiento de objetos se mezclan | Mapa estable más tracks/estados de objetos dinámicos. |
 
-#### ⚠️ Errores frecuentes
+Estas condiciones son modelos didácticos, no etiquetas absolutas. Una cámara fija puede vibrar; una escena «estática» puede tener personas ocasionales; un sistema real debe detectar cuándo sus supuestos dejan de cumplirse.
 
-| Error | Criterio de corrección |
-|---|---|
-| Tratar score de clase como exactitud espacial | Mantener separadas confianza semántica y precisión de posición. |
-| Asignar 3D a toda caja | Rechazar si falta profundidad/calibración válida. |
-| Perder procedencia de datos | Guardar fuente y transformación de cada atributo. |
-
-#### 🔗 Contenido relacionado
-
-| Contenido | Relación |
-|---|---|
-| [YOLO](Deteccion-visual-con-YOLO) | Proporciona clases y cajas. |
-| [Posición 3D desde caja](#2-1-de-caja-2d-a-posicion-3d) | Aporta geometría solo bajo condiciones explícitas. |
-
-#### 📚 Fuentes
-
-| Fuente | Concepto respaldado |
-|---|---|
-| [vision_msgs: Detection3D](https://github.com/ros-perception/vision_msgs/blob/ros2/vision_msgs/msg/Detection3D.msg) | Datos estructurados de detección 3D: hipótesis, caja y encabezado. |
-
-<a id="1-2-relaciones-espaciales-y-scene-graphs"></a>
-### 1.2. Relaciones espaciales y scene graphs
-
-Un **scene graph** representa entidades como nodos y relaciones como aristas. Un nodo puede representar objeto, habitación o estructura; sus atributos guardan clase, posición, tamaño, evidencia y confianza. Una arista puede expresar relación espacial o semántica: “sobre”, “dentro de”, “junto a” o “parte de”.
-
-Algunas relaciones se derivan de geometría, como cercanía entre centroides. Otras requieren formas/superficies, por ejemplo “encima de” puede necesitar orientación, soporte y contacto; decidirla solo por coordenadas puede fallar con perspectiva o marcos incorrectos. Una descripción de escena debe indicar la regla o evidencia que genera cada arista.
-
-Los grafos pueden ser jerárquicos, persistentes o actualizados con el tiempo. En el alcance inicial se estudia una escena estática; tracking, identidad persistente y cambio temporal quedan fuera. El grafo mínimo puede servir como representación didáctica aunque un sistema mayor incorpore más niveles.
-
-**Resumen.** El grafo ofrece una estructura consultable de objetos y relaciones; su significado depende de los tipos de nodo/arista y reglas de construcción.
-
-> **Imagen principal — TODO:** ilustrar un grafo de una mesa con objetos, atributos y relaciones; explicará nodos, aristas y jerarquía.
->
-> **Vídeo — TODO:** consultar el grafo para responder qué objetos están sobre una superficie; mostrará utilidad y límites.
->
-> **Código principal — TODO:** implementar nodos/aristas y consultas geométricas sencillas en Python, marcando relación no determinada cuando la evidencia no baste.
-
-#### ⚠️ Errores frecuentes
-
-| Error | Criterio de corrección |
-|---|---|
-| Confundir grafo de escena con grafo de covisibilidad | Comparar tipo de nodo y relación representada. |
-| Crear relaciones solo por distancia | Explicitar umbral y evidencia; permitir abstención. |
-| Mezclar objeto e instancia | Distinguir clase general de entidad concreta observada. |
-
-#### 🔗 Contenido relacionado
-
-| Contenido | Relación |
-|---|---|
-| [Hydra](#3-2-sistemas-de-scene-graph-y-percepcion-semantica-3d) | Ejemplo de sistema que construye scene graphs 3D. |
-| [Objetos y relaciones derivadas](#2-2-objetos-atributos-y-relaciones-derivadas) | Define entidades que llenan el grafo. |
-
-#### 📚 Fuentes
-
-| Fuente | Concepto respaldado |
-|---|---|
-| [Hydra: Real-time Spatial Perception](https://github.com/MIT-SPARK/Hydra) | Construcción y optimización de 3D scene graphs desde sensores. |
-| [Hughes et al., Foundations of Spatial Perception](https://arxiv.org/abs/2305.07154) | Representaciones jerárquicas de percepción espacial. |
-
-<a id="2-asociacion-de-semantica-y-geometria"></a>
-## 2. Asociación de semántica y geometría
-
-Para colocar una detección en el espacio se asocian sus píxeles con profundidad y parámetros de cámara. La caja no debe proyectarse ciegamente como si todos sus píxeles fueran el mismo objeto.
-
-### 🧠 Grafo del apartado
-
-```mermaid
-flowchart LR
-    A["2.1 Caja, píxel y profundidad"] --> B["2.2 Entidad y relación"]
-    click A "#2-1-de-caja-2d-a-posicion-3d" "Proyección"
-    click B "#2-2-objetos-atributos-y-relaciones-derivadas" "Representación"
-```
-
+<a id="3-dependencias-entre-temas-de-la-wiki"></a>
 <a id="2-1-de-caja-2d-a-posicion-3d"></a>
-### 2.1. De caja 2D a posición 3D
+La explicación antes titulada «De caja 2D a posición 3D» ahora está desarrollada en [Geometría de una observación](Scene-understanding-1-imagen-aislada#1-2-geometria-de-una-observacion).
 
-Con profundidad axial $Z$ en un píxel $(u,v)$ y parámetros intrínsecos $f_x,f_y,c_x,c_y$, un modelo pinhole obtiene $X=(u-c_x)Z/f_x$ y $Y=(v-c_y)Z/f_y$. El punto $(X,Y,Z)$ queda en marco de cámara; para expresarlo en mundo se aplica la pose inversa apropiada.
+## 3. Dependencias entre temas de la wiki
 
-La parte difícil es elegir $u,v,Z$. El centro de una caja puede caer en fondo, hueco u oclusión. Si hay una máscara por instancia, se puede resumir profundidad sobre píxeles de la máscara y usar una estadística robusta; si solo hay caja, conviene descartar bordes y revisar dispersión. Superficies inclinadas, objetos extensos y profundidad estimada en estéreo cambian mucho dentro de una caja.
+| Tema | Se reutiliza para | Página de referencia |
+|---|---|---|
+| Visión 2D y reconstrucción geométrica | Modelo de cámara, keypoints, correspondencias, epipolaridad y profundidad | [Visión 2D y reconstrucción geométrica](Vision-2D-y-reconstruccion-geometrica) |
+| Detección visual con YOLO | Clases, cajas/máscaras, inferencia y límites de score | [Detección visual con YOLO](Deteccion-visual-con-YOLO) |
+| Nubes de puntos con Open3D | Sistemas de coordenadas, reducción, fusión y superficies | [Nubes de puntos con Open3D](Nubes-de-puntos-con-Open3D) |
+| SLAM visual con ORB-SLAM3 | Pose, tracking, mapa de landmarks y modos de sensor | [SLAM visual con ORB-SLAM3](SLAM-visual-con-ORB-SLAM3) |
 
-Para nube de puntos organizada se consulta el punto asociado al píxel; para nube no organizada se requiere proyección/intrínsecos y asociación con la imagen. Se comprueba sincronización, alineamiento RGB-depth, unidades y valores inválidos. Si esas precondiciones no se cumplen, se registra detección 2D sin ubicación 3D.
-
-```python
-x = (u - cx) * z / fx
-```
-
-La línea muestra la coordenada horizontal de cámara; usa profundidad válida en las mismas unidades del sistema.
-
-**Resumen.** La proyección inversa exige intrínsecos, profundidad en el píxel correcto y marco de coordenadas explícito.
-
-> **Imagen principal — TODO:** superponer caja/máscara sobre profundidad y trazar píxel-rayo-punto 3D; destacará píxeles inválidos y fondo.
->
-> **Vídeo — TODO:** asociar YOLO con depth en una escena estática y visualizar casos descartados por falta de profundidad.
->
-> **Código principal — TODO:** proyectar detecciones a 3D con Python y, si el formato de sensor lo justifica, C++; conservar fuente, unidad y marco.
-
-#### ⚠️ Errores frecuentes
-
-| Error | Criterio de corrección |
-|---|---|
-| Tomar profundidad de centro de caja sin inspección | Usar máscara o estadística de región y comprobar dispersión. |
-| Mezclar RGB y depth no alineados | Registrar/calibrar y sincronizar las imágenes. |
-| No declarar marco/unidad | Guardar `camera`/`world` y unidades en cada posición. |
-| Usar depth inválida como cero | Propagar estado inválido/ausente. |
-
-#### 🔗 Contenido relacionado
-
-| Contenido | Relación |
-|---|---|
-| [Calibración de cámara](Vision-2D-y-reconstruccion-geometrica#1-2-proyeccion-y-calibracion-de-camara) | Proporciona intrínsecos y transformación. |
-| [RGB-D en Open3D](Nubes-de-puntos-con-Open3D#1-1-nube-de-puntos-atributos-y-formatos) | Aporta representación geométrica. |
-
-#### 📚 Fuentes
-
-| Fuente | Concepto respaldado |
-|---|---|
-| [OpenCV calib3d](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html) | Proyección de puntos entre cámara e imagen. |
-| [Open3D RGB-D image](https://www.open3d.org/docs/latest/tutorial/geometry/rgbd_image.html) | Asociación de color, profundidad e intrínsecos. |
-
-<a id="2-2-objetos-atributos-y-relaciones-derivadas"></a>
-### 2.2. Objetos, atributos y relaciones derivadas
-
-Una entidad 3D mínima puede incluir `id`, clase, score, posición, dimensiones opcionales, marco, timestamp y procedencia. No todos los campos son igualmente fiables: clase puede ser ambigua; posición deriva de profundidad; orientación de una caja 2D puede no observarse. Conviene almacenar ausencias como tales y no rellenarlas con valores implícitos.
-
-Relaciones geométricas se derivan con reglas explícitas. Para “cerca”, se necesita una distancia y escala de escena; para “sobre”, puede requerirse normal de superficie, altura y soporte; para “dentro de”, la caja quizá sea insuficiente y haga falta volumen o máscara 3D. Reglas simples son útiles como demostración, pero deben documentar umbrales y casos ambiguos.
-
-La incertidumbre puede expresarse con rangos, covarianza si está disponible o etiquetas cualitativas (válida, débil, desconocida). Una posición cuyo depth varía mucho dentro de máscara no debe presentarse como punto preciso. El grafo debe permitir corregir/eliminar relaciones cuando nueva evidencia las contradiga.
-
-**Resumen.** Una entidad es una hipótesis estructurada, no una verdad inmutable. Atributos, relaciones, evidencia y confianza deben permanecer trazables.
-
-> **Imagen principal — TODO:** mostrar tabla de atributos de una entidad y su nodo/aristas con niveles de incertidumbre.
->
-> **Vídeo — TODO:** comparar regla “cerca” y “encima de” en escenas distintas, incluyendo una relación que queda desconocida.
->
-> **Código principal — TODO:** crear objetos/relaciones consultables en Python y validar campos, marcos y referencias.
-
-#### ⚠️ Errores frecuentes
-
-| Error | Criterio de corrección |
-|---|---|
-| Crear id persistente a partir de índice de detección | Distinguir identificador por cuadro de identidad temporal. |
-| Inferir soporte por distancia solamente | Añadir normal, contacto y supuestos o abstenerse. |
-| Descartar score/incertidumbre al exportar | Mantenerlos para consumidores posteriores. |
-
-#### 🔗 Contenido relacionado
-
-| Contenido | Relación |
-|---|---|
-| [Scene graphs](#1-2-relaciones-espaciales-y-scene-graphs) | Organiza nodos y relaciones. |
-| [Interfaces de datos](#3-1-interfaces-de-datos-e-interoperabilidad) | Define cómo compartir atributos. |
-
-#### 📚 Fuentes
-
-| Fuente | Concepto respaldado |
-|---|---|
-| [vision_msgs Detection3D](https://github.com/ros-perception/vision_msgs/blob/ros2/vision_msgs/msg/Detection3D.msg) | Campos de resultado, caja, encabezado e id de detección 3D. |
-
-<a id="3-interfaces-y-librerias-existentes"></a>
-## 3. Interfaces y librerías existentes
-
-Hay que diferenciar esquemas de mensaje que transportan datos y sistemas que producen mapas/grafos. Ninguno cubre automáticamente todos los pasos semánticos y geométricos.
-
-### 🧠 Grafo del apartado
-
-```mermaid
-flowchart LR
-    A["3.1 Interfaces de mensajes"] --> B["3.2 Librerías/sistemas"]
-    click A "#3-1-interfaces-de-datos-e-interoperabilidad" "Interfaces"
-    click B "#3-2-sistemas-de-scene-graph-y-percepcion-semantica-3d" "Sistemas"
-```
-
-<a id="3-1-interfaces-de-datos-e-interoperabilidad"></a>
-### 3.1. Interfaces de datos e interoperabilidad
-
-ROS 2 define tipos de mensajes que facilitan que nodos de distintos paquetes intercambien resultados. `vision_msgs` incluye interfaces para clasificación y detección 2D/3D. `Detection3D`, por ejemplo, contiene encabezado, hipótesis/clasificaciones y una caja 3D, con identificador opcional; el mensaje no transporta por sí solo todos los datos de imagen que originaron la detección.
-
-Eso es una **interfaz de mensajes**, no un protocolo universal completo de comprensión de escena ni un algoritmo. No decide cómo se obtiene profundidad, cómo se orienta un objeto ni qué relación significa “encima de”. Para datos temporales se deben conservar timestamp y frame; para datos geométricos, unidad y convención de coordenadas. La interoperabilidad depende de que productores y consumidores interpreten esos campos de forma coherente.
-
-Si ROS 2 está disponible, adaptar una salida de detector a `vision_msgs` es una práctica útil. Si no se usa ROS, un esquema local/serializado puede servir para enseñar estructura, pero no se debe llamar mensaje ROS ni afirmar interoperabilidad con nodos ROS.
-
-**Resumen.** `vision_msgs` estandariza tipos de resultado de percepción dentro del ecosistema ROS; no define todo un scene graph ni sustituye algoritmos de percepción.
-
-> **Imagen principal — TODO:** dibujar productor YOLO, mensaje Detection2D/3D y consumidores, marcando campos que se transportan/no transportan.
->
-> **Vídeo — TODO:** mostrar una detección serializada y un nodo/lector que la interpreta; si no hay ROS 2, usar lector local y explicitarlo.
->
-> **Código principal — TODO:** adaptar una detección a `vision_msgs` en ROS 2 si el entorno se valida; mantener equivalente independiente solo como formato didáctico.
-
-#### ⚠️ Errores frecuentes
-
-| Error | Criterio de corrección |
-|---|---|
-| Llamar protocolo universal a `vision_msgs` | Describirlo como paquete de interfaces ROS. |
-| Perder timestamp/frame | Copiar encabezado y respetar sincronización. |
-| Suponer que contiene imagen fuente | Consultar definición; referenciar sensor/datos aparte cuando proceda. |
-
-#### 🔗 Contenido relacionado
-
-| Contenido | Relación |
-|---|---|
-| [Detección YOLO](Deteccion-visual-con-YOLO) | Fuente posible de hipótesis de detección. |
-| [Scene graphs](#1-2-relaciones-espaciales-y-scene-graphs) | Capa de representación más expresiva que detecciones. |
-
-#### 📚 Fuentes
-
-| Fuente | Concepto respaldado |
-|---|---|
-| [`vision_msgs` ROS 2 package](https://github.com/ros-perception/vision_msgs) | Tipos de mensajes del paquete. |
-| [`Detection3D.msg`](https://github.com/ros-perception/vision_msgs/blob/ros2/vision_msgs/msg/Detection3D.msg) | Campos de detección 3D y límites del mensaje. |
+La teoría de esta wiki resumirá la pieza necesaria para seguir cada integración y enlazará a la explicación completa. Una librería de tracking no sustituye un estimador de pose métrica; una nube densa no identifica objetos por sí sola; y un grafo semántico no corrige una mala calibración.
 
 <a id="3-2-sistemas-de-scene-graph-y-percepcion-semantica-3d"></a>
-### 3.2. Sistemas de scene graph y percepción semántica 3D
+<a id="4-salidas-e-interfaces-existentes"></a>
+## 4. Salidas e interfaces existentes
 
-Hay herramientas que cubren problemas diferentes. **Hydra**, del grupo MIT-SPARK, es un sistema robótico para construir y optimizar scene graphs 3D en tiempo real a partir de datos sensoriales. Su estructura es más amplia que un adaptador de detecciones: integra percepción espacial, mapas y capas jerárquicas. El repositorio actual apunta a una variante ROS 2; instalación y sensores compatibles deben verificarse antes de prometer ejecución.
+Las interfaces de robótica ayudan a transportar observaciones entre nodos, pero un mensaje no define automáticamente el algoritmo que las fusiona. Por ejemplo, [`vision_msgs/Detection3D`](https://github.com/ros-perception/vision_msgs/blob/ros2/vision_msgs/msg/Detection3D.msg) modela una detección 3D con hipótesis, caja y resultados asociados. Eso sirve para interoperabilidad de detecciones; no especifica un scene graph global, una política de IDs persistentes ni la relación completa entre objetos y habitaciones.
 
-**Open3D-ML** extiende Open3D con tareas de aprendizaje 3D, incluyendo segmentación semántica de nubes y detección 3D según modelos/datasets disponibles. Puede asignar clases a puntos o cajas; no debe confundirse con un sistema de escena completo que necesariamente relacione entidades y construya una jerarquía espacial.
+Existen sistemas de investigación y librerías que construyen mapas semánticos o grafos 3D. **Hydra** es un sistema incremental de scene graphs 3D, con componentes y dependencias propios; se presentará como alternativa a estudiar, no como dependencia garantizada de la práctica. **SceneGraphFusion** muestra construcción incremental de grafos desde secuencias RGB-D. Los trabajos de SLAM dinámico como **DynaSLAM** y **DynaSLAM II** muestran que la escena dinámica exige integrar segmentación/seguimiento con geometría; no consiste en pasar la salida de un detector a ORB-SLAM3 sin adaptación.
 
-La elección depende de entradas, hardware, ROS 2, licencia, mantenimiento y objetivo didáctico. Una herramienta madura se puede analizar como caso de estudio o ejecutar sobre datos compatibles; si sus requisitos son excesivos, un grafo local pequeño puede servir para explicar la idea, dejando documentada la barrera. Esta primera versión no afirma que las dependencias se hayan instalado ni que una demo haya sido ejecutada.
+<a id="1-bloque-i-una-imagen-aislada"></a>
+## 1. Bloque I — Una imagen aislada
 
-**Resumen.** Hydra es un sistema de scene graph; Open3D-ML aporta aprendizaje sobre nubes; `vision_msgs` intercambia detecciones. Son capas distintas que pueden complementarse.
+La primera hoja explica qué puede describirse desde un solo instante, cuándo una máscara puede aportar geometría y cómo construir una representación instantánea sin inventar historial. La salida puede ser útil aunque no sea un mapa 3D.
 
-> **Imagen principal — TODO:** comparar entradas/salidas y función de `vision_msgs`, Hydra y Open3D-ML; mostrará qué resuelve cada uno y qué no.
->
-> **Vídeo — TODO:** cuando se elija y ejecute una librería, mostrar sus datos de entrada y escena/grafo de salida; si no es viable, enseñar una salida oficial y registrar la barrera.
->
-> **Código principal — TODO:** probar una librería seleccionada con un dataset compatible y usar su salida en una escena; concretar versión/requisitos en la fase práctica.
+<a id="2-bloque-ii-camara-fija-y-escena-cambiante"></a>
+## 2. Bloque II — Cámara fija y escena cambiante
 
-#### ⚠️ Errores frecuentes
+La segunda hoja introduce el tiempo sin añadir ego-motion: fondo, detección, tracking e interpretación cauta de entradas, salidas y oclusiones.
 
-| Error | Criterio de corrección |
+<a id="3-bloque-iii-camara-movil-y-entorno-estatico"></a>
+## 3. Bloque III — Cámara móvil y entorno estático
+
+La tercera hoja usa la pose para transformar observaciones de distintos frames al mismo marco. Distingue el mapa disperso de SLAM de una reconstrucción densa y de una lista de objetos.
+
+<a id="4-bloque-iv-camara-movil-y-escena-dinamica"></a>
+## 4. Bloque IV — Cámara móvil y escena dinámica
+
+La cuarta hoja estudia el caso más difícil: el movimiento global de cámara y el movimiento independiente de objetos. Combina semántica y consistencia geométrica, y conserva capas/estados diferentes para el mapa y los tracks.
+
+<a id="5-trabajo-final-describir-una-habitacion-bajo-cuatro-condiciones"></a>
+## 5. Trabajo Final — Describir una habitación bajo cuatro condiciones
+
+### 📌 Ficha rápida
+
+| Campo | Información |
 |---|---|
-| Confundir Hydra con `vision_msgs` | Hydra construye estructura de percepción; el mensaje transporta tipos de dato. |
-| Suponer que Open3D-ML genera relaciones de escena | Verificar tarea concreta del modelo/pipeline. |
-| Copiar una demo sin verificar dependencias | Registrar commit, ROS 2, dataset y hardware. |
-| Tratar librería candidata como ya ejecutada | Marcar ejecución como pendiente hasta comprobarla. |
+| Requisitos | Los cuatro bloques de este tema; conceptos selectivos de YOLO, geometría, Open3D y ORB-SLAM3. |
+| Entregable | Una descripción estructurada de la misma habitación en cuatro entradas: imagen, cámara fija con cambios, cámara móvil en escena quieta y cámara móvil con un objeto móvil. |
+| Criterio principal | Toda afirmación conserva su fuente y marco temporal/espacial; los casos no observables se marcan desconocidos. |
 
-#### 🔗 Contenido relacionado
+### Objetivo y decisiones
 
-| Contenido | Relación |
-|---|---|
-| [Nubes de puntos con Open3D](Nubes-de-puntos-con-Open3D) | Open3D-ML se apoya en el ecosistema de Open3D. |
-| [ORB-SLAM3](SLAM-visual-con-ORB-SLAM3) | Localización/mapa puede ser entrada de percepción espacial mayor. |
+El trabajo compara qué información se puede añadir a medida que cambian los sensores y supuestos. No pretende crear un sistema universal ni entrenar un detector o SLAM desde cero. Para que la evaluación sea reproducible, se fija una habitación, una cámara, los datos de calibración disponibles, la fuente de profundidad (si la hay), las etiquetas que reconoce el detector y una secuencia corta con un objeto móvil.
 
-#### 📚 Fuentes
+El producto mantiene separadas estas capas:
+
+1. **Observaciones:** resultados por frame con timestamp, clase, score, caja/máscara y procedencia.
+2. **Geometría:** posición en el marco de cámara y, cuando se conozca pose fiable, en un marco global; registrar invalidez y unidad.
+3. **Asociación temporal:** IDs de track acotados al clip y transiciones observado/ocluido/perdido/reaparecido.
+4. **Mapa/relaciones:** entidades estáticas y relaciones justificadas; geometría densa solo cuando la fuente y el coste lo permitan.
+5. **Resumen:** texto derivado de los campos estructurados, sin introducir afirmaciones nuevas.
+
+### Desarrollo conceptual
+
+Para la imagen única, crear detecciones y relaciones 2D; añadir posición 3D únicamente si se proporcionan profundidad y calibración compatibles. Para la cámara fija, procesar frames ordenados, asociar observaciones y registrar eventos con tiempos. Para la secuencia móvil estática, obtener poses de un sistema disponible y fusionar evidencia en un marco común; evaluar si el mapa sparse basta o si se requiere integración RGB-D. En la escena dinámica, estimar primero movimiento de cámara con puntos aparentemente estáticos, verificar candidatos dinámicos con movimiento residual y mantener tracks que no contaminen el mapa permanente.
+
+Una comparación útil es que el mismo mueble puede aparecer con varios bboxes en cada caso, pero solo en la secuencia móvil y con pose común se intenta afirmar una posición global estable. En cambio, que una persona pertenezca a la clase «persona» no prueba que se haya movido: hacen falta observaciones en el tiempo y compensación de cámara.
+
+### Recursos pendientes de esta fase
+
+> [!NOTE]
+> TODO — Código principal: crear una práctica modular con entradas pequeñas y salidas inspeccionables para los cuatro escenarios. Separar detector/tracker, estimador de pose y fusión; documentar qué dependencias se reutilizan y qué parte de asociación/grafo se implementa. No empezar hasta aceptar el texto teórico y acordar el diseño de los ejemplos prácticos.
+
+> [!NOTE]
+> TODO — Diagrama principal: mostrar las cuatro configuraciones, entradas/salidas y en qué punto aparecen profundidad, pose y estado temporal. Debe señalar explícitamente las salidas desconocidas cuando falte evidencia.
+
+> [!NOTE]
+> TODO — Vídeo del Trabajo Final: recorrer las cuatro condiciones con la misma habitación, enseñar una detección dudosa y una oclusión, e indicar qué afirmaciones sobreviven en cada representación. El usuario realizará la grabación; se preparará el guion en la fase de recursos.
+
+### Posibles ampliaciones
+
+- Añadir semántica de superficies/espacios además de objetos.
+- Consultar un scene graph 3D incremental existente, verificando antes sus versiones, dependencias, sensores y formatos de entrada.
+- Comparar poses de una sola fuente frente a una fusión geométrica y reportar deriva.
+- Añadir evaluación cuantitativa de tracks, pose, geometría y relaciones, no una sola puntuación para todo.
+
+### Fuentes del tema
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [Hydra official repository](https://github.com/MIT-SPARK/Hydra) | Sistema para construcción de 3D scene graphs desde sensor data. |
-| [Open3D-ML documentation](https://www.open3d.org/docs/latest/open3d_ml.html) | Extensión de Open3D para tareas de machine learning 3D. |
-| [Open3D-ML repository](https://github.com/isl-org/Open3D-ML) | Pipelines y tareas disponibles en la librería. |
-
-<a id="4-evaluacion-y-limites"></a>
-## 4. Evaluación y límites
-
-Una escena estructurada debe ser coherente, rastreable y suficientemente honesta sobre aquello que los sensores no observan.
-
-### 🧠 Grafo del apartado
-
-```mermaid
-flowchart LR
-    A["4.1 Consistencia"] --> B["4.2 Incertidumbre y fallos"]
-    click A "#4-1-consistencia-y-calidad-de-la-escena" "Validación"
-    click B "#4-2-incertidumbre-ambiguedad-y-fallos" "Incertidumbre"
-```
-
-<a id="4-1-consistencia-y-calidad-de-la-escena"></a>
-### 4.1. Consistencia y calidad de la escena
-
-Las comprobaciones estructurales verifican que cada arista apunta a nodos existentes, cada posición tenga frame y unidad y cada timestamp corresponda a datos compatibles. Reglas geométricas pueden detectar cajas fuera de campo, posiciones detrás de cámara, duplicados cercanos o relaciones contradictorias. Estas reglas encuentran inconsistencias, no garantizan verdad semántica.
-
-La calidad de un scene graph se evalúa según uso: precisión de clases, error de posición, calidad de cajas, cobertura de relaciones o desempeño en una tarea posterior. Si hay ground truth se pueden comparar nodos/aristas; si no, se usa revisión de casos y criterios explícitos. Una métrica de detección no mide por sí sola la calidad del grafo.
-
-**Resumen.** Validar tipos, marcos, referencias y geometría detecta errores mecánicos; evaluar semántica requiere etiquetas o inspección del objetivo.
-
-> **Imagen principal — TODO:** mostrar grafo válido y tres errores (marco ausente, nodo no referenciado, relación contradictoria).
->
-> **Vídeo — TODO:** ejecutar validación y corregir datos inválidos; explicará qué comprueba automáticamente.
->
-> **Código principal — TODO:** validar estructura, campos y relaciones geométricas simples en el grafo local.
-
-#### ⚠️ Errores frecuentes
-
-| Error | Criterio de corrección |
-|---|---|
-| Confundir estructura válida con escena correcta | Complementar reglas con ground truth o revisión. |
-| Medir solo mAP | Evaluar también asociación 3D y relaciones. |
-| Comparar posiciones sin marco | Transformar a marco común y documentar unidades. |
-
-#### 🔗 Contenido relacionado
-
-| Contenido | Relación |
-|---|---|
-| [Métricas YOLO](Deteccion-visual-con-YOLO#4-1-metricas-de-deteccion) | Evalúan una fuente semántica del grafo. |
-| [Registro Open3D](Nubes-de-puntos-con-Open3D#5-2-validacion-y-diagnostico-del-registro) | Evalúa fuente geométrica. |
-
-#### 📚 Fuentes
-
-| Fuente | Concepto respaldado |
-|---|---|
-| [Hydra paper](https://arxiv.org/abs/2201.13360) | Construcción/optimización de scene graph y evaluación del sistema. |
-
-<a id="4-2-incertidumbre-ambiguedad-y-fallos"></a>
-### 4.2. Incertidumbre, ambigüedad y fallos
-
-Una detección puede ser semánticamente incierta; una profundidad puede tener ruido o no existir; la transformación de cámara puede estar mal calibrada; una relación puede depender del contexto. Estas incertidumbres se propagan: un grafo construido a partir de detección y profundidad combina limitaciones de ambas.
-
-Oclusión y cajas mixtas pueden hacer que la profundidad de región pertenezca al fondo. Una categoría desconocida puede recibir una clase conocida incorrecta. Una relación “dentro de” puede ser imposible de decidir desde una vista parcial. La representación debe permitir scores, intervalos, evidencia o estado desconocido. Una salida más completa no es mejor si rellena cada campo con una conjetura oculta.
-
-**Resumen.** Comunicar incertidumbre preserva distinción entre observación, estimación y relación inferida, y evita que consumidores posteriores traten hipótesis como hechos.
-
-> **Imagen principal — TODO:** mostrar oclusión, depth mezclado y etiqueta ambigua con indicadores de confianza separados.
->
-> **Vídeo — TODO:** revisar casos ambiguos y mostrar cómo el grafo conserva “desconocido” en vez de asignar relación.
->
-> **Código principal — TODO:** propagar estados de validez y procedencia de la detección a posición y arista.
-
-#### ⚠️ Errores frecuentes
-
-| Error | Criterio de corrección |
-|---|---|
-| Un score único representa toda incertidumbre | Separar score semántico, calidad de depth y confianza de relación. |
-| Convertir desconocido en cero | Mantener estado ausente/invalidado, no valor geométrico. |
-| Ocultar regla que crea una relación | Guardar evidencia y umbrales usados. |
-
-#### 🔗 Contenido relacionado
-
-| Contenido | Relación |
-|---|---|
-| [Postprocesamiento YOLO](Deteccion-visual-con-YOLO#2-2-umbrales-nms-y-limites-de-las-predicciones) | La confianza de detección afecta nodos entrantes. |
-| [Profundidad estéreo](Vision-2D-y-reconstruccion-geometrica#4-2-disparidad-profundidad-y-nube-inicial) | Describe incertidumbre geométrica. |
-
-#### 📚 Fuentes
-
-| Fuente | Concepto respaldado |
-|---|---|
-| [vision_msgs Detection3D](https://github.com/ros-perception/vision_msgs/blob/ros2/vision_msgs/msg/Detection3D.msg) | Hipótesis/clasificaciones y datos espaciales estructurados. |
-| [Hydra paper](https://arxiv.org/abs/2201.13360) | Representación incremental de percepción espacial. |
-
-<a id="5-trabajo-final"></a>
-## 5. Trabajo Final
-
-### Construir una escena semántica y geométrica
-
-Tomar una escena estática con detecciones YOLO y profundidad calibrada; crear entidades, asociar posiciones 3D válidas, derivar unas pocas relaciones justificadas y construir un grafo consultable. Añadir trazabilidad, frame, unidad y estado de incertidumbre. Integra [YOLO](Deteccion-visual-con-YOLO), [cámara/profundidad](Vision-2D-y-reconstruccion-geometrica) y [Open3D](Nubes-de-puntos-con-Open3D).
-
-Revisar el ecosistema existente y usar una interfaz/librería compatible si aporta valor. `vision_msgs` puede transportar detecciones; Hydra construye scene graphs 3D; Open3D-ML aporta tareas semánticas sobre nubes. Si se selecciona una, registrar revisión, dependencias, licencia y datos; si no puede ejecutarse, explicar la incompatibilidad y mantener el grafo mínimo como demostración.
-
-**Resultado esperado:** escena visualizada con nodos/relaciones, tabla de entidades, detecciones sin profundidad marcadas y validación de estructura. Las relaciones deben tener reglas explícitas y permitir abstención.
-
-> **Imagen principal — TODO:** mostrar escena, depth, entidades 3D y scene graph conectado; incluir al menos un objeto incierto.
->
-> **Vídeo — TODO:** grabar construcción/consulta del grafo y revisión de una detección ambigua.
->
-> **Código principal — TODO:** implementar pipeline de Python y, si la herramienta seleccionada lo exige, adaptador C++/ROS; aprobación de dependencias antes de hacerlo.
-
-## 📚 Fuentes del tema
-
-| Fuente | Conceptos respaldados |
-|---|---|
-| [`vision_msgs`](https://github.com/ros-perception/vision_msgs) | Interfaces ROS para clasificación y detección. |
-| [Hydra](https://github.com/MIT-SPARK/Hydra) | Sistema de construcción de 3D scene graphs. |
-| [Hydra paper](https://arxiv.org/abs/2201.13360) | Diseño del sistema de percepción espacial. |
-| [Open3D-ML](https://www.open3d.org/docs/latest/open3d_ml.html) | Extensión de ML para datos 3D. |
+| [ORB-SLAM3 (Campos et al.)](https://arxiv.org/abs/2007.11898) | Modos visual, visual-inercial y multi-mapa; uso con cámaras monoculares, estéreo y RGB-D. |
+| [Open3D: RGB-D odometry](https://www.open3d.org/docs/latest/tutorial/pipelines/rgbd_odometry.html) | Estimación de transformación entre pares consecutivos RGB-D y requisitos de entrada sincronizada/registrada. |
+| [Open3D: reconstruction system](https://www.open3d.org/docs/latest/tutorial/reconstruction_system/system_overview.html) | Pipeline de reconstrucción con registro de fragmentos, refinamiento e integración RGB-D. |
+| [Ultralytics: tracking](https://docs.ultralytics.com/modes/track/) | Identificadores de track y compensación de movimiento de cámara en ciertos trackers; no equivalen a pose 3D métrica. |
+| [Hydra (MIT SPARK)](https://github.com/MIT-SPARK/Hydra) | Sistema de construcción incremental de scene graphs 3D y existencia de una implementación de investigación. |
+| [SceneGraphFusion](https://arxiv.org/abs/2103.14898) | Construcción incremental de scene graphs a partir de secuencias RGB-D. |
+| [DynaSLAM](https://arxiv.org/abs/1806.05620) y [DynaSLAM II](https://arxiv.org/abs/2010.07820) | Por qué el SLAM dinámico combina segmentación/seguimiento con geometría y tratamiento específico de objetos móviles. |
 
 ---
 
-**Vuelve a:** [Visión 2D y reconstrucción geométrica](Vision-2D-y-reconstruccion-geometrica), [Nubes de puntos con Open3D](Nubes-de-puntos-con-Open3D), [Detección visual con YOLO](Deteccion-visual-con-YOLO) o [SLAM visual con ORB-SLAM3](SLAM-visual-con-ORB-SLAM3).
+## ➡️ Continuar
+
+- [Bloque I — Una imagen aislada](Scene-understanding-1-imagen-aislada) — interpretar una observación y marcar sus límites.
+- [Volver al inicio de esta wiki](Home)

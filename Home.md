@@ -10,7 +10,7 @@ Esta wiki recorre cinco temas que conectan visión clásica, percepción 3D, det
 - **Nubes de puntos con Open3D:** representación, filtros, voxelización, normales, RANSAC, registro e integración.
 - **Detección visual con YOLO:** tarea, funcionamiento, inferencia Python/C++ y evaluación de modelos existentes.
 - **SLAM visual con ORB-SLAM3:** modos de sensor, arquitectura, configuración, ejecución y evaluación.
-- **Scene understanding:** asociación semántica y geométrica, scene graphs e interfaces/librerías existentes.
+- **Scene understanding:** cuatro casos progresivos —imagen aislada, cámara fija con cambios, cámara móvil estática y cámara móvil dinámica— que integran semántica, geometría, tracking, SLAM y scene graphs.
 
 > [!IMPORTANT]
 > Los ejemplos prácticos completos se realizarán después de aceptar estas explicaciones. Los códigos de OpenCV, Open3D y YOLO se plantean en Python y C++; para YOLO, la ruta C++ dependerá de exportación/runtime compatible.
@@ -34,7 +34,7 @@ Esta wiki recorre cinco temas que conectan visión clásica, percepción 3D, det
 | Hoja | Qué aprenderás | Nivel | Enlace |
 |---|---|---|---|
 | 🧠 Detección visual con YOLO | Inferir y evaluar detecciones de objetos con modelos existentes | Intermedio | [Abrir](Deteccion-visual-con-YOLO) |
-| 🧩 Scene understanding | Asociar objetos con geometría, relaciones e interfaces de percepción | Avanzado | [Abrir](Scene-understanding) |
+| 🧩 Scene understanding | Describir una imagen y ampliar la representación a vídeo fijo y escenas con cámara móvil, usando mapas, tracks y relaciones | Avanzado | [Abrir](Scene-understanding) |
 
 ### 🧭 Localización y mapeado
 
