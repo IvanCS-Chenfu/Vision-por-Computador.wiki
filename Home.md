@@ -1,19 +1,19 @@
 # 🌍 Visión por Computador
 
-> Aprende a procesar imágenes, recuperar geometría 3D, detectar objetos y combinar percepción en escenas espaciales.
+> Aprende a adquirir y analizar imágenes, recuperar geometría 3D, detectar objetos y combinar percepción espacial.
 
-Esta wiki recorre cinco temas que conectan visión clásica, percepción 3D, detección aprendida y SLAM visual. Está dirigida a personas con programación básica en Python/C++ y fundamentos de vectores, matrices y geometría. La primera versión teórica está en revisión: los ejemplos prácticos completos, imágenes principales y vídeos figuran como TODO por subapartado.
+Esta wiki conecta cinco temas de visión clásica, percepción 3D, detección aprendida y SLAM visual. Está dirigida a personas con programación básica en Python/C++ y fundamentos de vectores, matrices y geometría. La primera versión teórica está en revisión; los ejercicios completos, figuras y vídeos siguen pendientes para la fase posterior.
 
 ## 🎯 Qué encontrarás
 
-- **Visión 2D y reconstrucción geométrica:** imagen digital, cámara, OpenCV, segmentación, keypoints, matching, estéreo y profundidad.
+- **Visión 2D y reconstrucción geométrica:** adquisición, procesamiento clásico, segmentación, características, movimiento, calibración y estéreo.
 - **Nubes de puntos con Open3D:** representación, filtros, voxelización, normales, RANSAC, registro e integración.
 - **Detección visual con YOLO:** tarea, funcionamiento, inferencia Python/C++ y evaluación de modelos existentes.
 - **SLAM visual con ORB-SLAM3:** modos de sensor, arquitectura, configuración, ejecución y evaluación.
-- **Scene understanding:** cuatro casos progresivos —imagen aislada, cámara fija con cambios, cámara móvil estática y cámara móvil dinámica— que integran semántica, geometría, tracking, SLAM y scene graphs.
+- **Scene understanding:** imagen aislada, cámara fija con cambios, cámara móvil estática y cámara móvil dinámica.
 
 > [!IMPORTANT]
-> Los ejemplos prácticos completos se realizarán después de aceptar estas explicaciones. Los códigos de OpenCV, Open3D y YOLO se plantean en Python y C++; para YOLO, la ruta C++ dependerá de exportación/runtime compatible.
+> Los códigos prácticos completos, imágenes y vídeos se producirán tras aceptar los textos. Los protocolos de cámara y las funciones de OpenCV se contrastan con sus especificaciones y documentación correspondientes.
 
 ## 🧭 Explorar la wiki
 
@@ -21,34 +21,39 @@ Esta wiki recorre cinco temas que conectan visión clásica, percepción 3D, det
 
 | Hoja | Qué aprenderás | Nivel | Enlace |
 |---|---|---|---|
-| 📷 Visión 2D y reconstrucción geométrica | Cámara, procesamiento OpenCV, correspondencias y profundidad estéreo | Inicial → avanzado | [Abrir](Vision-2D-y-reconstruccion-geometrica) |
+| Visión 2D y reconstrucción geométrica | Portal, prerrequisitos, mapa global e índice completo | Inicial → avanzado | [Abrir](Vision-2D-y-reconstruccion-geometrica) |
+| Adquisición y fundamentos | Captura, representación digital, color, píxeles y operaciones básicas | Inicial | [Abrir](Vision-2D-adquisicion-y-fundamentos) |
+| Procesamiento y segmentación | Filtros, realce, bordes, máscaras, morfología y descriptores | Inicial → intermedio | [Abrir](Vision-2D-procesamiento-y-segmentacion) |
+| Geometría y características | Cámara, calibración, pose, puntos clave, matching y homografía | Intermedio | [Abrir](Vision-2D-geometria-y-caracteristicas) |
+| Movimiento y estéreo | Flujo óptico, epipolar, disparidad y profundidad | Intermedio → avanzado | [Abrir](Vision-2D-movimiento-y-estereo) |
+| Trabajo Final | Integración reproducible de captura, estéreo y evaluación | Avanzado | [Abrir](Vision-2D-trabajo-final) |
 
 ### ☁️ Percepción geométrica 3D
 
 | Hoja | Qué aprenderás | Nivel | Enlace |
 |---|---|---|---|
-| ☁️ Nubes de puntos con Open3D | Limpiar, reducir, segmentar, registrar y evaluar nubes | Intermedio | [Abrir](Nubes-de-puntos-con-Open3D) |
+| Nubes de puntos con Open3D | Limpiar, reducir, segmentar, registrar y evaluar nubes | Intermedio | [Abrir](Nubes-de-puntos-con-Open3D) |
 
 ### 🧠 Percepción semántica e integración
 
 | Hoja | Qué aprenderás | Nivel | Enlace |
 |---|---|---|---|
-| 🧠 Detección visual con YOLO | Inferir y evaluar detecciones de objetos con modelos existentes | Intermedio | [Abrir](Deteccion-visual-con-YOLO) |
-| 🧩 Scene understanding | Describir una imagen y ampliar la representación a vídeo fijo y escenas con cámara móvil, usando mapas, tracks y relaciones | Avanzado | [Abrir](Scene-understanding) |
+| Detección visual con YOLO | Inferir y evaluar detecciones con modelos existentes | Intermedio | [Abrir](Deteccion-visual-con-YOLO) |
+| Scene understanding | Describir imágenes y ampliar la representación a escenas temporales y móviles | Avanzado | [Abrir](Scene-understanding) |
 
 ### 🧭 Localización y mapeado
 
 | Hoja | Qué aprenderás | Nivel | Enlace |
 |---|---|---|---|
-| 🧭 SLAM visual con ORB-SLAM3 | Ejecutar y analizar SLAM visual, visual-inercial y mapas | Intermedio → avanzado | [Abrir](SLAM-visual-con-ORB-SLAM3) |
+| SLAM visual con ORB-SLAM3 | Ejecutar y analizar SLAM visual, visual-inercial y mapas | Intermedio → avanzado | [Abrir](SLAM-visual-con-ORB-SLAM3) |
 
 ## 🧠 Mapa global de conocimiento
 
 ```mermaid
 flowchart LR
-    A["Visión 2D y geometría"] --> B["Nubes 3D con Open3D"]
-    A --> C["YOLO"]
-    A --> D["ORB-SLAM3"]
+    A["Visión 2D"] --> B["Nubes 3D · Open3D"]
+    A --> C["Detección · YOLO"]
+    A --> D["SLAM visual · ORB-SLAM3"]
     B --> E["Scene understanding"]
     C --> E
     D --> E
@@ -61,26 +66,24 @@ flowchart LR
 
 ## 📚 Ruta de lectura
 
-1. [Visión 2D y reconstrucción geométrica](Vision-2D-y-reconstruccion-geometrica) — adquiere bases de cámara, procesamiento y profundidad.
-2. [Nubes de puntos con Open3D](Nubes-de-puntos-con-Open3D) — procesa la geometría 3D obtenida.
-3. [Detección visual con YOLO](Deteccion-visual-con-YOLO) — añade clases y cajas para identificar objetos.
-4. [SLAM visual con ORB-SLAM3](SLAM-visual-con-ORB-SLAM3) — estudia movimiento y mapa a lo largo del tiempo.
+1. [Visión 2D](Vision-2D-y-reconstruccion-geometrica) — adquiere bases de captura, procesamiento y geometría.
+2. [Nubes de puntos con Open3D](Nubes-de-puntos-con-Open3D) — continúa el tratamiento de la geometría 3D.
+3. [Detección visual con YOLO](Deteccion-visual-con-YOLO) — añade detección de clases con modelos existentes.
+4. [SLAM visual con ORB-SLAM3](SLAM-visual-con-ORB-SLAM3) — estudia movimiento, mapa y trayectoria.
 5. [Scene understanding](Scene-understanding) — integra semántica, profundidad y relaciones espaciales.
-
-Las hojas se pueden consultar por separado si ya se dominan sus prerrequisitos. La ruta anterior prioriza dependencias conceptuales; ORB-SLAM3 puede leerse después de los fundamentos geométricos.
 
 ## 🧪 Prácticas y Trabajos Finales
 
-Cada tema termina con un Trabajo Final propio: reconstrucción estéreo, registro de capturas, evaluación/despliegue de detector, ejecución y análisis de una secuencia SLAM y construcción de una escena semántica/geométrica. Sus códigos principales, figuras y vídeos siguen pendientes de la revisión teórica y se trabajarán después subapartado por subapartado.
+Cada tema termina con un Trabajo Final propio: reconstrucción estéreo, registro de capturas, evaluación/despliegue de detector, análisis de una secuencia SLAM y descripción de una escena. Sus recursos prácticos se desarrollarán después de revisar y aceptar sus explicaciones.
 
 ## 🛠️ Recursos pendientes
 
 > [!NOTE]
-> TODO — Códigos principales: preparar ejemplos completos en Python y C++ para OpenCV, Open3D y YOLO; permitirán ejecutar y comparar cada pipeline. La ruta C++ de YOLO empleará un modelo exportado y runtime verificado.
+> TODO — Códigos: preparar ejemplos completos por subapartado en Python y C++ cuando corresponda; permitirán ejecutar y comparar los métodos.
 >
-> TODO — Imágenes principales: crear figuras por subapartado para aclarar geometría de cámara, efectos de filtrado, disparidad, registro 3D, arquitectura SLAM y relaciones de escena.
+> TODO — Figuras: crear recursos didácticos para captura/iluminación, procesamiento, calibración, flujo, disparidad, registro 3D y mapas.
 >
-> TODO — Vídeos: guiones para demostraciones cortas por subapartado y Trabajos Finales; mostrarán ejecución, resultados y errores observables. El usuario realiza las grabaciones.
+> TODO — Vídeos: preparar guiones breves por subapartado y Trabajo Final; mostrarán ejecución, resultados y fallos observables. El usuario realiza las grabaciones.
 
 ## 🔗 Conexiones con otras wikis
 
@@ -88,7 +91,7 @@ Cada tema termina con un Trabajo Final propio: reconstrucción estéreo, registr
 |---|---|
 | [Programación](https://github.com/IvanCS-Chenfu/Programacion/wiki) | Python, C++, terminal y compilación. |
 | [Métodos Matemáticos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki) | Geometría, álgebra lineal y optimización. |
-| [ROS 2](https://github.com/IvanCS-Chenfu/ROS2/wiki) | Interfaces de mensajes y posible integración robótica. |
+| [ROS 2](https://github.com/IvanCS-Chenfu/ROS2/wiki) | Interfaces de mensajes e integración robótica. |
 
 ## 🌐 Accesos
 

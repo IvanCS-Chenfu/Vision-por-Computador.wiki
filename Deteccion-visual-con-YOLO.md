@@ -39,7 +39,7 @@ El uso inicial se hará con Python. Para C++, un modelo se exporta a un formato 
 
 - [4. Evaluación y comunicación de resultados](#4-evaluacion-y-comunicacion-de-resultados)
 
-  - [4.1. Métricas de detección](#4-1-metricas-de-deteccion)
+  - [4.1. Métricas de detección](#41-metricas-de-deteccion)
 
   - [4.2. Análisis de errores y límites](#4-2-analisis-de-errores-y-limites)
 
@@ -105,7 +105,7 @@ Elegir detección tiene sentido cuando importa localizar objetos y distinguir in
 | Contenido | Relación |
 |---|---|
 | [Scene understanding](Scene-understanding) | Asocia detecciones con geometría y relaciones. |
-| [Segmentación clásica](Vision-2D-y-reconstruccion-geometrica#2-2-umbralizacion-segmentacion-y-contornos) | Separa regiones por reglas de imagen, con otra clase de salida. |
+| [Segmentación clásica](Vision-2D-procesamiento-y-segmentacion#41-umbralizacion-y-segmentacion-por-intensidad-o-color) | Separa regiones por reglas de imagen, con otra clase de salida. |
 
 #### 📚 Fuentes
 
@@ -142,7 +142,7 @@ Los datos representan contextos particulares. Un modelo entrenado con imágenes 
 
 | Contenido | Relación |
 |---|---|
-| [Métricas de detección](#4-1-metricas-de-deteccion) | Compara predicciones con anotaciones. |
+| [Métricas de detección](#41-metricas-de-deteccion) | Compara predicciones con anotaciones. |
 | [Análisis de errores](#4-2-analisis-de-errores-y-limites) | Interpreta sesgo y cambio de dominio. |
 
 #### 📚 Fuentes
@@ -241,7 +241,7 @@ Hay fallos que los umbrales no arreglan: objetos pequeños, ocluidos, deformados
 
 | Contenido | Relación |
 |---|---|
-| [Métricas de detección](#4-1-metricas-de-deteccion) | Cuantifica el compromiso de umbrales. |
+| [Métricas de detección](#41-metricas-de-deteccion) | Cuantifica el compromiso de umbrales. |
 | [Inferencia C++](#3-2-exportacion-e-inferencia-en-c) | Debe replicar correctamente filtros y decodificación. |
 
 #### 📚 Fuentes
@@ -353,7 +353,7 @@ La evaluación compara predicciones con etiquetas de referencia usando criterios
 ```mermaid
 flowchart LR
     A["4.1 Métricas"] --> B["4.2 Errores y límites"]
-    click A "#4-1-metricas-de-deteccion" "Métricas"
+    click A "#41-metricas-de-deteccion" "Métricas"
     click B "#4-2-analisis-de-errores-y-limites" "Diagnóstico"
 ```
 
@@ -430,7 +430,7 @@ La confianza del modelo no siempre refleja la frecuencia real de acierto. En un 
 
 | Contenido | Relación |
 |---|---|
-| [Métricas](#4-1-metricas-de-deteccion) | Cuantifica errores por conjunto. |
+| [Métricas](#41-metricas-de-deteccion) | Cuantifica errores por conjunto. |
 | [Scene understanding](Scene-understanding) | Consume detecciones y debe conservar su incertidumbre. |
 
 #### 📚 Fuentes

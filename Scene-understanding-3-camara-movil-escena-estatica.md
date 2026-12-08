@@ -166,8 +166,8 @@ La semántica puede fusionarse sobre landmarks dispersos mediante proyección, v
 |---|---|
 | [ORB-SLAM3: mapeado y MapPoints](SLAM-visual-con-ORB-SLAM3#2-2-mapeado-cierre-de-bucle-y-atlas) | Fuente de landmarks dispersos y su relación con el mapa. |
 | [YOLO: detección/segmentación](Deteccion-visual-con-YOLO#1-1-deteccion-clasificacion-y-segmentacion) | Proporciona etiquetas y regiones por frame. |
-| [Visión 2D: keypoints y descriptores](Vision-2D-y-reconstruccion-geometrica#3-1-esquinas-keypoints-y-descriptores) | Describe features que apoyan tracking y correspondencias. |
-| [Visión 2D: matching/verificación](Vision-2D-y-reconstruccion-geometrica#3-2-matching-y-verificacion-geometrica) | Contexto de correspondencias geométricamente verificadas. |
+| [Visión 2D: keypoints y descriptores](Vision-2D-geometria-y-caracteristicas#61-detectores-de-esquinas-y-puntos-clave) | Describe features que apoyan tracking y correspondencias. |
+| [Visión 2D: matching/verificación](Vision-2D-geometria-y-caracteristicas#63-matching-y-criterios-de-correspondencia) | Contexto de correspondencias geométricamente verificadas. |
 
 #### 📚 Bibliografía del subapartado
 
@@ -230,7 +230,7 @@ Sparse, nube y malla son representaciones con densidad/coste distintos. Open3D a
 | [Open3D: fusión de capturas y superficies](Nubes-de-puntos-con-Open3D#5-1-fusion-de-capturas-y-superficies) | Fusión geométrica de varias vistas. |
 | [Open3D: voxelización](Nubes-de-puntos-con-Open3D#2-1-voxelizacion-y-muestreo) | Reducción de densidad y coste de nube. |
 | [Open3D: validación del registro](Nubes-de-puntos-con-Open3D#5-2-validacion-y-diagnostico-del-registro) | Diagnóstico de alineamientos incorrectos. |
-| [ORB-SLAM3: mapas y métricas](SLAM-visual-con-ORB-SLAM3#4-1-trayectorias-mapas-y-metricas) | Inspección de trayectoria/mapa del SLAM. |
+| [ORB-SLAM3: mapas y métricas](SLAM-visual-con-ORB-SLAM3#41-trayectorias-mapas-y-metricas) | Inspección de trayectoria/mapa del SLAM. |
 
 #### 📚 Bibliografía del subapartado
 

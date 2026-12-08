@@ -15,7 +15,7 @@
 
 ## 🧭 Conocimientos previos
 
-El [apartado 3](Scene-understanding-3-camara-movil-escena-estatica) describe el caso en que todos los puntos válidos se suponen estáticos. Aquí ese supuesto se rompe. Un detector puede sugerir categorías que a menudo se mueven, pero solo una observación temporal y geométrica puede mostrar que una instancia concreta se desplaza. Se reutilizan [tracking](Scene-understanding-2-camara-fija-escena-dinamica#22-identidad-y-estado-a-traves-del-video), la [geometría epipolar](Vision-2D-y-reconstruccion-geometrica#4-1-geometria-epipolar-y-rectificacion) y los [límites de ORB-SLAM3](SLAM-visual-con-ORB-SLAM3#4-2-fallos-y-limites-de-uso).
+El [apartado 3](Scene-understanding-3-camara-movil-escena-estatica) describe el caso en que todos los puntos válidos se suponen estáticos. Aquí ese supuesto se rompe. Un detector puede sugerir categorías que a menudo se mueven, pero solo una observación temporal y geométrica puede mostrar que una instancia concreta se desplaza. Se reutilizan [tracking](Scene-understanding-2-camara-fija-escena-dinamica#22-identidad-y-estado-a-traves-del-video), la [geometría epipolar](Vision-2D-movimiento-y-estereo#81-geometria-epipolar) y los [límites de ORB-SLAM3](SLAM-visual-con-ORB-SLAM3#4-2-fallos-y-limites-de-uso).
 
 ## 📑 Índice de esta hoja
 
@@ -53,7 +53,7 @@ flowchart LR
 
 Si una estimación de pose y profundidad predice dónde debería proyectarse un punto estático en el siguiente frame, la diferencia entre proyección predicha y observada es un **residuo de movimiento**. Un residuo sostenido y coherente dentro de una instancia puede apoyar la hipótesis de que se mueve. Pero también puede originarse en pose equivocada, depth ruidoso, correspondencia incorrecta, rolling shutter, oclusión o movimiento de partes articuladas.
 
-Sin depth, se pueden usar correspondencias y modelos geométricos (p. ej. epipolaridad/homografía bajo supuestos apropiados) para estimar la transformación dominante o encontrar outliers; estos métodos no producen automáticamente velocidad 3D de cada objeto. La [geometría epipolar](Vision-2D-y-reconstruccion-geometrica#4-1-geometria-epipolar-y-rectificacion) ayuda a validar correspondencias, no a reemplazar el análisis completo de escena.
+Sin depth, se pueden usar correspondencias y modelos geométricos (p. ej. epipolaridad/homografía bajo supuestos apropiados) para estimar la transformación dominante o encontrar outliers; estos métodos no producen automáticamente velocidad 3D de cada objeto. La [geometría epipolar](Vision-2D-movimiento-y-estereo#81-geometria-epipolar) ayuda a validar correspondencias, no a reemplazar el análisis completo de escena.
 
 Una inferencia robusta combina pistas:
 
@@ -98,7 +98,7 @@ Movimiento en imagen mezcla ego-motion y movimiento de escena. Semántica sirve 
 | Contenido | Relación con este subapartado |
 |---|---|
 | [ORB-SLAM3: tracking y características ORB](SLAM-visual-con-ORB-SLAM3#2-1-tracking-y-caracteristicas-orb) | Fuente posible de seguimiento y movimiento de cámara. |
-| [Visión 2D: geometría epipolar](Vision-2D-y-reconstruccion-geometrica#4-1-geometria-epipolar-y-rectificacion) | Restricciones para correspondencias entre vistas. |
+| [Visión 2D: geometría epipolar](Vision-2D-movimiento-y-estereo#81-geometria-epipolar) | Restricciones para correspondencias entre vistas. |
 | [YOLO: límites de las predicciones](Deteccion-visual-con-YOLO#4-2-analisis-de-errores-y-limites) | Errores de clase/máscara que afectan selección de regiones dinámicas. |
 | [Ultralytics: tracking](https://docs.ultralytics.com/modes/track/) | Compensación de movimiento de cámara en ciertos trackers y su alcance. |
 
@@ -235,7 +235,7 @@ La representación dinámica separa mapa estable, entidades y tracks temporales 
 | [Representación instantánea](Scene-understanding-1-imagen-aislada#13-representacion-de-una-escena-instantanea) | Base de nodos/relaciones que se amplía con tiempo. |
 | [Open3D: fusión de capturas](Nubes-de-puntos-con-Open3D#5-1-fusion-de-capturas-y-superficies) | Capa geométrica global. |
 | [YOLO: clases y máscaras](Deteccion-visual-con-YOLO#1-1-deteccion-clasificacion-y-segmentacion) | Evidencia semántica de objetos observados. |
-| [ORB-SLAM3: trayectoria y mapas](SLAM-visual-con-ORB-SLAM3#4-1-trayectorias-mapas-y-metricas) | Pose/estructura para ubicar observaciones. |
+| [ORB-SLAM3: trayectoria y mapas](SLAM-visual-con-ORB-SLAM3#41-trayectorias-mapas-y-metricas) | Pose/estructura para ubicar observaciones. |
 | [Hydra — MIT SPARK](https://github.com/MIT-SPARK/Hydra) | Implementación incremental de 3D scene graphs; compatibilidad se debe verificar. |
 | [SceneGraphFusion](https://arxiv.org/abs/2103.14898) | Método publicado de fusión semántica/geométrica y grafo incremental RGB-D. |
 

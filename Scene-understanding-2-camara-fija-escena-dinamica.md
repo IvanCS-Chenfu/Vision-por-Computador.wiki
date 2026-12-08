@@ -103,7 +103,7 @@ La sustracción de fondo detecta cambio estadístico y YOLO propone categorías.
 |---|---|
 | [OpenCV: sustracción de fondo](https://docs.opencv.org/3.4.14/d1/dc5/tutorial_background_subtraction.html) | Explica modelos de fondo y métodos MOG2/KNN disponibles en la documentación citada. |
 | [YOLO: detección, clasificación y segmentación](Deteccion-visual-con-YOLO#1-1-deteccion-clasificacion-y-segmentacion) | Añade hipótesis semánticas que la máscara de cambio no ofrece. |
-| [Visión 2D: segmentación](Vision-2D-y-reconstruccion-geometrica#2-2-umbralizacion-segmentacion-y-contornos) | Contexto de máscaras y operaciones de imagen. |
+| [Visión 2D: segmentación](Vision-2D-procesamiento-y-segmentacion#41-umbralizacion-y-segmentacion-por-intensidad-o-color) | Contexto de máscaras y operaciones de imagen. |
 
 #### 📚 Bibliografía del subapartado
 
@@ -243,7 +243,7 @@ La salida temporal es un historial con estados e incertidumbre, no una lista que
 |---|---|
 | [Representación instantánea](Scene-understanding-1-imagen-aislada#13-representacion-de-una-escena-instantanea) | Base estructurada que se amplía con timestamps e historial. |
 | [Ultralytics: Track](https://docs.ultralytics.com/modes/track/) | Fuente posible de IDs frame-a-frame. |
-| [ORB-SLAM3: trayectoria y mapas](SLAM-visual-con-ORB-SLAM3#4-1-trayectorias-mapas-y-metricas) | Se necesitará en el apartado siguiente, donde también se mueve la cámara. |
+| [ORB-SLAM3: trayectoria y mapas](SLAM-visual-con-ORB-SLAM3#41-trayectorias-mapas-y-metricas) | Se necesitará en el apartado siguiente, donde también se mueve la cámara. |
 
 #### 📚 Bibliografía del subapartado
 

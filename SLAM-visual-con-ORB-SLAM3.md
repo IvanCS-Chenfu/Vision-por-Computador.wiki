@@ -39,7 +39,7 @@ ORB-SLAM3 es una implementación concreta, no una definición universal de SLAM.
 
 - [4. Resultados y diagnóstico](#4-resultados-y-diagnostico)
 
-  - [4.1. Trayectorias, mapas y métricas](#4-1-trayectorias-mapas-y-metricas)
+  - [4.1. Trayectorias, mapas y métricas](#41-trayectorias-mapas-y-metricas)
 
   - [4.2. Fallos y límites de uso](#4-2-fallos-y-limites-de-uso)
 
@@ -105,7 +105,7 @@ Con una cámara monocular sin referencia métrica, la reconstrucción suele tene
 | Contenido | Relación |
 |---|---|
 | [Sensores](#1-2-modos-de-sensor-y-observabilidad) | Determinan restricciones y escala disponible. |
-| [Trayectorias y métricas](#4-1-trayectorias-mapas-y-metricas) | Evalúan deriva y consistencia. |
+| [Trayectorias y métricas](#41-trayectorias-mapas-y-metricas) | Evalúan deriva y consistencia. |
 
 #### 📚 Fuentes
 
@@ -143,7 +143,7 @@ Más sensores no garantizan mejor resultado. La IMU mal sincronizada puede degra
 
 | Contenido | Relación |
 |---|---|
-| [Calibración estéreo](Vision-2D-y-reconstruccion-geometrica#4-1-geometria-epipolar-y-rectificacion) | Prepara cámaras estéreo. |
+| [Calibración estéreo](Vision-2D-movimiento-y-estereo#82-calibracion-estereo-y-rectificacion) | Prepara cámaras estéreo. |
 | [ORB-SLAM3 System API](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | Define enum de sensor y contratos de entrada de `TrackStereo`, `TrackRGBD` y `TrackMonocular`. |
 
 #### 📚 Fuentes
@@ -174,7 +174,7 @@ flowchart LR
 
 El hilo principal recibe imágenes y hace **tracking**: extrae características ORB, busca asociaciones con el cuadro anterior, keyframe de referencia o mapa local, estima una pose y decide si la observación tiene calidad suficiente. Si pierde seguimiento, puede intentar relocalizar mediante reconocimiento de lugar y verificación geométrica.
 
-ORB representa keypoints con descriptores binarios. La base visual está relacionada con el tema [Keypoints y descriptores](Vision-2D-y-reconstruccion-geometrica#3-1-esquinas-keypoints-y-descriptores), aunque el sistema añade pirámide de escalas, distribución, asociación con mapa y máquina de estados. No basta con detectar ORB en dos imágenes para realizar SLAM: falta estimar estado, mantener mapa, resolver optimización y gestionar fallos.
+ORB representa keypoints con descriptores binarios. La base visual está relacionada con el tema [Keypoints y descriptores](Vision-2D-geometria-y-caracteristicas#61-detectores-de-esquinas-y-puntos-clave), aunque el sistema añade pirámide de escalas, distribución, asociación con mapa y máquina de estados. No basta con detectar ORB en dos imágenes para realizar SLAM: falta estimar estado, mantener mapa, resolver optimización y gestionar fallos.
 
 La clase pública `System` crea los componentes y ofrece métodos de entrada como `TrackMonocular`, `TrackStereo` y `TrackRGBD`. El ejemplo oficial construye `System`, lee cuadros con timestamps y llama al método apropiado. Los métodos devuelven una pose vacía si el tracking falla, por lo que un cliente debe atender ese estado.
 
@@ -198,7 +198,7 @@ La clase pública `System` crea los componentes y ofrece métodos de entrada com
 
 | Contenido | Relación |
 |---|---|
-| [Matching y geometría](Vision-2D-y-reconstruccion-geometrica#3-2-matching-y-verificacion-geometrica) | Prerrequisito visual del tracking. |
+| [Matching y geometría](Vision-2D-geometria-y-caracteristicas#63-matching-y-criterios-de-correspondencia) | Prerrequisito visual del tracking. |
 | [Mapeado y Atlas](#2-2-mapeado-cierre-de-bucle-y-atlas) | Tracking consulta y alimenta el mapa. |
 
 #### 📚 Fuentes
@@ -291,7 +291,7 @@ Antes de ejecutar, verifica que resolución y modelo óptico coinciden, estéreo
 
 | Contenido | Relación |
 |---|---|
-| [Calibración y estéreo](Vision-2D-y-reconstruccion-geometrica#4-geometria-multivista-y-estereo) | Prepara parámetros de cámara. |
+| [Calibración y estéreo](Vision-2D-movimiento-y-estereo#8-geometria-multivista-estereo-y-profundidad) | Prepara parámetros de cámara. |
 | [Ejecución](#3-2-instalacion-compilacion-y-ejecucion) | Usa los datos/configuración ya comprobados. |
 
 #### 📚 Fuentes
@@ -338,7 +338,7 @@ El extracto ilustra el ciclo de API, pero no compila aislado: faltan inicializac
 | Contenido | Relación |
 |---|---|
 | [System API](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | Contrato de llamadas y guardado. |
-| [Trayectorias](#4-1-trayectorias-mapas-y-metricas) | Analiza artefactos de ejecución. |
+| [Trayectorias](#41-trayectorias-mapas-y-metricas) | Analiza artefactos de ejecución. |
 
 #### 📚 Fuentes
 
@@ -357,7 +357,7 @@ Una trayectoria tiene marco, unidad, timestamps y estado de seguimiento. Compara
 ```mermaid
 flowchart LR
     A["4.1 Trayectoria y métricas"] --> B["4.2 Fallos y diagnóstico"]
-    click A "#4-1-trayectorias-mapas-y-metricas" "Evaluación"
+    click A "#41-trayectorias-mapas-y-metricas" "Evaluación"
     click B "#4-2-fallos-y-limites-de-uso" "Diagnóstico"
 ```
 

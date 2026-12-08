@@ -39,7 +39,7 @@ Si los puntos proceden de estéreo, primero consulta [Visión 2D y reconstrucci�
 
 - [4. Descriptores y registro](#4-descriptores-y-registro)
 
-  - [4.1. Características locales y correspondencias 3D](#4-1-caracteristicas-locales-y-correspondencias-3d)
+  - [4.1. Características locales y correspondencias 3D](#41-caracteristicas-locales-y-correspondencias-3d)
 
   - [4.2. Registro global, RANSAC e ICP](#4-2-registro-global-ransac-e-icp)
 
@@ -112,7 +112,7 @@ Open3D permite leer, escribir, visualizar, filtrar y transformar geometría. Una
 | Contenido | Relación |
 |---|---|
 | [Transformaciones](#1-2-sistemas-de-coordenadas-y-transformaciones) | Sitúa cada captura en un marco común. |
-| [Profundidad estéreo](Vision-2D-y-reconstruccion-geometrica#4-2-disparidad-profundidad-y-nube-inicial) | Una fuente posible de nube de puntos. |
+| [Profundidad estéreo](Vision-2D-movimiento-y-estereo#84-triangulacion-profundidad-e-incertidumbre) | Una fuente posible de nube de puntos. |
 
 #### 📚 Fuentes
 
@@ -296,7 +296,7 @@ Las normales apoyan descriptores locales y estimadores punto-a-plano. Una normal
 | Contenido | Relación |
 |---|---|
 | [Voxelización](#2-1-voxelizacion-y-muestreo) | Ayuda a determinar separación y radio. |
-| [FPFH](#4-1-caracteristicas-locales-y-correspondencias-3d) | Usa geometría local y normales para describir puntos. |
+| [FPFH](#41-caracteristicas-locales-y-correspondencias-3d) | Usa geometría local y normales para describir puntos. |
 
 #### 📚 Fuentes
 
@@ -333,7 +333,7 @@ Separar un plano dominante puede ayudar a encontrar suelo o mesa, pero no identi
 
 | Contenido | Relación |
 |---|---|
-| [Matching robusto 2D](Vision-2D-y-reconstruccion-geometrica#3-2-matching-y-verificacion-geometrica) | Comparte consenso robusto, pero usa otro modelo y observaciones. |
+| [Matching robusto 2D](Vision-2D-geometria-y-caracteristicas#63-matching-y-criterios-de-correspondencia) | Comparte consenso robusto, pero usa otro modelo y observaciones. |
 | [Registro global](#4-2-registro-global-ransac-e-icp) | Usa RANSAC sobre correspondencias de dos nubes. |
 
 #### 📚 Fuentes
@@ -352,7 +352,7 @@ El registro estima una transformación que alinea nube fuente y nube destino. Un
 ```mermaid
 flowchart LR
     A["4.1 Descriptores y correspondencias"] --> B["4.2 RANSAC global e ICP"]
-    click A "#4-1-caracteristicas-locales-y-correspondencias-3d" "Descriptores"
+    click A "#41-caracteristicas-locales-y-correspondencias-3d" "Descriptores"
     click B "#4-2-registro-global-ransac-e-icp" "Registro"
 ```
 
@@ -517,7 +517,7 @@ La evaluación debe declarar qué nube se transforma, umbral, resolución, unida
 | Contenido | Relación |
 |---|---|
 | [Registro global e ICP](#4-2-registro-global-ransac-e-icp) | Produce métricas a interpretar. |
-| [Evaluación de trayectoria ORB-SLAM3](SLAM-visual-con-ORB-SLAM3#4-1-trayectorias-mapas-y-metricas) | Comparte el principio de documentar marco y referencia. |
+| [Evaluación de trayectoria ORB-SLAM3](SLAM-visual-con-ORB-SLAM3#41-trayectorias-mapas-y-metricas) | Comparte el principio de documentar marco y referencia. |
 
 #### 📚 Fuentes
 

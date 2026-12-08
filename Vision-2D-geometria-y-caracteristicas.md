@@ -1,0 +1,383 @@
+# 📐 Visión 2D — Geometría y características
+
+⬅️ [Procesamiento y segmentación](Vision-2D-procesamiento-y-segmentacion) · ➡️ [Movimiento y estéreo](Vision-2D-movimiento-y-estereo)
+
+Esta hoja conecta coordenadas de píxel con modelos de cámara y enseña a relacionar imágenes mediante puntos locales. La estimación geométrica depende de calibración, correspondencias y adecuación del modelo a la escena.
+
+## 📑 Índice de esta hoja
+
+- [5. Geometría de cámara y transformaciones](#5-geometria-de-camara-y-transformaciones)
+
+  - [5.1. Coordenadas y transformaciones de imagen](#51-coordenadas-y-transformaciones-de-imagen)
+
+  - [5.2. Formación de imagen y modelo de cámara](#52-formacion-de-imagen-y-modelo-de-camara)
+
+  - [5.3. Calibración y corrección de distorsión](#53-calibracion-y-correccion-de-distorsion)
+
+  - [5.4. Pose desde correspondencias 2D–3D](#54-pose-desde-correspondencias-2d3d)
+
+- [6. Características locales y correspondencias](#6-caracteristicas-locales-y-correspondencias)
+
+  - [6.1. Detectores de esquinas y puntos clave](#61-detectores-de-esquinas-y-puntos-clave)
+
+  - [6.2. Descriptores locales](#62-descriptores-locales)
+
+  - [6.3. Matching y criterios de correspondencia](#63-matching-y-criterios-de-correspondencia)
+
+  - [6.4. RANSAC y homografía entre imágenes](#64-ransac-y-homografia-entre-imagenes)
+
+<a id="5-geometria-de-camara-y-transformaciones"></a>
+## 5. Geometría de cámara y transformaciones
+
+Una matriz de imagen usa coordenadas discretas; la geometría expresa relaciones entre planos, cámaras y mundo. Mantener marcos y unidades explícitos evita errores difíciles de detectar.
+
+### 🧠 Grafo del apartado
+
+```mermaid
+flowchart LR
+    A["5.1 Coordenadas y transformaciones"] --> B["5.2 Modelo de cámara"]
+    B --> C["5.3 Calibración"]
+    C --> D["5.4 Pose 2D–3D"]
+    click A "#51-coordenadas-y-transformaciones-de-imagen" "Coordenadas"
+    click B "#52-formacion-de-imagen-y-modelo-de-camara" "Proyección"
+    click C "#53-calibracion-y-correccion-de-distorsion" "Calibración"
+    click D "#54-pose-desde-correspondencias-2d3d" "Pose"
+```
+
+### 📚 Fuentes del apartado
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — Camera calibration and 3D reconstruction](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html) | Modelos, calibración, pose, geometría multivista y reconstrucción. |
+| [Zhang, A Flexible New Technique for Camera Calibration](https://doi.org/10.1109/34.888718) | Calibración a partir de un patrón plano visto desde distintas poses. |
+
+<a id="51-coordenadas-y-transformaciones-de-imagen"></a>
+### 5.1. Coordenadas y transformaciones de imagen
+
+Una traslación cambia origen; una rotación y escala cambian orientación y tamaño; una transformación afín añade cizallamiento y conserva paralelismo; una proyectiva/homografía puede representar relaciones entre planos y perspectiva. Las coordenadas homogéneas permiten expresar varias transformaciones como multiplicaciones matriciales. La división por la tercera coordenada recupera coordenadas cartesianas.
+
+Aplicar una transformación a puntos no es lo mismo que remuestrear una imagen. En la imagen de salida hay que interpolar valores; vecinos cercanos, bilineal y otras opciones producen resultados distintos. Las coordenadas, las dimensiones y la convención de matriz deben ir juntas.
+
+**Resumen.** La transformación describe correspondencias entre coordenadas; el remuestreo decide cómo se calculan intensidades de la nueva rejilla.
+
+#### 🧪 Ejemplo integrado
+
+Para rectificar un documento plano, se seleccionan cuatro esquinas y se calcula una homografía al rectángulo destino. El procedimiento funciona bajo el supuesto de planaridad; un libro curvado no queda corregido con una sola homografía.
+
+> **Código/figura — TODO:** aplicar transformaciones afín y proyectiva a una cuadrícula y a un plano, mostrando también interpolación y marco de salida.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Componer transformaciones en orden incorrecto | Especificar si los vectores son columnas o filas y verificar con un punto conocido. |
+| Usar homografía para escena con paralaje | Comprobar planaridad o rotación alrededor del centro óptico. |
+| Ignorar interpolación en warping | Revisar bordes y valores sintetizados entre píxeles. |
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [RANSAC y homografía](#64-ransac-y-homografia-entre-imagenes) | Estima una transformación proyectiva desde correspondencias. |
+| [Rectificación estéreo](Vision-2D-movimiento-y-estereo#82-calibracion-estereo-y-rectificacion) | Transforma ambas imágenes para alinear líneas epipolares. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — Geometric Transformations](https://docs.opencv.org/4.x/da/d6e/tutorial_py_geometric_transformations.html) | Reescalado, rotación, afinidad y perspectiva. |
+| [OpenCV — `imgproc` transforms](https://docs.opencv.org/4.x/da/d54/group__imgproc__transform.html) | APIs de warping, remapeo e interpolación. |
+
+<a id="52-formacion-de-imagen-y-modelo-de-camara"></a>
+### 5.2. Formación de imagen y modelo de cámara
+
+El modelo pinhole aproxima una cámara como un centro de proyección y un plano de imagen. Un punto 3D se transforma primero al marco de cámara y luego se proyecta en coordenadas normalizadas; la matriz intrínseca convierte esas coordenadas en píxeles. La proyección pierde profundidad: un píxel aislado determina un rayo, no un punto único.
+
+Los parámetros extrínsecos expresan la pose de la cámara respecto a un marco; intrínsecos describen escala focal en píxeles, centro principal y otros parámetros del modelo. Las lentes introducen distorsión; el modelo radial/tangencial habitual es una aproximación cuya adecuación depende de la óptica y el campo de visión.
+
+**Resumen.** El modelo geométrico relaciona marcos y píxeles; una cámara monocular no recupera escala/profundidad métrica de una imagen por sí sola.
+
+#### 🧪 Ejemplo integrado
+
+Con focal y pose conocidas se proyecta un punto 3D a un píxel. Para invertirlo se obtiene un rayo desde el centro óptico; cualquier punto de ese rayo se proyecta al mismo píxel antes de considerar restricciones adicionales.
+
+> **Diagrama — TODO:** ilustrar mundo→cámara→píxel y el rayo inverso; mostrará la ambigüedad de profundidad de una sola vista.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Confundir focal en milímetros y píxeles | Convertir con tamaño/paso del sensor y usar el sistema esperado por la API. |
+| Mezclar transformación mundo→cámara con cámara→mundo | Nombrar origen/destino en cada matriz y comprobar inversión. |
+| Tratar el punto principal como centro exacto sin validar | Usar calibración y sus parámetros estimados. |
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Calibración](#53-calibracion-y-correccion-de-distorsion) | Estima parámetros para interpretar píxeles geométricamente. |
+| [Triangulación estéreo](Vision-2D-movimiento-y-estereo#84-triangulacion-profundidad-e-incertidumbre) | Combina rayos de vistas distintas para limitar la profundidad. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — calib3d](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html) | Proyección, matrices de cámara, distorsión y funciones geométricas. |
+| [Zhang (2000)](https://doi.org/10.1109/34.888718) | Modelo de cámara y estimación mediante patrón plano. |
+
+<a id="53-calibracion-y-correccion-de-distorsion"></a>
+### 5.3. Calibración y corrección de distorsión
+
+Calibrar estima parámetros a partir de observaciones 2D de puntos cuyo arreglo o coordenadas 3D se conocen. El método de Zhang usa varias vistas de un patrón plano con orientaciones diferentes y refina parámetros mediante optimización. Las vistas deben cubrir zona y orientación útiles; muchas imágenes casi idénticas aportan menos restricción.
+
+La calibración produce intrínsecos, distorsión y poses del patrón por vista. El error de reproyección resume discrepancias entre puntos medidos y proyectados, pero un promedio bajo no garantiza buen comportamiento en todo el campo ni con otra resolución, enfoque o configuración. La corrección remapea píxeles y puede recortar bordes; los parámetros deben corresponder al modo de imagen usado.
+
+**Resumen.** Calibración es una estimación con datos y modelo; se evalúa con error, cobertura, residuales y condiciones de uso.
+
+#### 🧪 Ejemplo integrado
+
+Al calibrar con un tablero visible solo en el centro, la distorsión periférica puede estimarse mal. Una prueba independiente en bordes y varias orientaciones ayuda a encontrar esa limitación.
+
+> **Código — TODO:** calibrar con un conjunto etiquetado de imágenes, guardar parámetros por versión y graficar residuales por vista/posición; enseñará más que reportar un único RMS.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Calibrar una vez y reutilizar tras cambiar resolución/zoom | Recalibrar o transformar parámetros según el modo de cámara. |
+| Usar pocas poses similares | Capturar posiciones/ángulos que cubran campo y orientaciones relevantes. |
+| Tratar RMS global como garantía | Inspeccionar residuales, cobertura y evaluación independiente. |
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Calibración estéreo](Vision-2D-movimiento-y-estereo#82-calibracion-estereo-y-rectificacion) | Estima además la transformación entre dos cámaras. |
+| [ORB-SLAM3 — calibración/configuración](SLAM-visual-con-ORB-SLAM3#3-1-calibracion-configuracion-y-datos) | Reutiliza parámetros en una configuración de SLAM. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — Camera Calibration](https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html) | Procedimiento de calibración y corrección de distorsión. |
+| [Zhang (2000)](https://doi.org/10.1109/34.888718) | Patrón plano, múltiples poses y refinamiento de parámetros. |
+
+<a id="54-pose-desde-correspondencias-2d3d"></a>
+### 5.4. Pose desde correspondencias 2D–3D
+
+El problema PnP estima una transformación de pose usando puntos 3D conocidos y sus proyecciones 2D, junto con parámetros de cámara. La pose depende de las convenciones de coordenadas y puede ser ambigua o inestable si puntos están mal distribuidos, son casi coplanares o contienen errores.
+
+RANSAC puede reducir el efecto de correspondencias erróneas al ajustar hipótesis sobre subconjuntos, pero no convierte puntos incorrectos en evidencia correcta. La pose de una vista respecto a un marco conocido es distinta de acumular movimiento entre cuadros; esa integración es odometría/SLAM.
+
+**Resumen.** PnP estima pose respecto a geometría 3D conocida; no estima por sí solo trayectoria global ni mapa.
+
+#### 🧪 Ejemplo integrado
+
+Un patrón con esquinas y dimensiones conocidas aporta puntos 3D. Sus esquinas observadas en una imagen permiten estimar pose y reproyectarlas; residuales grandes pueden revelar correspondencias o calibración inadecuadas.
+
+> **Código — TODO:** estimar pose de un patrón y superponer ejes reproyectados; mostrará marcos, convenciones y error de reproyección.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| No indicar marco y sentido de la pose | Escribir explícitamente transformación de objeto a cámara o inversa. |
+| Usar intrínsecos de otra resolución | Vincular calibración con modo y escala de imagen. |
+| Llamar trayectoria a una pose aislada | Explicar qué marco la referencia y qué tiempo abarca. |
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Matching de características](#63-matching-y-criterios-de-correspondencia) | Produce correspondencias que pueden usarse en geometría conocida. |
+| [ORB-SLAM3](SLAM-visual-con-ORB-SLAM3) | Añade asociación temporal, mapa y trayectoria. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — `solvePnP`](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html) | Estimación de pose desde puntos objeto/imagen y calibración. |
+
+<a id="6-caracteristicas-locales-y-correspondencias"></a>
+## 6. Características locales y correspondencias
+
+Las características buscan ubicaciones repetibles y una representación que permita compararlas. Detectar puntos y describirlos son tareas diferentes.
+
+### 🧠 Grafo del apartado
+
+```mermaid
+flowchart LR
+    A["6.1 Detectores"] --> B["6.2 Descriptores"]
+    B --> C["6.3 Matching"]
+    C --> D["6.4 RANSAC y homografía"]
+    click A "#61-detectores-de-esquinas-y-puntos-clave" "Detectores"
+    click B "#62-descriptores-locales" "Descriptores"
+    click C "#63-matching-y-criterios-de-correspondencia" "Matching"
+    click D "#64-ransac-y-homografia-entre-imagenes" "Verificación"
+```
+
+### 📚 Fuentes del apartado
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — Features2D](https://docs.opencv.org/4.x/d5/d51/group__features2d__main.html) | Interfaces de detección, descripción y comparación de características. |
+| [OpenCV — Feature Matching with FLANN](https://docs.opencv.org/4.x/d5/d6f/tutorial_feature_flann_matcher.html) | Matching y distancias compatibles con tipos de descriptor. |
+| [Rublee et al., ORB](https://doi.org/10.1109/ICCV.2011.6126544) | Detector/descriptores ORB y motivación de eficiencia. |
+
+<a id="61-detectores-de-esquinas-y-puntos-clave"></a>
+### 6.1. Detectores de esquinas y puntos clave
+
+Una esquina suele producir cambios de intensidad en más de una dirección y puede localizarse con cierta repetibilidad. Harris y Shi–Tomasi evalúan estructura local; FAST usa comparaciones alrededor de un círculo para detectar esquinas eficientemente. Detectores distintos responden a escalas, ruido, bordes y parámetros de forma diferente.
+
+Un keypoint puede incluir posición, escala y orientación. Detectarlo no produce todavía un descriptor ni una correspondencia. Para seguimiento local, esquinas con estructura en dos direcciones tienden a estar mejor condicionadas que puntos sobre un borde recto.
+
+**Resumen.** El detector elige ubicaciones candidatas; se evalúan repetibilidad, densidad y distribución, no solo el número de puntos.
+
+#### 🧪 Ejemplo integrado
+
+Al detectar esquinas en una pared lisa y una escena texturada, el segundo caso produce más candidatos. Si todos se concentran en una esquina del cuadro, una transformación global puede quedar mal condicionada.
+
+> **Código/figura — TODO:** comparar Harris, Shi–Tomasi y FAST sobre escenas con bordes, esquinas y textura; visualizar distribución y efecto del umbral.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Suponer que cada keypoint es único | Medir repetibilidad y ambigüedad en otra vista. |
+| Maximizar cantidad de puntos sin distribución | Revisar cobertura espacial y parches repetidos. |
+| Confundir esquina con descriptor | Separar localización, orientación y representación. |
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Flujo Lucas–Kanade](Vision-2D-movimiento-y-estereo#72-flujo-optico-disperso-y-lucas-kanade) | Sigue puntos locales entre cuadros. |
+| [Tracking ORB-SLAM3](SLAM-visual-con-ORB-SLAM3#2-1-tracking-y-caracteristicas-orb) | Usa características ORB dentro de un sistema temporal. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — Harris corner detector](https://docs.opencv.org/4.x/d4/d7d/tutorial_harris_detector.html) | Función de respuesta y detección Harris. |
+| [OpenCV — Shi–Tomasi](https://docs.opencv.org/4.x/d8/dd8/tutorial_good_features_to_track.html) | Selección de esquinas con `goodFeaturesToTrack`. |
+| [OpenCV — FAST](https://docs.opencv.org/4.x/df/d0c/tutorial_py_fast.html) | Criterio FAST y parámetros de detección. |
+
+<a id="62-descriptores-locales"></a>
+### 6.2. Descriptores locales
+
+Un descriptor codifica el entorno de un keypoint. SIFT resume distribuciones locales de gradiente; BRIEF compara intensidades en pares de posiciones; ORB combina FAST orientado con BRIEF rotado y añade mecanismos para comparar descriptores binarios. SURF usa otra representación de gradientes y puede requerir módulo contrib según la versión/distribución de OpenCV.
+
+La elección depende de escala, rotación, desenfoque, coste y compatibilidad. Ninguno es invariante a toda transformación. Las comparaciones de rendimiento requieren datos, medidas y configuración identificables; no basta con repetir una afirmación antigua de que un método siempre es más rápido o preciso.
+
+**Resumen.** Descriptor, detector y distancia forman una combinación; elegirlos según escena y restricciones.
+
+#### 🧪 Ejemplo integrado
+
+Una rotación moderada puede conservar puntos de SIFT u ORB mejor que una comparación binaria sin orientación. En una imagen sin textura, ambos producirán pocos candidatos útiles.
+
+> **Tabla — TODO:** comparar Harris/FAST, SIFT, ORB y SURF por detector/descriptor, tipo de dato, distancia, dependencias y límites en la versión elegida.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Emparejar descriptor binario con distancia L2 sin justificación | Usar Hamming para binarios y la métrica adecuada al tipo. |
+| Comparar SIFT/SURF/ORB sin datos controlados | Fijar imágenes, versión, parámetros y criterio de calidad. |
+| Presuponer disponibilidad de SURF | Revisar módulos, licencia y build concretos antes de codificar. |
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Matching](#63-matching-y-criterios-de-correspondencia) | Usa distancia de descriptor para proponer parejas. |
+| [ORB-SLAM3](SLAM-visual-con-ORB-SLAM3) | Reutiliza ORB para tracking y mapa. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — Feature Description](https://docs.opencv.org/4.x/d5/dde/tutorial_feature_description.html) | Detector/descriptor y flujo de correspondencias. |
+| [OpenCV — Feature Matching with FLANN](https://docs.opencv.org/4.x/d5/d6f/tutorial_feature_flann_matcher.html) | Métricas y estructuras para matching. |
+| [Rublee et al. (2011)](https://doi.org/10.1109/ICCV.2011.6126544) | Construcción y objetivos de ORB. |
+
+<a id="63-matching-y-criterios-de-correspondencia"></a>
+### 6.3. Matching y criterios de correspondencia
+
+Un matcher compara descriptores de dos conjuntos. Brute force prueba parejas; FLANN busca vecinos aproximados para ciertos descriptores. KNN devuelve varios candidatos por query; el ratio test compara el vecino más cercano con el siguiente y descarta pares ambiguos. Cross-check exige mejor pareja mutua, con sus propios compromisos.
+
+La salida contiene candidatos, no hechos. Patrones repetidos, oclusiones, cambio de punto de vista y descriptores pobres producen errores. El siguiente paso usa consistencia geométrica para detectar un conjunto compatible.
+
+**Resumen.** Matching genera correspondencias probables; geometría y contexto determinan cuáles son utilizables.
+
+#### 🧪 Ejemplo integrado
+
+En una fachada repetida, muchos parches de ventanas parecen iguales. El ratio test puede descartar algunos pares ambiguos, pero una transformación geométrica y la inspección de inliers aportan evidencia adicional.
+
+> **Código — TODO:** visualizar resultados KNN antes/después de ratio test y cross-check para ORB y SIFT, con las distancias apropiadas.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Considerar el vecino más cercano como correcto | Aplicar filtros y modelo geométrico; revisar falsos matches. |
+| Usar métrica incorrecta | Compatibilizar distancia con representación/dtype del descriptor. |
+| Interpretar ratio como probabilidad | Es un criterio heurístico dependiente de datos y parámetros. |
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [RANSAC y homografía](#64-ransac-y-homografia-entre-imagenes) | Evalúa consistencia geométrica de candidatos. |
+| [Geometría epipolar](Vision-2D-movimiento-y-estereo#81-geometria-epipolar) | Impone otra restricción para pares de vistas. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — Feature Matching](https://docs.opencv.org/4.x/dc/dc3/tutorial_py_matcher.html) | Brute force, Hamming/L2, KNN y filtros de correspondencia. |
+| [OpenCV — FLANN matcher](https://docs.opencv.org/4.x/d5/d6f/tutorial_feature_flann_matcher.html) | Búsqueda aproximada y consideraciones del matcher. |
+
+<a id="64-ransac-y-homografia-entre-imagenes"></a>
+### 6.4. RANSAC y homografía entre imágenes
+
+RANSAC genera modelos a partir de subconjuntos y cuenta observaciones compatibles dentro de un umbral de error. Una homografía relaciona coordenadas entre planos proyectivos; resulta útil para una escena plana o una cámara que rota alrededor de su centro óptico. En escenas con profundidad y traslación, paralaje produce discrepancias y una sola homografía no explica todos los puntos.
+
+El umbral de reproyección depende de resolución, ruido y precisión deseada. Un gran número de inliers no basta si están concentrados en una zona o si el modelo no corresponde a la geometría. Es conveniente revisar la distribución y residuales.
+
+**Resumen.** RANSAC reduce influencia de outliers bajo un modelo; homografía no es un modelo universal de movimiento de cámara.
+
+#### 🧪 Ejemplo integrado
+
+Una vista de una página impresa puede rectificarse con una homografía. Si además hay objetos sobresalientes, sus puntos no se alinearán con la misma transformación que el plano del papel.
+
+> **Código/figura — TODO:** dibujar matches, inliers y plano rectificado en una escena plana y una no plana; permitirá ver el caso donde la homografía deja residuales sistemáticos.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Interpretar inlier como correspondencia verdadera | Verificar distribución, modelo y residuales. |
+| Ajustar umbral solo para aumentar inliers | Relacionarlo con ruido/resolución y validar fuera de muestra. |
+| Usar homografía en escena con paralaje significativo | Considerar geometría epipolar o modelos por planos. |
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Transformaciones y homografía](#51-coordenadas-y-transformaciones-de-imagen) | Explica el modelo que se estima. |
+| [Geometría epipolar](Vision-2D-movimiento-y-estereo#81-geometria-epipolar) | Modelo apropiado para correspondencias en vistas generales de una escena 3D. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — Features2D + Homography](https://docs.opencv.org/4.x/d7/dff/tutorial_feature_homography.html) | Matching, `findHomography` y reproyección de puntos. |
+| [OpenCV — calib3d](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html) | Estimación robusta de homografía y otras funciones geométricas. |
+
+---
+
+## 🧭 Navegación
+
+- ⬅️ [Procesamiento y segmentación](Vision-2D-procesamiento-y-segmentacion)
+- ➡️ [Movimiento y estéreo](Vision-2D-movimiento-y-estereo)
+- 🏠 [Inicio del tema](Vision-2D-y-reconstruccion-geometrica)

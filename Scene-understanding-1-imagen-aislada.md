@@ -15,7 +15,7 @@
 
 ## 🧭 Conocimientos previos
 
-Una imagen es una proyección 2D de una escena 3D. Una caja delimita una región de píxeles, no el volumen completo del objeto. Una máscara de instancia separa píxeles asignados a una instancia, pero tampoco aporta por sí sola distancia. Para mayor detalle, véanse [detección, clasificación y segmentación con YOLO](Deteccion-visual-con-YOLO#1-1-deteccion-clasificacion-y-segmentacion), [proyección y calibración](Vision-2D-y-reconstruccion-geometrica#1-2-proyeccion-y-calibracion-de-camara) y [disparidad y profundidad](Vision-2D-y-reconstruccion-geometrica#4-2-disparidad-profundidad-y-nube-inicial).
+Una imagen es una proyección 2D de una escena 3D. Una caja delimita una región de píxeles, no el volumen completo del objeto. Una máscara de instancia separa píxeles asignados a una instancia, pero tampoco aporta por sí sola distancia. Para mayor detalle, véanse [detección, clasificación y segmentación con YOLO](Deteccion-visual-con-YOLO#1-1-deteccion-clasificacion-y-segmentacion), [proyección y calibración](Vision-2D-geometria-y-caracteristicas#53-calibracion-y-correccion-de-distorsion) y [disparidad y profundidad](Vision-2D-movimiento-y-estereo#84-triangulacion-profundidad-e-incertidumbre).
 
 ## 📑 Índice de esta hoja
 
@@ -145,7 +145,7 @@ Y = (v - cy) * Z / fy
 p_cam = (X, Y, Z)  # solo si Z es válida y está en las unidades documentadas
 ```
 
-Un RGB-D puede aportar profundidad métrica en su rango y condiciones de uso; estéreo requiere correspondencias y calibración; monocular puede producir profundidad relativa o métrica bajo priors/modelos, pero no se debe presentar como medición directa universal. Revisar [estéreo y profundidad](Vision-2D-y-reconstruccion-geometrica#4-1-geometria-epipolar-y-rectificacion) y [profundidad/nube inicial](Vision-2D-y-reconstruccion-geometrica#4-2-disparidad-profundidad-y-nube-inicial).
+Un RGB-D puede aportar profundidad métrica en su rango y condiciones de uso; estéreo requiere correspondencias y calibración; monocular puede producir profundidad relativa o métrica bajo priors/modelos, pero no se debe presentar como medición directa universal. Revisar [estéreo y profundidad](Vision-2D-movimiento-y-estereo#81-geometria-epipolar) y [profundidad/nube inicial](Vision-2D-movimiento-y-estereo#84-triangulacion-profundidad-e-incertidumbre).
 
 #### 🧪 Ejemplo integrado
 
@@ -176,9 +176,9 @@ La semántica solo adquiere posición 3D si se asocia a geometría y calibració
 
 | Contenido | Relación con este subapartado |
 |---|---|
-| [Visión 2D: proyección y calibración](Vision-2D-y-reconstruccion-geometrica#1-2-proyeccion-y-calibracion-de-camara) | Define intrínsecos y proyección de cámara. |
-| [Visión 2D: geometría epipolar](Vision-2D-y-reconstruccion-geometrica#4-1-geometria-epipolar-y-rectificacion) | Explica la geometría que permite emparejar vistas estéreo. |
-| [Visión 2D: disparidad y profundidad](Vision-2D-y-reconstruccion-geometrica#4-2-disparidad-profundidad-y-nube-inicial) | Desarrolla cálculo estéreo de profundidad. |
+| [Visión 2D: proyección y calibración](Vision-2D-geometria-y-caracteristicas#53-calibracion-y-correccion-de-distorsion) | Define intrínsecos y proyección de cámara. |
+| [Visión 2D: geometría epipolar](Vision-2D-movimiento-y-estereo#81-geometria-epipolar) | Explica la geometría que permite emparejar vistas estéreo. |
+| [Visión 2D: disparidad y profundidad](Vision-2D-movimiento-y-estereo#84-triangulacion-profundidad-e-incertidumbre) | Desarrolla cálculo estéreo de profundidad. |
 | [Open3D: coordenadas y transformaciones](Nubes-de-puntos-con-Open3D#1-2-sistemas-de-coordenadas-y-transformaciones) | Profundiza en marcos y transformaciones rígidas. |
 
 #### 📚 Bibliografía del subapartado

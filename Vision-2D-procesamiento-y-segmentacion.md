@@ -1,0 +1,426 @@
+# 🧪 Visión 2D — Procesamiento y segmentación
+
+⬅️ [Adquisición y fundamentos](Vision-2D-adquisicion-y-fundamentos) · ➡️ [Geometría y características](Vision-2D-geometria-y-caracteristicas)
+
+Esta hoja trata operaciones clásicas para reducir degradaciones, resaltar estructura y construir regiones. Una máscara o un contorno describe evidencia en la imagen: por sí solos no identifican un objeto ni garantizan que coincidan con su límite físico.
+
+## 📑 Índice de esta hoja
+
+- [3. Filtrado, mejora y bordes](#3-filtrado-mejora-y-bordes)
+
+  - [3.1. Ruido y filtrado espacial](#31-ruido-y-filtrado-espacial)
+
+  - [3.2. Filtrado en el dominio frecuencial](#32-filtrado-en-el-dominio-frecuencial)
+
+  - [3.3. Contraste y realce de intensidad](#33-contraste-y-realce-de-intensidad)
+
+  - [3.4. Derivadas, gradientes y detección de bordes](#34-derivadas-gradientes-y-deteccion-de-bordes)
+
+- [4. Segmentación y descripción de regiones](#4-segmentacion-y-descripcion-de-regiones)
+
+  - [4.1. Umbralización y segmentación por intensidad o color](#41-umbralizacion-y-segmentacion-por-intensidad-o-color)
+
+  - [4.2. Segmentación basada en regiones](#42-segmentacion-basada-en-regiones)
+
+  - [4.3. Componentes, contornos y transformada de Hough](#43-componentes-contornos-y-transformada-de-hough)
+
+  - [4.4. Morfología matemática](#44-morfologia-matematica)
+
+  - [4.5. Representación y descriptores de forma y región](#45-representacion-y-descriptores-de-forma-y-region)
+
+<a id="3-filtrado-mejora-y-bordes"></a>
+## 3. Filtrado, mejora y bordes
+
+Los filtros combinan valores cercanos o alteran intensidades para suprimir ruido o destacar estructuras. El efecto deseado debe evaluarse junto con la información que se pierde.
+
+### 🧠 Grafo del apartado
+
+```mermaid
+flowchart LR
+    A["3.1 Ruido y filtro espacial"] --> B["3.2 Filtro frecuencial"]
+    A --> C["3.3 Contraste y realce"]
+    B --> C
+    A --> D["3.4 Gradientes y bordes"]
+    C --> D
+    click A "#31-ruido-y-filtrado-espacial" "Filtrado espacial"
+    click B "#32-filtrado-en-el-dominio-frecuencial" "Frecuencia"
+    click C "#33-contraste-y-realce-de-intensidad" "Realce"
+    click D "#34-derivadas-gradientes-y-deteccion-de-bordes" "Bordes"
+```
+
+### 📚 Fuentes del apartado
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — Image Processing](https://docs.opencv.org/4.x/d7/da8/tutorial_table_of_content_imgproc.html) | Filtros, histogramas, transformadas, gradientes y Canny en `imgproc`. |
+| [OpenCV — Image Processing tutorials](https://docs.opencv.org/4.x/d2/d96/tutorial_py_table_of_contents_imgproc.html) | Procedimientos de suavizado, histogramas y transformada de Fourier. |
+
+<a id="31-ruido-y-filtrado-espacial"></a>
+### 3.1. Ruido y filtrado espacial
+
+El ruido es una variación no deseada de la medición. Los modelos gaussiano e impulsivo ayudan a comparar métodos, aunque el ruido real puede depender del sensor, exposición, temperatura, compresión y procesado interno. El filtro de media o gaussiano suaviza variaciones; mediana suele tolerar mejor valores impulsivos; bilateral busca suavizar manteniendo cambios de intensidad, a cambio de más cálculo y parámetros.
+
+El tamaño del kernel determina la escala de la operación. Al aumentar una ventana se puede reducir más ruido, pero se desdibujan detalles y bordes. El promediado de varias imágenes reduce ruido aleatorio solo si la escena y la alineación se mantienen suficientemente estables.
+
+**Resumen.** El filtro se elige por el tipo de degradación y el detalle que se necesita conservar; ningún filtro recupera información que no está en la señal.
+
+#### 🧪 Ejemplo integrado
+
+Comparar un filtro mediana y uno gaussiano sobre una imagen limpia a la que se añade ruido impulsivo muestra por qué métricas y apariencia pueden favorecer métodos distintos.
+
+> **Código — TODO:** aplicar ruido controlado y comparar media, gaussiano, mediana y bilateral, registrando una métrica y detalle visual conservado.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Suavizar antes de conocer el ruido | Inspeccionar artefacto y probar el filtro con el objetivo real. |
+| Aumentar kernel para mejorar siempre | Medir pérdida de bordes y objetos pequeños. |
+| Promediar cuadros con movimiento | Alinear o limitarse a regiones estables; el movimiento causa estelas. |
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Convolución](Vision-2D-adquisicion-y-fundamentos#24-convolucion-correlacion-y-plantillas) | Explica la operación local de varios filtros. |
+| [Gradientes y bordes](#34-derivadas-gradientes-y-deteccion-de-bordes) | El suavizado influye en la detección posterior. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — Smoothing Images](https://docs.opencv.org/4.x/d4/d13/tutorial_py_filtering.html) | Filtros de media, gaussiano, mediana y bilateral. |
+| [OpenCV — Filter operations](https://docs.opencv.org/4.x/d4/d86/group__imgproc__filter.html) | APIs de filtrado y sus parámetros. |
+
+<a id="32-filtrado-en-el-dominio-frecuencial"></a>
+### 3.2. Filtrado en el dominio frecuencial
+
+Cuando el ruido es periódico o su frecuencia es identificable, puede ser más claro estudiar el espectro y atenuar una banda. Una máscara paso bajo atenúa componentes de frecuencia alta; una paso alto resalta variaciones rápidas; una de rechazo de banda reduce una región concreta del espectro. Los filtros suaves suelen evitar los artefactos de una transición abrupta.
+
+La operación transforma la imagen, aplica una máscara y calcula la transformada inversa. El espectro depende de bordes y periodicidad; centrarlo es una convención de visualización. Es necesario comprobar el resultado espacial, porque suprimir una frecuencia también puede borrar textura o bordes reales.
+
+**Resumen.** El filtrado frecuencial es útil cuando existe una estructura espectral diagnosticable; la inspección de la imagen de salida sigue siendo indispensable.
+
+#### 🧪 Ejemplo integrado
+
+Franjas periódicas uniformes producen picos o bandas en el espectro. Un filtro de rechazo puede reducirlas, aunque el patrón útil de la escena con frecuencia similar también se debilitará.
+
+> **Gráfica — TODO:** mostrar la imagen, espectro original, máscara y resultado; aclarará qué frecuencias se eliminan y qué artefactos aparecen.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Interpretar el espectro sin tener en cuenta el borde de la imagen | Probar ventana/tratamiento de borde y revisar picos artificiales. |
+| Quitar una banda sin inspeccionar el resultado | Comparar en el espacio espacial y evaluar estructura perdida. |
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Frecuencia espacial y Fourier](Vision-2D-adquisicion-y-fundamentos#25-frecuencia-espacial-y-transformada-de-fourier) | Explica cómo obtener e interpretar el espectro. |
+| [Ruido y filtrado espacial](#31-ruido-y-filtrado-espacial) | Ofrece alternativas cuando el ruido es local y no periódico. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — Fourier Transform](https://docs.opencv.org/4.x/de/dbc/tutorial_py_fourier_transform.html) | Transformada y demostración de filtrado de componentes frecuenciales. |
+
+<a id="33-contraste-y-realce-de-intensidad"></a>
+### 3.3. Contraste y realce de intensidad
+
+Una transformación puntual aplica una función a cada intensidad. Una escala lineal puede expandir un intervalo; una LUT implementa curvas; la igualación de histograma redistribuye niveles con una transformación acumulada; CLAHE limita la amplificación local para evitar que unas zonas dominen por completo. Estas operaciones mejoran visualización o separabilidad en algunos casos, pero no aumentan el detalle medido.
+
+En imágenes en color, aplicar la misma operación a cada canal RGB puede alterar matiz. Para mantener mejor la apariencia se puede transformar un componente de luminancia en un espacio apropiado, comprobando la conversión y los valores válidos. El realce local puede enfatizar ruido y compresión.
+
+**Resumen.** El realce reorganiza intensidades; hay que separar mejora visual de mejora de medición.
+
+#### 🧪 Ejemplo integrado
+
+Una imagen con sombras puede beneficiarse de CLAHE en luminancia para revelar regiones oscuras. El resultado se debe comparar con la imagen original y con una máscara de ruido; la apariencia más clara no prueba que una segmentación sea más correcta.
+
+> **Código/gráfica — TODO:** contrastar transformación lineal, igualación global y CLAHE sobre zonas con iluminación desigual; incluir histogramas y un caso donde se amplifica ruido.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Presentar una imagen realzada como medición original | Conservar la imagen fuente y documentar transformación/params. |
+| Ecualizar cada canal RGB por separado | Revisar cambios de color; considerar luminancia si corresponde. |
+| Interpretar más contraste como más información | Comprobar saturación, ruido y detalle recuperable. |
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Histogramas y LUT](Vision-2D-adquisicion-y-fundamentos#23-histogramas-y-tablas-de-consulta) | Fundamento de transformaciones globales de intensidad. |
+| [Segmentación por umbral](#41-umbralizacion-y-segmentacion-por-intensidad-o-color) | El realce puede modificar los umbrales útiles. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — Histogram Equalization](https://docs.opencv.org/4.x/d5/daf/tutorial_py_histogram_equalization.html) | Ecualización global y CLAHE. |
+| [OpenCV — LUT operations](https://docs.opencv.org/4.x/d2/de8/group__core__array.html) | Operaciones de matriz asociadas a transformaciones por valor. |
+
+<a id="34-derivadas-gradientes-y-deteccion-de-bordes"></a>
+### 3.4. Derivadas, gradientes y detección de bordes
+
+La derivada espacial responde al cambio local de intensidad. El gradiente combina derivadas en x e y: su magnitud indica cuánto cambia la imagen y su dirección señala el aumento más rápido. Sobel aproxima derivadas con suavizado; el Laplaciano combina segundas derivadas y no señala una orientación única.
+
+Canny forma una cadena de suavizado, gradiente, supresión de máximos no locales y umbrales conectados por histéresis. Produce líneas de borde finas, no una segmentación semántica. Los bordes pueden faltar por bajo contraste o aparecer por textura, sombras y reflejos.
+
+**Resumen.** Un borde es una discontinuidad de imagen; decidir si corresponde al límite de un objeto requiere contexto adicional.
+
+#### 🧪 Ejemplo integrado
+
+Un contorno oscuro sobre fondo claro genera gradiente en sus dos lados. Cambiar umbrales de Canny puede unir o separar trazos; los parámetros se eligen con escenas de prueba, no solo para una imagen atractiva.
+
+> **Código/figura — TODO:** visualizar gradiente x/y, magnitud, Laplaciano y Canny antes/después de suavizar; mostrará orientación y sensibilidad al ruido.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Llamar objeto a cada borde | Validar cierre, región y contexto antes de interpretarlo como objeto. |
+| Usar derivadas sobre una señal muy ruidosa | Suavizar con cuidado y revisar estructuras finas. |
+| Comparar gradiente firmado como imagen de 8 bits | Conservar tipo/rango o mapearlo explícitamente para visualizar. |
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Contornos y Hough](#43-componentes-contornos-y-transformada-de-hough) | Usa imágenes de bordes para buscar curvas/primitivas. |
+| [Flujo óptico](Vision-2D-movimiento-y-estereo#71-campo-de-movimiento-y-flujo-optico) | Estima desplazamiento usando consistencia local de intensidad. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — filtros y derivadas](https://docs.opencv.org/4.x/d4/d86/group__imgproc__filter.html) | Operadores de gradiente, filtros lineales y sus parámetros. |
+| [OpenCV — Canny Edge Detection](https://docs.opencv.org/4.x/da/d22/tutorial_py_canny.html) | Flujo de Canny y parámetros de umbral. |
+| [Canny, A Computational Approach to Edge Detection](https://doi.org/10.1109/TPAMI.1986.4767851) | Criterios originales de detección de bordes. |
+
+<a id="4-segmentacion-y-descripcion-de-regiones"></a>
+## 4. Segmentación y descripción de regiones
+
+La segmentación asigna píxeles a regiones según evidencia visual y criterios elegidos. Las medidas posteriores dependen tanto del método como de la calidad de la máscara.
+
+### 🧠 Grafo del apartado
+
+```mermaid
+flowchart LR
+    A["4.1 Umbral y color"] --> B["4.2 Regiones"]
+    A --> C["4.3 Componentes y contornos"]
+    B --> C
+    C --> D["4.4 Morfología"]
+    D --> E["4.5 Descriptores"]
+    C --> E
+    click A "#41-umbralizacion-y-segmentacion-por-intensidad-o-color" "Umbralización"
+    click B "#42-segmentacion-basada-en-regiones" "Regiones"
+    click C "#43-componentes-contornos-y-transformada-de-hough" "Componentes"
+    click D "#44-morfologia-matematica" "Morfología"
+    click E "#45-representacion-y-descriptores-de-forma-y-region" "Descriptores"
+```
+
+### 📚 Fuentes del apartado
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — Image Processing](https://docs.opencv.org/4.x/d7/da8/tutorial_table_of_content_imgproc.html) | Umbral, morfología, contornos, Hough, histograma y segmentación. |
+| [OpenCV — `imgproc` tutorial index](https://docs.opencv.org/4.x/d2/d96/tutorial_py_table_of_contents_imgproc.html) | Algoritmos disponibles y ejemplos de operación. |
+
+<a id="41-umbralizacion-y-segmentacion-por-intensidad-o-color"></a>
+### 4.1. Umbralización y segmentación por intensidad o color
+
+Un umbral global asigna cada píxel a una clase de máscara según el valor de intensidad. Otsu selecciona un umbral de separación a partir del histograma bajo un criterio de varianza; funciona mejor cuando la distribución permite una separación razonable. El umbral adaptativo calcula decisiones locales y puede responder a iluminación desigual, pero es sensible a tamaño de ventana y textura.
+
+La segmentación por color extiende el criterio a varios canales. Un umbral produce una región que cumple una regla, no una etiqueta de objeto. La máscara puede contener agujeros, fragmentos o ruido; morfología y componentes pueden refinarla, pero modificarla también cambia medidas.
+
+**Resumen.** Umbralización es una regla de separación, no reconocimiento; su validez depende de la escena y el rango.
+
+#### 🧪 Ejemplo integrado
+
+Para extraer monedas sobre fondo uniforme se comparan umbral global y Otsu. Con sombra gradual puede funcionar mejor un umbral adaptativo, aunque una textura del fondo también genera regiones falsas.
+
+> **Código — TODO:** comparar máscaras global, Otsu y adaptativa bajo iluminación uniforme y desigual; mostrar cobertura del objeto y fragmentos falsos.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Interpretar máscara como segmentación verdadera | Comparar con anotación o inspección y registrar fallos. |
+| Creer que Otsu siempre encuentra el umbral correcto | Revisar histograma, clases y resultado espacial. |
+| Cambiar espacio de color sin comprobar rangos | Verificar rango del canal y las conversiones de la versión usada. |
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Histograma](Vision-2D-adquisicion-y-fundamentos#23-histogramas-y-tablas-de-consulta) | Apoya la decisión de umbral global. |
+| [Detección/clasificación/segmentación con YOLO](Deteccion-visual-con-YOLO#1-1-deteccion-clasificacion-y-segmentacion) | Contrasta reglas de píxel con predicciones semánticas. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — Thresholding](https://docs.opencv.org/4.x/d7/d4d/tutorial_py_thresholding.html) | Umbral global, adaptativo y Otsu. |
+| [Otsu, A Threshold Selection Method from Gray-Level Histograms](https://doi.org/10.1109/TSMC.1979.4310076) | Criterio de selección de umbral por varianza entre clases. |
+
+<a id="42-segmentacion-basada-en-regiones"></a>
+### 4.2. Segmentación basada en regiones
+
+Los métodos basados en regiones agrupan píxeles por similitud y conectividad. El crecimiento desde semillas expande una región según una regla; división/fusión parte de zonas grandes y combina o subdivide; superpíxeles agrupan píxeles en unidades compactas para facilitar procesos posteriores. Cada método requiere definir similitud, escala y condición de parada.
+
+K-means puede agrupar vectores de píxel, por ejemplo color y posición, para formar regiones aproximadas. Es una agrupación no supervisada de los datos elegidos, no un clasificador semántico: los grupos no saben qué es «coche» o «pared». La inicialización, escala de variables y (K) influyen en la salida.
+
+**Resumen.** Una región es el resultado de una regla de agrupación; la interpretación semántica requiere información adicional.
+
+#### 🧪 Ejemplo integrado
+
+En una imagen aérea, superpíxeles pueden respetar cambios locales mejor que una cuadrícula uniforme. Después se agregan estadísticas por región; no se debe asumir que cada superpíxel representa un objeto completo.
+
+> **Diagrama/ejercicio — TODO:** comparar crecimiento desde semilla, agrupación por color y superpíxeles en una escena con frontera débil; servirá para discutir parámetros y límites.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Nombrar grupos por objetos sin validación | Tratar las etiquetas como segmentos sin semántica aprendida. |
+| Omitir escala espacial al agrupar color y posición | Normalizar/ponderar variables y justificar esa decisión. |
+| Generalizar resultado de una imagen | Probar variaciones de iluminación, textura y semilla. |
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [YOLO — segmentación de instancias](Deteccion-visual-con-YOLO#1-1-deteccion-clasificacion-y-segmentacion) | Ofrece máscaras asociadas a clases conocidas. |
+| [Contornos y componentes](#43-componentes-contornos-y-transformada-de-hough) | Resume regiones con conectividad y límite. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — Image Segmentation with Distance Transform and Watershed](https://docs.opencv.org/4.x/d3/db4/tutorial_py_watershed.html) | Segmentación watershed y marcadores. |
+| [OpenCV — ximgproc superpixel API](https://docs.opencv.org/4.x/df/d6c/group__ximgproc__superpixel.html) | Algoritmos e interfaces de superpíxeles en contrib. |
+
+<a id="43-componentes-contornos-y-transformada-de-hough"></a>
+### 4.3. Componentes, contornos y transformada de Hough
+
+Los componentes conexos identifican conjuntos de píxeles conectados en una máscara. Los contornos describen límites; OpenCV puede extraer jerarquías, perímetro, área, cajas, elipses y momentos. Estas medidas dependen de conectividad, representación del contorno, resolución y ruido.
+
+La transformada de Hough acumula evidencia para primitivas parametrizadas, como rectas y círculos. Puede tolerar bordes interrumpidos, pero parámetros y umbrales controlan falsos positivos y duplicados. La transformada generalizada busca formas mediante un prototipo y es distinta de las variantes básicas de línea/círculo.
+
+**Resumen.** Componentes y contornos describen regiones; Hough busca primitivas geométricas en evidencia de borde.
+
+#### 🧪 Ejemplo integrado
+
+Tras segmentar monedas, se calculan componentes y circularidad aproximada. Si los objetos se tocan, la máscara puede contener un único componente; una medida circular no lo separa automáticamente.
+
+> **Código/figura — TODO:** etiquetar componentes, dibujar contornos y detectar líneas con Hough; mostrar cómo cambia la salida ante bordes fragmentados y piezas tocándose.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Medir área de contorno como área verdadera sin revisar relleno | Distinguir área de frontera y píxeles de componente. |
+| Asumir que cada componente es un objeto | Examinar objetos unidos y componentes fragmentados. |
+| Usar Hough sin una evidencia de borde adecuada | Validar etapas previas y justificar resolución de parámetros. |
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Bordes](#34-derivadas-gradientes-y-deteccion-de-bordes) | Los bordes aportan evidencia a Hough y contornos. |
+| [Descriptores de forma](#45-representacion-y-descriptores-de-forma-y-region) | Resume los contornos y regiones obtenidos. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — Contours](https://docs.opencv.org/4.x/d3/d05/tutorial_py_table_of_contents_contours.html) | Extracción, jerarquía, geometría y momentos de contornos. |
+| [OpenCV — Hough Line Transform](https://docs.opencv.org/4.x/d9/db0/tutorial_hough_lines.html) | Búsqueda de líneas mediante Hough. |
+| [OpenCV — Hough Circle Transform](https://docs.opencv.org/4.x/da/d53/tutorial_py_houghcircles.html) | Detección parametrizada de círculos. |
+
+<a id="44-morfologia-matematica"></a>
+### 4.4. Morfología matemática
+
+La morfología aplica un elemento estructurante a una imagen, normalmente una máscara binaria. Erosión contrae regiones; dilatación las expande; apertura elimina estructuras pequeñas según el elemento elegido; cierre puede unir huecos pequeños. El resultado depende de forma, tamaño, origen y valor de fondo.
+
+Hit-or-miss detecta configuraciones locales específicas. Esqueletización y adelgazamiento reducen regiones a estructuras finas; poda elimina ramas seleccionadas. Son operaciones más sensibles a ruido y topología que apertura/cierre, así que conviene enseñarlas mediante un ejemplo delimitado.
+
+**Resumen.** Morfología cambia la forma de una máscara según la escala del elemento estructurante; no es una limpieza neutral.
+
+#### 🧪 Ejemplo integrado
+
+Una apertura con disco pequeño puede quitar puntos aislados de una máscara, pero también borrar un objeto diminuto. Un cierre puede tapar un hueco, pero fusionar objetos cercanos si el kernel es grande.
+
+> **Animación/código — TODO:** visualizar erosión/dilatación paso a paso y comparar apertura/cierre con varios elementos estructurantes.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Aplicar el mismo kernel a cualquier resolución | Relacionar tamaño del elemento con dimensiones de objeto y píxel. |
+| Usar apertura/cierre sin revisar topología | Verificar que objetos finos no desaparezcan ni se fusionen. |
+| Confundir gradiente morfológico con gradiente de intensidad | Identificar la operación y la entrada binaria/gris. |
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Umbralización](#41-umbralizacion-y-segmentacion-por-intensidad-o-color) | Genera muchas de las máscaras que se refinan. |
+| [Esqueletos y descriptores](#45-representacion-y-descriptores-de-forma-y-region) | Usa esqueletos como representación estructural. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — Morphological Transformations](https://docs.opencv.org/4.x/d9/d61/tutorial_py_morphological_ops.html) | Erosión, dilatación, apertura, cierre, gradiente y elementos estructurantes. |
+| [OpenCV — Hit-or-Miss](https://docs.opencv.org/4.x/db/d06/tutorial_hitOrMiss.html) | Operación hit-or-miss para patrones binarios. |
+
+<a id="45-representacion-y-descriptores-de-forma-y-region"></a>
+### 4.5. Representación y descriptores de forma y región
+
+Una región puede representarse por su contorno, una secuencia de direcciones, una aproximación poligonal, una firma radial o un esqueleto. Descriptores simples incluyen área, perímetro, relación de aspecto y compacidad. Momentos describen distribución; momentos centrales normalizados pueden reducir dependencia de traslación, escala o rotación bajo condiciones concretas. Propiedades topológicas dependen de huecos y conectividad.
+
+Textura puede resumirse con histogramas, matriz de coocurrencia o espectro. Cada descriptor conserva algunas diferencias y descarta otras. Una característica calculada sobre una máscara incorrecta describe esa máscara, no necesariamente el objeto. Clasificar automáticamente por descriptor queda fuera de este tema.
+
+**Resumen.** Los descriptores son resúmenes para medir o comparar; su invariancia y significado deben comprobarse en las transformaciones de interés.
+
+#### 🧪 Ejemplo integrado
+
+Comparar dos siluetas trasladadas muestra que el área permanece, mientras que coordenadas de centroide cambian. Rotar la forma puede cambiar el bounding box; un momento normalizado puede reducir algunas de esas variaciones.
+
+> **Código/figura — TODO:** extraer área, perímetro, compacidad, momentos y esqueleto de formas controladas; mostrar qué propiedades son invariantes y cuáles no.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Llamar invariante a un descriptor sin indicar condiciones | Especificar transformación, normalización y límites. |
+| Tratar un descriptor como clase semántica | Separar medida de región de decisión de clasificación. |
+| Ignorar resolución al medir perímetro | Considerar aproximación digital y escala espacial. |
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Contornos y componentes](#43-componentes-contornos-y-transformada-de-hough) | Define las entradas para descriptores de contorno. |
+| [Reconocimiento de patrones histórico](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/legacy/repo/legacy/wiki_original/Reconocimiento-de-Patrones-%28esto-mejor-para-un-repositorio-de-IA%29.md) | El material antiguo contiene clasificación general, separada aquí del cálculo de descriptores. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [OpenCV — Contour Features](https://docs.opencv.org/4.x/dd/d49/tutorial_py_contour_features.html) | Área, perímetro, aproximación, convexidad y momentos de contorno. |
+| [OpenCV — Shape Descriptors](https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html) | Funciones de componentes, forma, momentos y contornos. |
+
+---
+
+## 🧭 Navegación
+
+- ⬅️ [Adquisición y fundamentos](Vision-2D-adquisicion-y-fundamentos)
+- ➡️ [Geometría y características](Vision-2D-geometria-y-caracteristicas)
+- 🏠 [Inicio del tema](Vision-2D-y-reconstruccion-geometrica)
