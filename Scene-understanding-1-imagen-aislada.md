@@ -1,8 +1,8 @@
-# 🧩 Scene understanding — Bloque I: una imagen aislada
+# 🧩 Scene understanding — Comprensión de una imagen aislada
 
 > Qué podemos afirmar desde una observación, cómo añadir geometría cuando existe profundidad y cómo representar el resultado sin fingir que conocemos el pasado.
 
-⬅️ [Página principal de Scene understanding](Scene-understanding) · ➡️ [Bloque II — Cámara fija y escena cambiante](Scene-understanding-2-camara-fija-escena-dinamica)
+⬅️ [Página principal de Scene understanding](Scene-understanding) · ➡️ [Seguimiento de una escena cambiante con cámara fija](Scene-understanding-2-camara-fija-escena-dinamica)
 
 ## 📌 Ficha rápida
 
@@ -19,7 +19,7 @@ Una imagen es una proyección 2D de una escena 3D. Una caja delimita una región
 
 ## 📑 Índice de esta hoja
 
-- [1. Bloque I — Una imagen aislada](#1-bloque-i-una-imagen-aislada)
+- [1. Comprensión de una imagen aislada](#1-comprension-de-una-imagen-aislada)
 
   - [1.1. Hipótesis semánticas en una imagen](#11-hipotesis-semanticas-en-una-imagen)
 
@@ -27,8 +27,8 @@ Una imagen es una proyección 2D de una escena 3D. Una caja delimita una región
 
   - [1.3. Representación de una escena instantánea](#13-representacion-de-una-escena-instantanea)
 
-<a id="1-bloque-i-una-imagen-aislada"></a>
-## 1. Bloque I — Una imagen aislada
+<a id="1-comprension-de-una-imagen-aislada"></a>
+### Apartado 1 — Comprensión de una imagen aislada
 
 La pregunta es qué información procede directamente de los píxeles y qué necesita otros sensores o supuestos. El alcance es intencionadamente instantáneo: no asignamos IDs persistentes, no decimos que algo se mueve y no llamamos «mapa» a una sola vista.
 
@@ -279,5 +279,5 @@ La representación debe expresar entidades, relaciones y procedencia en el nivel
 ## 🧭 Navegación
 
 - ⬅️ [Página principal de Scene understanding](Scene-understanding)
-- ➡️ [Bloque II — Cámara fija y escena cambiante](Scene-understanding-2-camara-fija-escena-dinamica)
+- ➡️ [Seguimiento de una escena cambiante con cámara fija](Scene-understanding-2-camara-fija-escena-dinamica)
 - 🏠 [Inicio de esta wiki](Home)

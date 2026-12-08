@@ -1,8 +1,8 @@
-# 🧩 Scene understanding — Bloque III: cámara móvil y entorno estático
+# 🧩 Scene understanding — Mapeo semántico con cámara móvil en entorno estático
 
 > Cómo convertir observaciones tomadas desde distintas posiciones en información semántica y geométrica expresada en un marco común.
 
-⬅️ [Bloque II — Cámara fija y escena cambiante](Scene-understanding-2-camara-fija-escena-dinamica) · ➡️ [Bloque IV — Cámara móvil y escena dinámica](Scene-understanding-4-camara-movil-escena-dinamica)
+⬅️ [Seguimiento de una escena cambiante con cámara fija](Scene-understanding-2-camara-fija-escena-dinamica) · ➡️ [Comprensión de una escena dinámica con cámara móvil](Scene-understanding-4-camara-movil-escena-dinamica)
 
 ## 📌 Ficha rápida
 
@@ -15,11 +15,11 @@
 
 ## 🧭 Conocimientos previos
 
-El [Bloque I](Scene-understanding-1-imagen-aislada) explica la semántica y geometría por frame; aquí añadimos pose. ORB-SLAM3 puede estimar trayectoria y mantener MapPoints, con diferencias según modo de cámara y sistema de coordenadas. Sus MapPoints son landmarks dispersos, no una nube de superficie completa. Para densidad y transformaciones se enlaza a [Open3D](Nubes-de-puntos-con-Open3D#1-2-sistemas-de-coordenadas-y-transformaciones).
+El [apartado 1](Scene-understanding-1-imagen-aislada) explica la semántica y geometría por frame; aquí añadimos pose. ORB-SLAM3 puede estimar trayectoria y mantener MapPoints, con diferencias según modo de cámara y sistema de coordenadas. Sus MapPoints son landmarks dispersos, no una nube de superficie completa. Para densidad y transformaciones se enlaza a [Open3D](Nubes-de-puntos-con-Open3D#1-2-sistemas-de-coordenadas-y-transformaciones).
 
 ## 📑 Índice de esta hoja
 
-- [3. Bloque III — Cámara móvil y entorno estático](#3-bloque-iii-camara-movil-y-entorno-estatico)
+- [3. Mapeo semántico con cámara móvil en entorno estático](#3-mapeo-semantico-con-camara-movil-en-entorno-estatico)
 
   - [3.1. Pose de cámara como marco para fusionar vistas](#31-pose-de-camara-como-marco-para-fusionar-vistas)
 
@@ -27,8 +27,8 @@ El [Bloque I](Scene-understanding-1-imagen-aislada) explica la semántica y geom
 
   - [3.3. Del mapa disperso a mapa/objetos 3D](#33-del-mapa-disperso-a-mapaobjetos-3d)
 
-<a id="3-bloque-iii-camara-movil-y-entorno-estatico"></a>
-## 3. Bloque III — Cámara móvil y entorno estático
+<a id="3-mapeo-semantico-con-camara-movil-en-entorno-estatico"></a>
+### Apartado 3 — Mapeo semántico con cámara móvil en entorno estático
 
 Cuando la cámara se mueve, un objeto inmóvil se desplaza en la imagen. Para describir el entorno necesitamos relacionar cada observación con la pose desde la que se tomó y llevar geometría/semántica al mismo marco. Suponemos que el entorno es suficientemente estático durante el recorrido para que una solución SLAM/registro sea válida.
 
@@ -126,7 +126,7 @@ La clase es más estable que la pertenencia a una instancia. Dos objetos de igua
 
 #### MapPoint no significa objeto
 
-Un MapPoint es un landmark geométrico. Un objeto semántico suele abarcar múltiples puntos y puede contener zonas sin puntos. Agrupar puntos para una instancia requiere una capa de asociación adicional; además, los puntos de objetos dinámicos no pertenecen a un mapa estático consistente. En este bloque suponemos entorno estático. El bloque siguiente explicará cómo revisar ese supuesto.
+Un MapPoint es un landmark geométrico. Un objeto semántico suele abarcar múltiples puntos y puede contener zonas sin puntos. Agrupar puntos para una instancia requiere una capa de asociación adicional; además, los puntos de objetos dinámicos no pertenecen a un mapa estático consistente. En este apartado suponemos entorno estático. El apartado siguiente explicará cómo revisar ese supuesto.
 
 Una puntuación acumulada se puede representar como evidencia (cuentas o vector de votos) y no como certeza infalible:
 
@@ -259,6 +259,6 @@ Sparse, nube y malla son representaciones con densidad/coste distintos. Open3D a
 
 ## 🧭 Navegación
 
-- ⬅️ [Bloque II — Cámara fija y escena cambiante](Scene-understanding-2-camara-fija-escena-dinamica)
-- ➡️ [Bloque IV — Cámara móvil y escena dinámica](Scene-understanding-4-camara-movil-escena-dinamica)
+- ⬅️ [Seguimiento de una escena cambiante con cámara fija](Scene-understanding-2-camara-fija-escena-dinamica)
+- ➡️ [Comprensión de una escena dinámica con cámara móvil](Scene-understanding-4-camara-movil-escena-dinamica)
 - 🏠 [Inicio de esta wiki](Home)

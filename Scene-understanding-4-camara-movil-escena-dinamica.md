@@ -1,8 +1,8 @@
-# 🧩 Scene understanding — Bloque IV: cámara móvil y escena dinámica
+# 🧩 Scene understanding — Comprensión de una escena dinámica con cámara móvil
 
 > Cómo separar el movimiento propio de la cámara del movimiento independiente de objetos y mantener una descripción útil mientras ambos ocurren.
 
-⬅️ [Bloque III — Cámara móvil y entorno estático](Scene-understanding-3-camara-movil-escena-estatica) · ➡️ [Trabajo Final](Scene-understanding#5-trabajo-final-describir-una-habitacion-bajo-cuatro-condiciones)
+⬅️ [Mapeo semántico con cámara móvil en entorno estático](Scene-understanding-3-camara-movil-escena-estatica) · ➡️ [Trabajo Final](Scene-understanding#5-trabajo-final-describir-una-habitacion-bajo-cuatro-condiciones)
 
 ## 📌 Ficha rápida
 
@@ -15,11 +15,11 @@
 
 ## 🧭 Conocimientos previos
 
-El [Bloque III](Scene-understanding-3-camara-movil-escena-estatica) describe el caso en que todos los puntos válidos se suponen estáticos. Aquí ese supuesto se rompe. Un detector puede sugerir categorías que a menudo se mueven, pero solo una observación temporal y geométrica puede mostrar que una instancia concreta se desplaza. Se reutilizan [tracking](Scene-understanding-2-camara-fija-escena-dinamica#22-identidad-y-estado-a-traves-del-video), la [geometría epipolar](Vision-2D-y-reconstruccion-geometrica#4-1-geometria-epipolar-y-rectificacion) y los [límites de ORB-SLAM3](SLAM-visual-con-ORB-SLAM3#4-2-fallos-y-limites-de-uso).
+El [apartado 3](Scene-understanding-3-camara-movil-escena-estatica) describe el caso en que todos los puntos válidos se suponen estáticos. Aquí ese supuesto se rompe. Un detector puede sugerir categorías que a menudo se mueven, pero solo una observación temporal y geométrica puede mostrar que una instancia concreta se desplaza. Se reutilizan [tracking](Scene-understanding-2-camara-fija-escena-dinamica#22-identidad-y-estado-a-traves-del-video), la [geometría epipolar](Vision-2D-y-reconstruccion-geometrica#4-1-geometria-epipolar-y-rectificacion) y los [límites de ORB-SLAM3](SLAM-visual-con-ORB-SLAM3#4-2-fallos-y-limites-de-uso).
 
 ## 📑 Índice de esta hoja
 
-- [4. Bloque IV — Cámara móvil y escena dinámica](#4-bloque-iv-camara-movil-y-escena-dinamica)
+- [4. Comprensión de una escena dinámica con cámara móvil](#4-comprension-de-una-escena-dinamica-con-camara-movil)
 
   - [4.1. Separar ego-motion y movimiento de objetos](#41-separar-ego-motion-y-movimiento-de-objetos)
 
@@ -27,8 +27,8 @@ El [Bloque III](Scene-understanding-3-camara-movil-escena-estatica) describe el 
 
   - [4.3. Grafo temporal con objetos estáticos y dinámicos](#43-grafo-temporal-con-objetos-estaticos-y-dinamicos)
 
-<a id="4-bloque-iv-camara-movil-y-escena-dinamica"></a>
-## 4. Bloque IV — Cámara móvil y escena dinámica
+<a id="4-comprension-de-una-escena-dinamica-con-camara-movil"></a>
+### Apartado 4 — Comprensión de una escena dinámica con cámara móvil
 
 La escena observada cambia por dos causas: la cámara se traslada/rota y ciertas entidades tienen movimiento propio. Para una cámara monocular, el flujo de casi todo el fondo puede ser grande aunque nada en el mundo se mueva. El problema consiste en estimar una explicación global del movimiento y analizar los residuos, considerando que la profundidad y la pose también son inciertas.
 
@@ -267,6 +267,6 @@ La representación dinámica separa mapa estable, entidades y tracks temporales 
 
 ## 🧭 Navegación
 
-- ⬅️ [Bloque III — Cámara móvil y entorno estático](Scene-understanding-3-camara-movil-escena-estatica)
+- ⬅️ [Mapeo semántico con cámara móvil en entorno estático](Scene-understanding-3-camara-movil-escena-estatica)
 - ➡️ [Trabajo Final — Cuatro condiciones](Scene-understanding#5-trabajo-final-describir-una-habitacion-bajo-cuatro-condiciones)
 - 🏠 [Inicio de esta wiki](Home)

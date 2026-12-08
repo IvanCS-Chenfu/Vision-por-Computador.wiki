@@ -21,7 +21,7 @@ Una detección 2D no trae distancia métrica por sí sola. La profundidad requie
 
 ## 📑 Índice maestro del tema
 
-- [1. Bloque I — Una imagen aislada](Scene-understanding-1-imagen-aislada#1-bloque-i-una-imagen-aislada)
+- [1. Comprensión de una imagen aislada](Scene-understanding-1-imagen-aislada#1-comprension-de-una-imagen-aislada)
 
   - [1.1. Hipótesis semánticas en una imagen](Scene-understanding-1-imagen-aislada#11-hipotesis-semanticas-en-una-imagen)
 
@@ -29,7 +29,7 @@ Una detección 2D no trae distancia métrica por sí sola. La profundidad requie
 
   - [1.3. Representación de una escena instantánea](Scene-understanding-1-imagen-aislada#13-representacion-de-una-escena-instantanea)
 
-- [2. Bloque II — Cámara fija y escena cambiante](Scene-understanding-2-camara-fija-escena-dinamica#2-bloque-ii-camara-fija-y-escena-cambiante)
+- [2. Seguimiento de una escena cambiante con cámara fija](Scene-understanding-2-camara-fija-escena-dinamica#2-seguimiento-de-una-escena-cambiante-con-camara-fija)
 
   - [2.1. Fondo, movimiento y semántica](Scene-understanding-2-camara-fija-escena-dinamica#21-fondo-movimiento-y-semantica)
 
@@ -37,7 +37,7 @@ Una detección 2D no trae distancia métrica por sí sola. La profundidad requie
 
   - [2.3. Estado temporal y eventos de escena](Scene-understanding-2-camara-fija-escena-dinamica#23-estado-temporal-y-eventos-de-escena)
 
-- [3. Bloque III — Cámara móvil y entorno estático](Scene-understanding-3-camara-movil-escena-estatica#3-bloque-iii-camara-movil-y-entorno-estatico)
+- [3. Mapeo semántico con cámara móvil en entorno estático](Scene-understanding-3-camara-movil-escena-estatica#3-mapeo-semantico-con-camara-movil-en-entorno-estatico)
 
   - [3.1. Pose de cámara como marco para fusionar vistas](Scene-understanding-3-camara-movil-escena-estatica#31-pose-de-camara-como-marco-para-fusionar-vistas)
 
@@ -45,7 +45,7 @@ Una detección 2D no trae distancia métrica por sí sola. La profundidad requie
 
   - [3.3. Del mapa disperso a mapa/objetos 3D](Scene-understanding-3-camara-movil-escena-estatica#33-del-mapa-disperso-a-mapaobjetos-3d)
 
-- [4. Bloque IV — Cámara móvil y escena dinámica](Scene-understanding-4-camara-movil-escena-dinamica#4-bloque-iv-camara-movil-y-escena-dinamica)
+- [4. Comprensión de una escena dinámica con cámara móvil](Scene-understanding-4-camara-movil-escena-dinamica#4-comprension-de-una-escena-dinamica-con-camara-movil)
 
   - [4.1. Separar ego-motion y movimiento de objetos](Scene-understanding-4-camara-movil-escena-dinamica#41-separar-ego-motion-y-movimiento-de-objetos)
 
@@ -69,14 +69,14 @@ flowchart LR
     D --> R["Separar movimiento de cámara y objetos"]
     R --> O["Mapa estable + tracks dinámicos + relaciones"]
     O --> W["Trabajo Final"]
-    click I "Scene-understanding-1-imagen-aislada#1-bloque-i-una-imagen-aislada" "Bloque I"
-    click F "Scene-understanding-2-camara-fija-escena-dinamica#2-bloque-ii-camara-fija-y-escena-cambiante" "Bloque II"
-    click M "Scene-understanding-3-camara-movil-escena-estatica#3-bloque-iii-camara-movil-y-entorno-estatico" "Bloque III"
-    click D "Scene-understanding-4-camara-movil-escena-dinamica#4-bloque-iv-camara-movil-y-escena-dinamica" "Bloque IV"
+    click I "Scene-understanding-1-imagen-aislada#1-comprension-de-una-imagen-aislada" "Imagen aislada"
+    click F "Scene-understanding-2-camara-fija-escena-dinamica#2-seguimiento-de-una-escena-cambiante-con-camara-fija" "Cámara fija"
+    click M "Scene-understanding-3-camara-movil-escena-estatica#3-mapeo-semantico-con-camara-movil-en-entorno-estatico" "Mapeo semántico"
+    click D "Scene-understanding-4-camara-movil-escena-dinamica#4-comprension-de-una-escena-dinamica-con-camara-movil" "Escena dinámica"
 ```
 
 <a id="1-que-significa-describir-una-escena"></a>
-## 1. Qué significa describir una escena
+## Qué significa describir una escena
 
 ### De píxeles a afirmaciones justificadas
 
@@ -129,7 +129,7 @@ Una descripción de escena acumula errores de percepción, geometría, pose y as
 La evaluación depende de la salida: detecciones con métricas de detección/segmentación; tracking con métricas de asociación; trayectoria y mapa con métricas geométricas; relaciones con etiquetas de referencia; eventos con anotaciones temporales. Una escena visualmente convincente no es por sí sola prueba de exactitud. La calidad también se comprueba con casos de oclusión, cambios de iluminación, objetos no entrenados, deriva de pose y contradicciones entre fotogramas.
 
 <a id="2-como-leer-los-cuatro-escenarios"></a>
-## 2. Cómo leer los cuatro escenarios
+## Cómo se organiza el tema
 
 | Escenario | Qué permanece conocido | Problema nuevo | Salida que tiene sentido |
 |---|---|---|---|
@@ -144,7 +144,7 @@ Estas condiciones son modelos didácticos, no etiquetas absolutas. Una cámara f
 <a id="2-1-de-caja-2d-a-posicion-3d"></a>
 La explicación antes titulada «De caja 2D a posición 3D» ahora está desarrollada en [Geometría de una observación](Scene-understanding-1-imagen-aislada#1-2-geometria-de-una-observacion).
 
-## 3. Dependencias entre temas de la wiki
+## Dependencias entre temas de la wiki
 
 | Tema | Se reutiliza para | Página de referencia |
 |---|---|---|
@@ -157,31 +157,31 @@ La teoría de esta wiki resumirá la pieza necesaria para seguir cada integraci�
 
 <a id="3-2-sistemas-de-scene-graph-y-percepcion-semantica-3d"></a>
 <a id="4-salidas-e-interfaces-existentes"></a>
-## 4. Salidas e interfaces existentes
+## Salidas e interfaces existentes
 
 Las interfaces de robótica ayudan a transportar observaciones entre nodos, pero un mensaje no define automáticamente el algoritmo que las fusiona. Por ejemplo, [`vision_msgs/Detection3D`](https://github.com/ros-perception/vision_msgs/blob/ros2/vision_msgs/msg/Detection3D.msg) modela una detección 3D con hipótesis, caja y resultados asociados. Eso sirve para interoperabilidad de detecciones; no especifica un scene graph global, una política de IDs persistentes ni la relación completa entre objetos y habitaciones.
 
 Existen sistemas de investigación y librerías que construyen mapas semánticos o grafos 3D. **Hydra** es un sistema incremental de scene graphs 3D, con componentes y dependencias propios; se presentará como alternativa a estudiar, no como dependencia garantizada de la práctica. **SceneGraphFusion** muestra construcción incremental de grafos desde secuencias RGB-D. Los trabajos de SLAM dinámico como **DynaSLAM** y **DynaSLAM II** muestran que la escena dinámica exige integrar segmentación/seguimiento con geometría; no consiste en pasar la salida de un detector a ORB-SLAM3 sin adaptación.
 
-<a id="1-bloque-i-una-imagen-aislada"></a>
-## 1. Bloque I — Una imagen aislada
+<a id="1-comprension-de-una-imagen-aislada"></a>
+## 1. Comprensión de una imagen aislada
 
 La primera hoja explica qué puede describirse desde un solo instante, cuándo una máscara puede aportar geometría y cómo construir una representación instantánea sin inventar historial. La salida puede ser útil aunque no sea un mapa 3D.
 
-<a id="2-bloque-ii-camara-fija-y-escena-cambiante"></a>
-## 2. Bloque II — Cámara fija y escena cambiante
+<a id="2-seguimiento-de-una-escena-cambiante-con-camara-fija"></a>
+## 2. Seguimiento de una escena cambiante con cámara fija
 
-La segunda hoja introduce el tiempo sin añadir ego-motion: fondo, detección, tracking e interpretación cauta de entradas, salidas y oclusiones.
+El segundo apartado introduce el tiempo sin añadir ego-motion: fondo, detección, tracking e interpretación cauta de entradas, salidas y oclusiones.
 
-<a id="3-bloque-iii-camara-movil-y-entorno-estatico"></a>
-## 3. Bloque III — Cámara móvil y entorno estático
+<a id="3-mapeo-semantico-con-camara-movil-en-entorno-estatico"></a>
+## 3. Mapeo semántico con cámara móvil en entorno estático
 
-La tercera hoja usa la pose para transformar observaciones de distintos frames al mismo marco. Distingue el mapa disperso de SLAM de una reconstrucción densa y de una lista de objetos.
+El tercer apartado usa la pose para transformar observaciones de distintos frames al mismo marco. Distingue el mapa disperso de SLAM de una reconstrucción densa y de una lista de objetos.
 
-<a id="4-bloque-iv-camara-movil-y-escena-dinamica"></a>
-## 4. Bloque IV — Cámara móvil y escena dinámica
+<a id="4-comprension-de-una-escena-dinamica-con-camara-movil"></a>
+## 4. Comprensión de una escena dinámica con cámara móvil
 
-La cuarta hoja estudia el caso más difícil: el movimiento global de cámara y el movimiento independiente de objetos. Combina semántica y consistencia geométrica, y conserva capas/estados diferentes para el mapa y los tracks.
+El cuarto apartado estudia el caso más difícil: el movimiento global de cámara y el movimiento independiente de objetos. Combina semántica y consistencia geométrica, y conserva capas/estados diferentes para el mapa y los tracks.
 
 <a id="5-trabajo-final-describir-una-habitacion-bajo-cuatro-condiciones"></a>
 ## 5. Trabajo Final — Describir una habitación bajo cuatro condiciones
@@ -190,7 +190,7 @@ La cuarta hoja estudia el caso más difícil: el movimiento global de cámara y 
 
 | Campo | Información |
 |---|---|
-| Requisitos | Los cuatro bloques de este tema; conceptos selectivos de YOLO, geometría, Open3D y ORB-SLAM3. |
+| Requisitos | Los cuatro escenarios de este tema; conceptos selectivos de YOLO, geometría, Open3D y ORB-SLAM3. |
 | Entregable | Una descripción estructurada de la misma habitación en cuatro entradas: imagen, cámara fija con cambios, cámara móvil en escena quieta y cámara móvil con un objeto móvil. |
 | Criterio principal | Toda afirmación conserva su fuente y marco temporal/espacial; los casos no observables se marcan desconocidos. |
 
@@ -246,5 +246,5 @@ Una comparación útil es que el mismo mueble puede aparecer con varios bboxes e
 
 ## ➡️ Continuar
 
-- [Bloque I — Una imagen aislada](Scene-understanding-1-imagen-aislada) — interpretar una observación y marcar sus límites.
+- [Comprensión de una imagen aislada](Scene-understanding-1-imagen-aislada) — interpretar una observación y marcar sus límites.
 - [Volver al inicio de esta wiki](Home)

@@ -1,8 +1,8 @@
-# 🧩 Scene understanding — Bloque II: cámara fija y escena cambiante
+# 🧩 Scene understanding — Seguimiento de una escena cambiante con cámara fija
 
 > Cómo describir cambios en una secuencia cuando el marco de cámara se mantiene aproximadamente constante.
 
-⬅️ [Bloque I — Una imagen aislada](Scene-understanding-1-imagen-aislada) · ➡️ [Bloque III — Cámara móvil y entorno estático](Scene-understanding-3-camara-movil-escena-estatica)
+⬅️ [Comprensión de una imagen aislada](Scene-understanding-1-imagen-aislada) · ➡️ [Mapeo semántico con cámara móvil en entorno estático](Scene-understanding-3-camara-movil-escena-estatica)
 
 ## 📌 Ficha rápida
 
@@ -19,7 +19,7 @@ La hoja amplía la [representación instantánea](Scene-understanding-1-imagen-a
 
 ## 📑 Índice de esta hoja
 
-- [2. Bloque II — Cámara fija y escena cambiante](#2-bloque-ii-camara-fija-y-escena-cambiante)
+- [2. Seguimiento de una escena cambiante con cámara fija](#2-seguimiento-de-una-escena-cambiante-con-camara-fija)
 
   - [2.1. Fondo, movimiento y semántica](#21-fondo-movimiento-y-semantica)
 
@@ -27,8 +27,8 @@ La hoja amplía la [representación instantánea](Scene-understanding-1-imagen-a
 
   - [2.3. Estado temporal y eventos de escena](#23-estado-temporal-y-eventos-de-escena)
 
-<a id="2-bloque-ii-camara-fija-y-escena-cambiante"></a>
-## 2. Bloque II — Cámara fija y escena cambiante
+<a id="2-seguimiento-de-una-escena-cambiante-con-camara-fija"></a>
+### Apartado 2 — Seguimiento de una escena cambiante con cámara fija
 
 La cámara sirve como marco de referencia aproximadamente constante. Se puede comparar el aspecto de cada píxel con un modelo de fondo, y asociar las nuevas detecciones con tracks recientes. «Aproximadamente» es importante: si la cámara se mueve, las diferencias se disparan y el escenario deja de satisfacer el supuesto.
 
@@ -243,7 +243,7 @@ La salida temporal es un historial con estados e incertidumbre, no una lista que
 |---|---|
 | [Representación instantánea](Scene-understanding-1-imagen-aislada#13-representacion-de-una-escena-instantanea) | Base estructurada que se amplía con timestamps e historial. |
 | [Ultralytics: Track](https://docs.ultralytics.com/modes/track/) | Fuente posible de IDs frame-a-frame. |
-| [ORB-SLAM3: trayectoria y mapas](SLAM-visual-con-ORB-SLAM3#4-1-trayectorias-mapas-y-metricas) | Se necesitará en el siguiente bloque cuando también se mueva la cámara. |
+| [ORB-SLAM3: trayectoria y mapas](SLAM-visual-con-ORB-SLAM3#4-1-trayectorias-mapas-y-metricas) | Se necesitará en el apartado siguiente, donde también se mueve la cámara. |
 
 #### 📚 Bibliografía del subapartado
 
@@ -270,6 +270,6 @@ La salida temporal es un historial con estados e incertidumbre, no una lista que
 
 ## 🧭 Navegación
 
-- ⬅️ [Bloque I — Una imagen aislada](Scene-understanding-1-imagen-aislada)
-- ➡️ [Bloque III — Cámara móvil y entorno estático](Scene-understanding-3-camara-movil-escena-estatica)
+- ⬅️ [Comprensión de una imagen aislada](Scene-understanding-1-imagen-aislada)
+- ➡️ [Mapeo semántico con cámara móvil en entorno estático](Scene-understanding-3-camara-movil-escena-estatica)
 - 🏠 [Inicio de esta wiki](Home)
