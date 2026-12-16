@@ -641,40 +641,94 @@ cmake --build /tmp/cv-4-2
 <a id="43-componentes-contornos-y-transformada-de-hough"></a>
 ### 4.3. Componentes, contornos y transformada de Hough
 
-Los componentes conexos identifican conjuntos de píxeles conectados en una máscara. Los contornos describen límites; OpenCV puede extraer jerarquías, perímetro, área, cajas, elipses y momentos. Estas medidas dependen de conectividad, representación del contorno, resolución y ruido.
+Una máscara segmentada es una matriz de píxeles; componentes conexas, contornos y Hough extraen de ella descripciones distintas. Las dos primeras describen regiones y sus fronteras. Hough busca primitivas geométricas que expliquen puntos de borde. Ninguna de estas salidas identifica por sí sola el objeto o su significado.
 
-La transformada de Hough acumula evidencia para primitivas parametrizadas, como rectas y círculos. Puede tolerar bordes interrumpidos, pero parámetros y umbrales controlan falsos positivos y duplicados. La transformada generalizada busca formas mediante un prototipo y es distinta de las variantes básicas de línea/círculo.
+#### Componentes conexas: regiones de una máscara
 
-**Resumen.** Componentes y contornos describen regiones; Hough busca primitivas geométricas en evidencia de borde.
+`connectedComponentsWithStats` asigna una etiqueta entera a cada conjunto de píxeles de primer plano conectado. La etiqueta `0` se reserva al fondo. La conectividad de 4 considera vecinos horizontales/verticales; la de 8 añade los diagonales, por lo que dos regiones que solo se tocan en una esquina pueden ser una o dos componentes según la elección. La función también devuelve área en píxeles, caja alineada con los ejes y centroide.
+
+Una componente es una región de la máscara, no necesariamente un objeto: el umbral puede unir dos objetos, romper uno en fragmentos o dejar ruido aislado. La conectividad, la resolución y la calidad de la segmentación condicionan el recuento y las medidas.
+
+#### Contornos: fronteras y jerarquía
+
+`findContours` recibe una máscara binaria en la que el primer plano es blanco y el fondo negro. Devuelve curvas ordenadas de píxeles de frontera y, según el modo de recuperación, relaciones de contorno exterior e interior. `RETR_EXTERNAL` conserva solo los exteriores; `RETR_TREE` representa la jerarquía completa de anidamiento. `CHAIN_APPROX_SIMPLE` comprime tramos rectos sin guardar cada píxel intermedio.
+
+De un contorno pueden obtenerse área, perímetro (`arcLength`), caja (`boundingRect`) y momentos. Los momentos espaciales permiten calcular un centroide si el momento de orden cero no es nulo. Estas medidas resumen la forma en coordenadas de imagen; para expresarlas en unidades físicas hace falta calibración y una geometría de medida adecuada.
+
+El área del contorno es el área de un polígono trazado por puntos de frontera, mientras que las estadísticas de componentes cuentan muestras de la máscara. Por rasterización y convención de frontera sus valores no tienen por qué coincidir. En regiones con huecos, también hay que considerar los contornos interiores y su jerarquía.
+
+Para medir un objeto concreto, primero se selecciona una región de interés (ROI) y se comprueba que la máscara corresponde a ese objeto. Una caja orientada a ejes facilita recortar, pero puede incluir fondo u otros objetos. Las coordenadas y distancias siguen expresadas en píxeles hasta que se calibra una escala o el plano de medida.
+
+![La máscara binaria se etiqueta como tres componentes bajo conectividad 8; RETR_TREE devuelve cuatro contornos porque el anillo tiene una frontera interior](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/10_segmentacion/3_Componentes_Y_Contornos.png)
+
+*La pareja de cuadrados que se toca en diagonal forma una componente con conectividad 8. El anillo tiene un único componente de primer plano, pero dos fronteras: exterior e interior.*
+
+#### Hough: primitivas geométricas desde bordes
+
+Para una recta, Hough usa la forma normal `ρ = x cos θ + y sin θ`. Cada píxel de borde aporta votos a las rectas que podrían pasar por él; los máximos del acumulador son candidatos. La variante estándar (`HoughLines`) devuelve parámetros de rectas, mientras que `HoughLinesP` propone segmentos con extremos. Un detector de bordes como Canny suele preceder a la transformada.
+
+Los parámetros fijan resolución de `ρ` y `θ`, votos mínimos, longitud mínima y separación máxima para unir fragmentos. Cambiarlos puede añadir detecciones, unir líneas distintas, dividir una misma línea o dejar falsos positivos. Una circunferencia requiere centro y radio; `HoughCircles` restringe la búsqueda a esa familia, también con parámetros de sensibilidad, separación y rango de radios. Bordes curvos, reflejos o ruido pueden generar propuestas que no corresponden a un objeto circular real.
+
+![Canny aporta evidencia de borde; HoughLinesP propone segmentos, incluidos fragmentos espurios sobre círculos, y HoughCircles propone centro y radio](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/10_segmentacion/3_Hough_Lineas_Y_Circulos.png)
+
+*En esta escena Hough detecta las dos circunferencias dibujadas y también algunos segmentos sobre sus arcos: la salida geométrica requiere inspección y selección de parámetros.*
 
 #### 🧪 Ejemplo integrado
 
-Tras segmentar monedas, se calculan componentes y circularidad aproximada. Si los objetos se tocan, la máscara puede contener un único componente; una medida circular no lo separa automáticamente.
+El [programa Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/10_segmentacion/python/3_componentes_contornos_hough.py) y su [versión C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/10_segmentacion/cpp/3_componentes_contornos_hough.cpp) generan dos escenas sintéticas. La primera contiene un rectángulo, un anillo con hueco y dos cuadrados que se tocan en diagonal. La segunda incluye líneas fragmentadas y dos círculos. El programa etiqueta componentes con conectividad 8, obtiene contornos con jerarquía `RETR_TREE`, calcula medidas y aplica Canny, `HoughLinesP` y `HoughCircles`.
 
-> **Código/figura — TODO:** etiquetar componentes, dibujar contornos y detectar líneas con Hough; mostrar cómo cambia la salida ante bordes fragmentados y piezas tocándose.
+En la escena de regiones, las estadísticas encuentran tres componentes y cuatro contornos, contando la frontera interior del anillo. En la escena geométrica, con los parámetros fijados en el código se obtienen diez segmentos y dos círculos. Algunos segmentos se superponen a arcos circulares: son una demostración de falsos positivos del detector, no de líneas físicas en la escena. El CSV guarda cajas, áreas, perímetros, centroides, relación padre-hijo y primitivas propuestas.
+
+| Observación en la escena sintética | Resultado |
+|---|---:|
+| Componentes con conectividad 8 | 3 |
+| Contornos recuperados con `RETR_TREE` | 4, uno interior al anillo |
+| Área del anillo según `connectedComponentsWithStats` | 8 596 píxeles |
+| Área poligonal de sus contornos exterior/interior | 10 392 / 2 032 píxeles² |
+| Segmentos propuestos por `HoughLinesP` | 10 |
+| Círculos propuestos por `HoughCircles` | 2 |
+
+La diferencia entre las áreas del anillo muestra por qué se debe indicar qué representación se está midiendo. Los parámetros y las versiones de OpenCV afectan a las propuestas Hough.
+
+Desde la raíz del repositorio principal:
+
+```bash
+OpenCV/.venv/bin/python OpenCV/10_segmentacion/python/3_componentes_contornos_hough.py --output-dir OpenCV/assets/10_segmentacion
+cmake -S OpenCV/10_segmentacion/cpp -B /tmp/cv-4-3
+cmake --build /tmp/cv-4-3 --target componentes_contornos_hough
+/tmp/cv-4-3/componentes_contornos_hough OpenCV/assets/10_segmentacion
+```
+
+Los conteos y medidas corresponden a esta escena sintética y a las versiones utilizadas; no estiman exactitud en imágenes reales.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Medir área de contorno como área verdadera sin revisar relleno | Distinguir área de frontera y píxeles de componente. |
-| Asumir que cada componente es un objeto | Examinar objetos unidos y componentes fragmentados. |
-| Usar Hough sin una evidencia de borde adecuada | Validar etapas previas y justificar resolución de parámetros. |
+| Asumir que cada componente equivale a un objeto | Revisar uniones, fragmentos, ruido y conectividad de la máscara. |
+| Comparar área de contorno y área de componente como si contaran lo mismo | Indicar si se cuentan píxeles o área del polígono y revisar huecos/jerarquía. |
+| Ignorar contornos interiores | Elegir un modo de recuperación adecuado y recorrer la relación padre-hijo. |
+| Interpretar cada propuesta Hough como una primitiva real | Inspeccionar evidencia, duplicados, falsos positivos y sensibilidad a parámetros. |
+| Medir en píxeles como si fueran unidades físicas | Calibrar la cámara y justificar el plano/escala de medida. |
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Bordes](#34-derivadas-gradientes-y-deteccion-de-bordes) | Los bordes aportan evidencia a Hough y contornos. |
-| [Descriptores de forma](#45-representacion-y-descriptores-de-forma-y-region) | Resume los contornos y regiones obtenidos. |
+| [Bordes](#34-derivadas-gradientes-y-deteccion-de-bordes) | Canny y los gradientes aportan evidencia a Hough y a la búsqueda de fronteras. |
+| [Umbralización](#41-umbralizacion-y-segmentacion-por-intensidad-o-color) y [segmentación regional](#42-segmentacion-basada-en-regiones) | Proporcionan las máscaras cuyas etiquetas y límites se analizan aquí. |
+| [Morfología matemática](#44-morfologia-matematica) | Puede corregir pequeños defectos de máscara antes de medir, alterando también la forma. |
+| [Descriptores de forma](#45-representacion-y-descriptores-de-forma-y-region) | Resume contornos y regiones mediante características geométricas. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Contours](https://docs.opencv.org/4.x/d3/d05/tutorial_py_table_of_contents_contours.html) | Extracción, jerarquía, geometría y momentos de contornos. |
-| [OpenCV — Hough Line Transform](https://docs.opencv.org/4.x/d9/db0/tutorial_hough_lines.html) | Búsqueda de líneas mediante Hough. |
-| [OpenCV — Hough Circle Transform](https://docs.opencv.org/4.x/da/d53/tutorial_py_houghcircles.html) | Detección parametrizada de círculos. |
+| [OpenCV 4.13 — Structural Analysis and Shape Descriptors](https://docs.opencv.org/4.13.0/d3/dc0/group__imgproc__shape.html) | Estadísticas de componentes conectadas, cajas, conectividad y firma de las funciones de contornos. |
+| [OpenCV 4.13 — Contours: Getting Started](https://docs.opencv.org/4.13.0/d4/d73/tutorial_py_contours_begin.html) | Máscara binaria, modos de recuperación, jerarquía y aproximación de contornos. |
+| [OpenCV 4.13 — Contour Features](https://docs.opencv.org/4.13.0/dd/d49/tutorial_py_contour_features.html) | Área, perímetro, momentos, centroide y aproximación poligonal. |
+| [OpenCV 4.13 — Hough Line Transform](https://docs.opencv.org/4.13.0/d9/db0/tutorial_hough_lines.html) | Forma normal de la recta y variantes estándar/probabilística. |
+| [OpenCV 4.13 — Hough Circle Transform](https://docs.opencv.org/4.13.0/d4/d70/tutorial_hough_circle.html) | Modelo de centro/radio y parámetros de detección de círculos. |
 
 <a id="44-morfologia-matematica"></a>
 ### 4.4. Morfología matemática
@@ -683,13 +737,15 @@ La morfología aplica un elemento estructurante a una imagen, normalmente una m�
 
 Hit-or-miss detecta configuraciones locales específicas. Esqueletización y adelgazamiento reducen regiones a estructuras finas; poda elimina ramas seleccionadas. Son operaciones más sensibles a ruido y topología que apertura/cierre, así que conviene enseñarlas mediante un ejemplo delimitado.
 
+El elemento estructurante fija una escala y una forma de vecindad: cambiar un disco por una línea puede conservar unas estructuras y eliminar otras. Como erosión y dilatación alteran área, perímetro y conectividad, una operación usada para «limpiar» una máscara puede sesgar después una medida física o cerrar un hueco que sí era relevante.
+
 **Resumen.** Morfología cambia la forma de una máscara según la escala del elemento estructurante; no es una limpieza neutral.
 
 #### 🧪 Ejemplo integrado
 
 Una apertura con disco pequeño puede quitar puntos aislados de una máscara, pero también borrar un objeto diminuto. Un cierre puede tapar un hueco, pero fusionar objetos cercanos si el kernel es grande.
 
-> **Animación/código — TODO:** visualizar erosión/dilatación paso a paso y comparar apertura/cierre con varios elementos estructurantes.
+> **Animación/código — TODO:** visualizar erosión/dilatación paso a paso y comparar apertura/cierre con varios elementos estructurantes y escalas; medir cómo cambian área, perímetro y conectividad para detectar sesgo sobre las medidas.
 
 #### ⚠️ Errores frecuentes
 
@@ -718,7 +774,7 @@ Una apertura con disco pequeño puede quitar puntos aislados de una máscara, pe
 
 Una región puede representarse por su contorno, una secuencia de direcciones, una aproximación poligonal, una firma radial o un esqueleto. Descriptores simples incluyen área, perímetro, relación de aspecto y compacidad. Momentos describen distribución; momentos centrales normalizados pueden reducir dependencia de traslación, escala o rotación bajo condiciones concretas. Propiedades topológicas dependen de huecos y conectividad.
 
-Textura puede resumirse con histogramas, matriz de coocurrencia o espectro. Cada descriptor conserva algunas diferencias y descarta otras. Una característica calculada sobre una máscara incorrecta describe esa máscara, no necesariamente el objeto. Clasificar automáticamente por descriptor queda fuera de este tema.
+Textura puede resumirse con histogramas, matriz de coocurrencia o espectro. Cada descriptor conserva algunas diferencias y descarta otras. Un histograma de intensidades no conserva la disposición espacial; una matriz de coocurrencia sí resume pares separados por un desplazamiento, pero depende de la cuantificación, distancia y orientación escogidas. Una característica calculada sobre una máscara incorrecta describe esa máscara, no necesariamente el objeto. Clasificar automáticamente por descriptor queda fuera de este tema.
 
 **Resumen.** Los descriptores son resúmenes para medir o comparar; su invariancia y significado deben comprobarse en las transformaciones de interés.
 
@@ -726,7 +782,7 @@ Textura puede resumirse con histogramas, matriz de coocurrencia o espectro. Cada
 
 Comparar dos siluetas trasladadas muestra que el área permanece, mientras que coordenadas de centroide cambian. Rotar la forma puede cambiar el bounding box; un momento normalizado puede reducir algunas de esas variaciones.
 
-> **Código/figura — TODO:** extraer área, perímetro, compacidad, momentos y esqueleto de formas controladas; mostrar qué propiedades son invariantes y cuáles no.
+> **Código/figura — TODO:** extraer área, perímetro, compacidad, momentos y esqueleto de formas controladas; trasladar, rotar, escalar y perturbar ligeramente la máscara para mostrar qué propiedades son invariantes y cuáles dependen de la resolución o segmentación.
 
 #### ⚠️ Errores frecuentes
 
@@ -749,6 +805,7 @@ Comparar dos siluetas trasladadas muestra que el área permanece, mientras que c
 |---|---|
 | [OpenCV — Contour Features](https://docs.opencv.org/4.x/dd/d49/tutorial_py_contour_features.html) | Área, perímetro, aproximación, convexidad y momentos de contorno. |
 | [OpenCV — Shape Descriptors](https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html) | Funciones de componentes, forma, momentos y contornos. |
+| [Haralick, Shanmugam y Dinstein (1973)](https://doi.org/10.1109/TSMC.1973.4309314) | Descriptores de textura basados en dependencias espaciales de tonos de gris. |
 
 ---
 
