@@ -158,24 +158,68 @@ cmake --build /tmp/cv-3-1
 <a id="32-filtrado-en-el-dominio-frecuencial"></a>
 ### 3.2. Filtrado en el dominio frecuencial
 
-Cuando el ruido es periódico o su frecuencia es identificable, puede ser más claro estudiar el espectro y atenuar una banda. Una máscara paso bajo atenúa componentes de frecuencia alta; una paso alto resalta variaciones rápidas; una de rechazo de banda reduce una región concreta del espectro. Los filtros suaves suelen evitar los artefactos de una transición abrupta.
+El filtrado en frecuencia transforma la imagen, multiplica sus coeficientes por una máscara de transferencia y calcula la transformada inversa. La máscara determina qué componentes se conservan; el resultado sigue siendo una imagen espacial y debe evaluarse allí.
 
-La operación transforma la imagen, aplica una máscara y calcula la transformada inversa. El espectro depende de bordes y periodicidad; centrarlo es una convención de visualización. Es necesario comprobar el resultado espacial, porque suprimir una frecuencia también puede borrar textura o bordes reales.
+#### Diseñar una máscara
 
-**Resumen.** El filtrado frecuencial es útil cuando existe una estructura espectral diagnosticable; la inspección de la imagen de salida sigue siendo indispensable.
+La **frecuencia cero (DC)** está en el origen del espectro. Un paso bajo circular conserva un disco alrededor de ese origen y atenúa las frecuencias más altas; el paso alto puede construirse como su complemento. Un rechazo de banda elimina una corona de frecuencias y un filtro *notch* elimina vecindades de picos concretos. Los *notch* para ruido periódico ya se muestran en [frecuencia espacial y Fourier](Vision-2D-adquisicion-y-fundamentos#user-content-25-frecuencia-espacial-y-transformada-de-fourier).
+
+Una máscara ideal cambia abruptamente entre conservar y eliminar. Una transición gaussiana cambia gradualmente: atenúa en vez de cortar con un borde nítido. El corte ideal tiene mayor selectividad, pero su respuesta espacial oscila y genera *ringing* alrededor de las aristas. La transición suave reduce esas oscilaciones a cambio de no aislar una banda con el mismo límite abrupto.
+
+Para un paso bajo gaussiano, la respuesta ideal es `H(fx, fy) = exp(-2π²σ²(fx² + fy²))`, con frecuencias `fx` y `fy` en ciclos por píxel y `σ` en píxeles. Al aumentar `σ`, el filtro atenúa desde frecuencias más bajas y suaviza más; la fórmula implementada muestrea esta respuesta sobre la rejilla discreta de la DFT.
+
+![Máscaras paso bajo ideal y gaussiana, paso alto gaussiano y rechazo de banda](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/06_filtrado_convolucion/2_Mascaras_Frecuenciales.png)
+
+*Las máscaras se muestran centradas para que el origen sea visible. Blanco conserva la frecuencia; negro la atenúa. La corona del rechazo de banda ilustra una región eliminada, no una máscara ajustada a una interferencia concreta.*
+
+#### Comparar el dominio frecuencial y el espacial
+
+El teorema de convolución relaciona multiplicar por una respuesta de frecuencia con filtrar mediante su respuesta espacial. Un paso bajo gaussiano en frecuencia se aproxima a un suavizado gaussiano espacial. En la escena del ejemplo, el RMSE entre ambas salidas dentro de la región interior es `0.31` niveles; no son idénticas en toda la imagen porque difieren la discretización y el tratamiento del borde.
+
+![Comparación de un paso bajo ideal, uno gaussiano en frecuencia y un suavizado gaussiano espacial](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/06_filtrado_convolucion/2_Comparativa_Frecuencial_Y_Espacial.png)
+
+*El paso ideal presenta oscilaciones cerca de contornos y estructuras finas. La diferencia entre las salidas gaussianas se multiplica por ocho para hacerla visible; el error interior real se informa arriba.*
+
+![Perfil de intensidad al cruzar una arista después de filtros paso bajo](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/06_filtrado_convolucion/2_Ringing_Y_Perfiles.png)
+
+*La sobreoscilación del corte ideal en esta arista sintética es de unos `12.65` niveles. Las máscaras gaussianas reducen las oscilaciones, a costa de una transición más ancha.*
+
+#### Padding y bordes
+
+La DFT representa una matriz como un periodo que se repite. Sin preparación, los lados opuestos se tocan: un objeto junto al borde izquierdo puede afectar al derecho tras filtrar. El *padding* añade un margen antes de transformar y se recorta después; el margen debe corresponder al supuesto de borde que se quiere modelar. El padding con ceros puede ser adecuado para ciertas convoluciones lineales, mientras que la extensión reflejada del ejemplo evita prolongar un objeto con una discontinuidad artificial en el borde externo. No hay un modo de borde universal.
+
+En la escena de prueba, sin padding el promedio de los ocho píxeles de la derecha sube de `34.00` a `41.75` por el wrap-around del objeto blanco pegado a la izquierda. Con padding reflejado, ese borde permanece en `34.00`; el RMSE interior respecto al gaussiano espacial es `0.05`.
+
+![Efecto de filtrar mediante DFT con borde circular, con padding reflejado y con un filtro espacial reflejado](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/06_filtrado_convolucion/2_Efecto_Del_Padding.png)
+
+#### Resumen
+
+- La forma de la máscara determina qué frecuencias pasan; sus coordenadas no tienen significado semántico por sí mismas.
+- Los cortes ideales delimitan con nitidez, pero pueden crear *ringing*; suavizar la transición reduce las oscilaciones y vuelve menos selectiva la máscara.
+- El filtrado DFT supone repetición periódica. El padding y el recorte controlan el efecto de esa suposición en los bordes.
+- Contrasta la salida frecuencial con una alternativa espacial y con la tarea posterior; una máscara también puede eliminar detalle útil.
 
 #### 🧪 Ejemplo integrado
 
-Franjas periódicas uniformes producen picos o bandas en el espectro. Un filtro de rechazo puede reducirlas, aunque el patrón útil de la escena con frecuencia similar también se debilitará.
+El [programa Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/06_filtrado_convolucion/python/2_filtrado_frecuencial.py) genera el diagrama de máscaras y compara filtros ideales, gaussianos y espaciales; también contrasta bordes con y sin padding. El [ejemplo C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/06_filtrado_convolucion/cpp/2_filtrado_frecuencial.cpp) ejecuta las mismas comprobaciones numéricas.
 
-> **Gráfica — TODO:** mostrar la imagen, espectro original, máscara y resultado; aclarará qué frecuencias se eliminan y qué artefactos aparecen.
+Desde la raíz del repositorio principal:
+
+```bash
+OpenCV/.venv/bin/python OpenCV/06_filtrado_convolucion/python/2_filtrado_frecuencial.py --output-dir OpenCV/assets/06_filtrado_convolucion
+cmake -S OpenCV/06_filtrado_convolucion/cpp -B /tmp/cv-3-2
+cmake --build /tmp/cv-3-2
+/tmp/cv-3-2/filtrado_frecuencial
+```
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Interpretar el espectro sin tener en cuenta el borde de la imagen | Probar ventana/tratamiento de borde y revisar picos artificiales. |
-| Quitar una banda sin inspeccionar el resultado | Comparar en el espacio espacial y evaluar estructura perdida. |
+| Usar el paso bajo ideal sin revisar las aristas | Buscar halos/ringing y comparar con una transición suave. |
+| Olvidar la repetición implícita de la DFT | Examinar bordes opuestos y probar padding acorde al borde esperado. |
+| Tratar padding de velocidad como corrección de borde | Distinguir el relleno a un tamaño de DFT eficiente del margen que modela el contorno. |
+| Quitar una banda sin inspeccionar lo que coincide con ella | Comparar la imagen filtrada y el detalle que comparte esas frecuencias. |
 
 #### 🔗 Contenido relacionado
 
@@ -183,12 +227,14 @@ Franjas periódicas uniformes producen picos o bandas en el espectro. Un filtro 
 |---|---|
 | [Frecuencia espacial y Fourier](Vision-2D-adquisicion-y-fundamentos#user-content-25-frecuencia-espacial-y-transformada-de-fourier) | Explica cómo obtener e interpretar el espectro. |
 | [Ruido y filtrado espacial](#31-ruido-y-filtrado-espacial) | Ofrece alternativas cuando el ruido es local y no periódico. |
+| [Convolución, correlación y plantillas](Vision-2D-adquisicion-y-fundamentos#user-content-24-convolucion-correlacion-y-plantillas) | Fundamenta la relación entre multiplicación espectral y filtrado por convolución. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
 | [OpenCV — Fourier Transform](https://docs.opencv.org/4.x/de/dbc/tutorial_py_fourier_transform.html) | Transformada y demostración de filtrado de componentes frecuenciales. |
+| [OpenCV — Discrete Fourier Transform](https://docs.opencv.org/4.x/d8/d01/tutorial_discrete_fourier_transform.html) | Relleno de la imagen, tamaños de DFT eficientes y manipulación del espectro. |
 
 <a id="33-contraste-y-realce-de-intensidad"></a>
 ### 3.3. Contraste y realce de intensidad
