@@ -462,39 +462,92 @@ flowchart LR
 <a id="41-umbralizacion-y-segmentacion-por-intensidad-o-color"></a>
 ### 4.1. Umbralización y segmentación por intensidad o color
 
-Un umbral global asigna cada píxel a una clase de máscara según el valor de intensidad. Otsu selecciona un umbral de separación a partir del histograma bajo un criterio de varianza; funciona mejor cuando la distribución permite una separación razonable. El umbral adaptativo calcula decisiones locales y puede responder a iluminación desigual, pero es sensible a tamaño de ventana y textura.
+La **umbralización** convierte una regla sobre los valores de píxel en una máscara. Una máscara binaria indica qué píxeles cumplen la regla; por sí sola no determina si forman un objeto ni qué clase semántica representan. Este apartado compara intensidad y color, y muestra cómo iluminación, histograma y parámetros condicionan el resultado.
 
-La segmentación por color extiende el criterio a varios canales. Un umbral produce una región que cumple una regla, no una etiqueta de objeto. La máscara puede contener agujeros, fragmentos o ruido; morfología y componentes pueden refinarla, pero modificarla también cambia medidas.
+#### Umbral global y método de Otsu
 
-**Resumen.** Umbralización es una regla de separación, no reconocimiento; su validez depende de la escena y el rango.
+Con un **umbral global** `T`, todos los píxeles se comparan con el mismo valor. En binario directo se marca el lado superior (`I > T`); al invertir la polaridad, se marca el inferior. La elección depende de si el objeto es más claro o más oscuro que el fondo. Un mismo umbral puede separar bien una zona y tragarse otra cuando cambia la iluminación.
+
+**Otsu** busca automáticamente un umbral global que maximice la separación estadística entre dos clases del histograma, expresada como varianza entre clases. No usa la posición de los píxeles: si el fondo tiene un gradiente amplio, varias poblaciones o intensidades que se solapan con el objeto, el umbral automático también puede clasificar mal. Conviene mirar el histograma junto con la máscara; el número elegido no es una garantía de segmentación correcta.
+
+#### Umbral adaptativo e iluminación
+
+El umbral adaptativo calcula un umbral local para cada píxel a partir de una vecindad. OpenCV ofrece el promedio local o un promedio ponderado gaussiano; en ambos casos resta una constante `C`. `blockSize` fija el tamaño de la vecindad y debe ser impar. Una vecindad demasiado pequeña puede seguir textura y ruido; una demasiado grande puede no representar la iluminación local. El signo y magnitud de `C` también cambian el área marcada.
+
+Esta adaptación puede compensar variaciones lentas de luz si dentro de cada vecindad se mantiene un contraste útil entre objeto y fondo. No elimina sombras con bordes complejos, texturas similares al objeto ni falta de contraste. El tamaño de ventana y `C` se deben validar en más de una región y escena.
+
+![Entrada sintética con gradiente de iluminación, máscara de referencia, umbral global, Otsu, dos umbrales adaptativos, errores y el histograma con los umbrales globales](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/10_segmentacion/1_Umbrales_Intensidad.png)
+
+*Verde: píxeles de referencia recuperados; rojo: píxeles de referencia perdidos; amarillo: fondo incluido como falso positivo. En esta escena Otsu escoge 122, pero el gradiente de fondo ocupa intensidades que se solapan con el objeto.*
+
+#### Máscaras por color
+
+También se puede umbralizar un canal o una combinación de rangos. En BGR/RGB los canales mezclan información de color y brillo; HSV permite definir intervalos de matiz, saturación y valor, y `inRange` crea una máscara para píxeles dentro de esos límites. El matiz de OpenCV tiene un rango discreto y circular: los colores rojos cercanos a sus dos extremos requieren dos intervalos y combinar sus máscaras. Con baja saturación, el matiz es inestable; la sombra puede cambiar saturación/valor aunque el material sea el mismo.
+
+![Segmentación HSV de un disco rojo parcialmente sombreado; un rectángulo rojo distractor también satisface el intervalo y queda incluido](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/10_segmentacion/1_Umbral_Color_HSV.png)
+
+El ejemplo incluye un distractor del mismo color para mostrar el límite semántico: una regla por color marca ambos. Una máscara puede tener falsos positivos, agujeros o fragmentos. Componentes y morfología pueden ayudar a refinarla, pero cualquier cambio también altera área, conectividad y medidas posteriores. La segmentación semántica aprendida es otra tarea: predice clases a partir de ejemplos de entrenamiento; un umbral fijo codifica una regla definida a mano.
 
 #### 🧪 Ejemplo integrado
 
-Para extraer monedas sobre fondo uniforme se comparan umbral global y Otsu. Con sombra gradual puede funcionar mejor un umbral adaptativo, aunque una textura del fondo también genera regiones falsas.
+Los programas Python y C++17 generan dos escenas sintéticas con máscaras de referencia: una gris con gradiente de fondo y objetos oscuros, y otra con un disco rojo sombreado y un distractor rojo. Comparan umbral global fijo, Otsu, adaptativo por media y gaussiano y un rango HSV. Informan precisión, recall, F1 e IoU; el porcentaje FP es la fracción de los píxeles de fondo etiquetados como primer plano. Son medidas contra estas máscaras sintéticas, no un ajuste universal.
 
-> **Código — TODO:** comparar máscaras global, Otsu y adaptativa bajo iluminación uniforme y desigual; mostrar cobertura del objeto y fragmentos falsos.
+En la escena gris, los resultados Python son:
+
+| Método | Umbral / parámetros | Precisión | Recall | F1 | IoU | Fondo marcado como objeto |
+|---|---:|---:|---:|---:|---:|---:|
+| Global binario inverso | `T = 90` | 0,328 | 1,000 | 0,494 | 0,328 | 17,11 % |
+| Otsu binario inverso | `T = 122` | 0,168 | 1,000 | 0,288 | 0,168 | 41,26 % |
+| Adaptativo por media | `blockSize = 61`, `C = 4` | 0,916 | 1,000 | 0,956 | 0,916 | 0,76 % |
+| Adaptativo gaussiano | `blockSize = 61`, `C = 4` | 1,000 | 0,941 | 0,970 | 0,941 | 0,00 % |
+
+El intervalo HSV del ejemplo obtiene F1 `0,802` e IoU `0,670` frente a la máscara que contiene solo el disco: el rectángulo distractor genera falsos positivos. La escena está construida para exhibir supuestos y fallos; no concluyas que el umbral adaptativo siempre supera a Otsu ni que estos parámetros sirven para otra cámara.
+
+Desde la raíz del repositorio principal:
+
+```bash
+OpenCV/.venv/bin/python OpenCV/10_segmentacion/python/1_umbralizacion.py --output-dir OpenCV/assets/10_segmentacion
+cmake -S OpenCV/10_segmentacion/cpp -B /tmp/cv-4-1
+cmake --build /tmp/cv-4-1
+/tmp/cv-4-1/umbralizacion
+```
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Interpretar máscara como segmentación verdadera | Comparar con anotación o inspección y registrar fallos. |
-| Creer que Otsu siempre encuentra el umbral correcto | Revisar histograma, clases y resultado espacial. |
-| Cambiar espacio de color sin comprobar rangos | Verificar rango del canal y las conversiones de la versión usada. |
+| Interpretar una máscara como objeto o clase reconocida | Verificar conectividad y contexto; la regla solo separa valores que cumplen el criterio. |
+| Suponer que Otsu encuentra el umbral correcto en cualquier histograma | Contrastar el valor, la forma del histograma y la máscara espacial, sobre todo con fondo multimodal o gradiente. |
+| Usar un umbral global bajo iluminación desigual | Inspeccionar distintas zonas o comparar una regla local; no asumir que lo adaptativo resolverá cualquier textura. |
+| Elegir `blockSize` o `C` sin comprobar escalas | Revisar el tamaño de objeto, textura y variación de luz en regiones distintas. |
+| Umbralizar HSV sin comprobar rango y saturación | Consultar la escala del canal de OpenCV y probar también zonas sombreadas/de baja saturación. |
+| Esperar que un intervalo de color distinga dos objetos del mismo color | Añadir evidencia espacial, conectividad u otros criterios y validar la escena completa. |
+
+#### 💡 Resumen
+
+- El umbral crea una máscara según valores de intensidad o color; no reconoce objetos.
+- Un umbral global aplica la misma regla en toda la imagen; Otsu la elige del histograma, pero tampoco usa información espacial.
+- El umbral adaptativo estima decisiones locales y depende de ventana, constante, contraste y textura.
+- HSV y `inRange` expresan rangos de color con facilidad, aunque sombra, saturación y distractores alteran la máscara.
+- Compara con una referencia o inspección antes de usar la máscara para medir regiones.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Histograma](Vision-2D-adquisicion-y-fundamentos#user-content-23-histogramas-y-tablas-de-consulta) | Apoya la decisión de umbral global. |
-| [Detección/clasificación/segmentación con YOLO](Deteccion-visual-con-YOLO#1-1-deteccion-clasificacion-y-segmentacion) | Contrasta reglas de píxel con predicciones semánticas. |
+| [Canales y espacios de color](Vision-2D-adquisicion-y-fundamentos#user-content-21-canales-y-espacios-de-color) | Permite elegir y comprobar el rango de cada canal antes de segmentar por color. |
+| [Histograma](Vision-2D-adquisicion-y-fundamentos#user-content-23-histogramas-y-tablas-de-consulta) | Ayuda a evaluar si el histograma global sugiere clases separables. |
+| [Componentes, contornos y Hough](#43-componentes-contornos-y-transformada-de-hough) | Analiza conectividad y límites de regiones obtenidas como máscaras. |
+| [Morfología matemática](#44-morfologia-matematica) | Refina algunas máscaras, con posibles cambios de forma y medida. |
+| [Detección, clasificación y segmentación con YOLO](Deteccion-visual-con-YOLO#1-1-deteccion-clasificacion-y-segmentacion) | Contrasta reglas de píxel hechas a mano con predicciones de clase aprendidas. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Thresholding](https://docs.opencv.org/4.x/d7/d4d/tutorial_py_thresholding.html) | Umbral global, adaptativo y Otsu. |
-| [Otsu, A Threshold Selection Method from Gray-Level Histograms](https://doi.org/10.1109/TSMC.1979.4310076) | Criterio de selección de umbral por varianza entre clases. |
+| [OpenCV 4.13 — Image Thresholding](https://docs.opencv.org/4.13.0/d7/d4d/tutorial_py_thresholding.html) | `threshold`, `adaptiveThreshold`, polaridad, métodos locales y Otsu. |
+| [OpenCV 4.13 — Thresholding Operations using `inRange`](https://docs.opencv.org/4.13.0/da/d97/tutorial_threshold_inRange.html) | Conversión a HSV y selección de un intervalo multicanal. |
+| [Otsu, A Threshold Selection Method from Gray-Level Histograms](https://doi.org/10.1109/TSMC.1979.4310076) | Criterio estadístico para elegir un umbral a partir del histograma. |
 
 <a id="42-segmentacion-basada-en-regiones"></a>
 ### 4.2. Segmentación basada en regiones
