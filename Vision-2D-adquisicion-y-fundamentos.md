@@ -408,17 +408,49 @@ OpenCV/.venv/bin/python OpenCV/05_color_histogramas/python/1_comparar_espacios_c
 <a id="22-vecindades-conectividad-mascaras-y-regiones-de-interes"></a>
 ### 2.2. Vecindades, conectividad, máscaras y regiones de interés
 
-En una rejilla, dos píxeles pueden considerarse vecinos por lado (4-conectividad) o por lado y diagonal (8-conectividad). La decisión cambia si dos regiones diagonales se consideran un componente. En imágenes binarias también importa definir qué valor es objeto y cuál es fondo; las operaciones lógicas permiten combinar máscaras y restringir cálculos.
+Este subapartado responde a dos preguntas prácticas: ¿qué píxeles cuentan como parte de la misma región y sobre qué parte de la imagen debe operar un cálculo? Las respuestas dependen de la vecindad elegida, de cómo se combinan las máscaras y de si una ROI se recorta o se conserva como máscara sobre la imagen completa.
 
-Una región de interés (ROI) limita procesamiento o medición a una parte de la imagen. Recortar no cambia el objeto, pero cambia el origen del sistema local de coordenadas. Las coordenadas de OpenCV se suelen expresar como (x,y) = (columna,fila), mientras que una matriz se indexa [fila,columna]. En operaciones locales que alcanzan el borde también hay que decidir cómo completar las muestras ausentes: rellenar con cero, repetir o reflejar valores cambia la respuesta y puede crear bordes artificiales.
+#### Vecindad y conectividad
 
-**Resumen.** Vecindad, conectividad y origen de coordenadas son convenciones que cambian el resultado y deben escribirse de forma explícita.
+En una rejilla, la **4-conectividad** considera vecinos los píxeles que comparten un lado; la **8-conectividad** añade los que se tocan por una esquina. Una vez creada una máscara binaria, `connectedComponents` agrupa los píxeles no nulos según esa regla. Por eso la misma máscara puede representar uno o varios componentes: no basta con mirar el dibujo, también hay que saber cuál conectividad se usó.
+
+![La máscara tiene dos bloques que se tocan en diagonal: con conectividad 4 son dos componentes y con conectividad 8 forman uno](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/2_Conectividad_4_y_8.png)
+
+#### Máscaras y operaciones lógicas
+
+Una operación **puntual** transforma cada píxel por separado, sin consultar sus vecinos; un filtro con ventana, en cambio, necesita valores de alrededor. Una máscara binaria selecciona cuáles píxeles participan en una operación puntual. En OpenCV suele ser una matriz de un canal, del mismo alto y ancho que la imagen; el valor cero excluye y un valor distinto de cero incluye. `bitwise_and`, `bitwise_or` y `bitwise_not` permiten combinar o invertir máscaras. Aplicar una máscara a una imagen, por ejemplo `cv2.bitwise_and(imagen, imagen, mask=mascara)`, conserva los píxeles seleccionados dentro del marco original y deja los demás a cero.
+
+![Máscaras A y B, su intersección, unión y complemento](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/2_Mascaras_Logicas.png)
+
+La operación lógica tiene una interpretación espacial concreta: AND exige que un píxel pertenezca a ambas máscaras; OR acepta que pertenezca a cualquiera; NOT invierte la selección. Si las máscaras proceden de umbralizar canales o detectar formas, primero comprueba que estén alineadas con la imagen que vas a filtrar.
+
+#### Recorte, ROI y coordenadas
+
+Una **región de interés (ROI)** limita el cálculo a una zona. Puede expresarse como una máscara sobre el marco completo o como un recorte. La máscara mantiene las coordenadas originales; el recorte reduce el tamaño de la matriz y crea un origen local nuevo. En NumPy se accede como `imagen[y0:y1, x0:x1]`, es decir, primero fila (`y`) y después columna (`x`). En puntos y rectángulos de OpenCV, normalmente se escribe `(x, y)`, donde `x` es columna y `y` es fila.
+
+Si una ROI comienza en `(x0, y0)` y un punto dentro del recorte es `(u, v)`, su posición en la imagen original es `(x0 + u, y0 + v)`. Si se redimensiona la ROI, también se deben transformar las coordenadas con la misma escala y convención geométrica; las posiciones anteriores no se reutilizan sin ajuste.
+
+![La ROI mantiene el marco si se aplica como máscara; al recortar, el punto local (52, 48) corresponde al punto global (182, 120)](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/2_ROI_Coordenadas.png)
+
+#### Qué ocurre en el borde
+
+Una operación que consulta vecinos puede llegar al borde y encontrar posiciones fuera de la imagen. Hay que decidir cómo completar esos valores: con una constante, replicando el píxel del borde o reflejando muestras. La figura muestra la ventana 3 × 3 sobre el mismo píxel del borde superior con `BORDER_CONSTANT`, `BORDER_REPLICATE` y `BORDER_REFLECT_101`. El modo cambia los valores de entrada que recibe la operación; no existe una política intercambiable para todos los usos. Este detalle afecta sobre todo a los filtros locales del [subapartado 2.4](#24-convolucion-correlacion-y-plantillas).
+
+![La vecindad 3 por 3 del píxel superior central cambia con la política de borde](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/2_Tratamiento_del_Borde.png)
+
+**Resumen.** La conectividad determina cómo se cuentan regiones; las máscaras seleccionan píxeles; una ROI puede conservar el marco o crear coordenadas locales; y el tratamiento del borde completa las muestras que faltan.
 
 #### 🧪 Ejemplo integrado
 
-Una máscara circular puede excluir el borde de una lente al calcular un histograma. La ROI y máscara deben tener el tamaño de la imagen de análisis; al recortar o redimensionar, se transforma también su posición.
+El [programa de conectividad, máscaras y ROI en Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/05_color_histogramas/python/2_vecindades_mascaras_roi.py) construye todos sus datos de entrada de forma sintética y reproducible. Genera componentes diagonales para comparar conectividad 4/8, combina dos máscaras con AND/OR/NOT, marca una ROI con sus ejes y muestra cómo pasar coordenadas locales a globales. También compara tres formas de completar una vecindad que cruza el borde.
 
-> **Figura/código — TODO:** demostrar 4/8-conectividad, combinación de máscaras y recorte ROI con ejes x/y y fila/columna señalados.
+Desde la raíz del repositorio, con el entorno descrito en [`OpenCV/README.md`](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/README.md):
+
+```bash
+OpenCV/.venv/bin/python OpenCV/05_color_histogramas/python/2_vecindades_mascaras_roi.py
+```
+
+Las figuras se guardan en `OpenCV/assets/05_color_histogramas/`. El programa comprueba que el patrón diagonal genera dos componentes con conectividad 4 y uno con conectividad 8, y que el punto indicado en la ROI corresponde al mismo píxel de la imagen de origen.
 
 #### ⚠️ Errores frecuentes
 
@@ -426,20 +458,28 @@ Una máscara circular puede excluir el borde de una lente al calcular un histogr
 |---|---|
 | Dar por hecho que diagonales conectan | Elegir conectividad y comprobar componentes límite. |
 | Confundir coordenadas de matriz y de punto | Recordar [fila,columna] para indexar y (x,y) para geometría. |
+| Interpretar una ROI recortada como si mantuviera el marco global | Sumar el origen del recorte a las coordenadas locales antes de volver a la imagen. |
 | Reutilizar ROI tras transformar la imagen | Aplicar la misma transformación o recalcular la región. |
+| Aplicar una máscara de otro tamaño o posición | Alinear máscara e imagen y verificar sus dimensiones antes de combinarlas. |
+| Suponer que los bordes se completan igual en todas las operaciones | Revisar el modo de borde del filtro y comprobar su efecto en píxeles limítrofes. |
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
+| [Canales y espacios de color](#21-canales-y-espacios-de-color) | Los umbrales sobre canales pueden producir máscaras que después se combinan o restringen con una ROI. |
 | [Componentes y contornos](Vision-2D-procesamiento-y-segmentacion#43-componentes-contornos-y-transformada-de-hough) | Usa conectividad y máscaras para extraer regiones. |
 | [Histogramas y LUT](#23-histogramas-y-tablas-de-consulta) | Una máscara selecciona los píxeles que contribuyen al histograma. |
+| [Convolución, correlación y plantillas](#24-convolucion-correlacion-y-plantillas) | Profundiza en operaciones locales y sus políticas de borde. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Image Processing](https://docs.opencv.org/4.x/d7/da8/tutorial_table_of_content_imgproc.html) | Operaciones sobre imágenes, máscaras y transformaciones en `imgproc`. |
+| [OpenCV — Structural Analysis and Shape Descriptors](https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html) | `connectedComponents` y elección entre conectividad 4 y 8. |
+| [OpenCV — Operations on arrays](https://docs.opencv.org/4.x/d2/de8/group__core__array.html) | Operaciones bitwise, argumento de máscara y modos de borde `BORDER_CONSTANT`, `BORDER_REPLICATE` y `BORDER_REFLECT_101`. |
+| [OpenCV — Basic Operations on Images](https://docs.opencv.org/4.x/d3/df2/tutorial_py_basic_ops.html) | Acceso a ROI en imágenes y `copyMakeBorder` para completar bordes. |
+| [OpenCV — Adding borders to your images](https://docs.opencv.org/4.x/dc/da3/tutorial_copyMakeBorder.html) | Construcción de bordes constantes y replicados para operaciones locales. |
 | [OpenCV — Filter operations](https://docs.opencv.org/4.x/d4/d86/group__imgproc__filter.html) | Tratamiento de bordes disponible para filtros espaciales. |
 
 <a id="23-histogramas-y-tablas-de-consulta"></a>
