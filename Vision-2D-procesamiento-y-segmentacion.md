@@ -552,39 +552,91 @@ cmake --build /tmp/cv-4-1
 <a id="42-segmentacion-basada-en-regiones"></a>
 ### 4.2. Segmentación basada en regiones
 
-Los métodos basados en regiones agrupan píxeles por similitud y conectividad. El crecimiento desde semillas expande una región según una regla; división/fusión parte de zonas grandes y combina o subdivide; superpíxeles agrupan píxeles en unidades compactas para facilitar procesos posteriores. Cada método requiere definir similitud, escala y condición de parada.
+Una región se forma agrupando píxeles que cumplen un criterio de similitud y/o conectividad. Los métodos regionales expresan criterios distintos: algunos parten de semillas y se expanden, otros dividen o fusionan áreas, y otros agrupan muestras por sus características. Sus etiquetas describen la partición calculada; no nombran objetos ni clases semánticas.
 
-K-means puede agrupar vectores de píxel, por ejemplo color y posición, para formar regiones aproximadas. Es una agrupación no supervisada de los datos elegidos, no un clasificador semántico: los grupos no saben qué es «coche» o «pared». La inicialización, escala de variables y (K) influyen en la salida.
+![Esquema de crecimiento desde una semilla, watershed con marcadores, agrupación K-means por color y superpíxeles locales](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/10_segmentacion/2_Conceptos_De_Segmentacion_Regional.png)
 
-**Resumen.** Una región es el resultado de una regla de agrupación; la interpretación semántica requiere información adicional.
+#### Crecimiento desde semillas y división/fusión
+
+El **crecimiento de regiones** parte de una o varias semillas y añade vecinos que pasan una regla local: por ejemplo, que su intensidad difiera menos de una tolerancia. La conectividad (4 u 8 vecinos en una imagen 2D) importa: píxeles parecidos pero desconectados no se incorporan automáticamente a la misma región. `floodFill` es una operación práctica de relleno conectado con tolerancias; el resultado cambia con la semilla, la conectividad y la regla de similitud. Una tolerancia grande puede atravesar una frontera débil y provocar *leakage*.
+
+En la **división/fusión**, una regla de homogeneidad guía una estrategia distinta: dividir una región si no cumple el criterio y, en una etapa posterior, fusionar regiones vecinas compatibles. La medida —rango, varianza, color o textura— determina qué significa «homogéneo». Una partición quadtree sencilla puede dejar bloques visibles; fusionar de más puede borrar límites importantes.
+
+#### Watershed y marcadores
+
+Watershed interpreta una imagen de relieve (por ejemplo, gradiente o distancia) como una superficie. Las etiquetas se propagan desde mínimos/semillas y las líneas donde se encuentran forman fronteras. En imágenes ruidosas aparecen muchos mínimos y la partición puede sobresegmentar; en objetos que se tocan, un umbral binario puede producir un solo componente aunque haya varios objetos.
+
+En la variante **controlada por marcadores**, se indica qué píxeles son fondo seguro, qué zonas pertenecen a cada objeto y cuáles aún son desconocidas. La transformada de distancia permite buscar máximos interiores para proponer semillas en una máscara binaria. Los marcadores de fondo/objeto y la imagen de relieve condicionan la salida; una sola semilla puede fusionar objetos tocándose y muchas semillas pueden crear regiones de más. OpenCV representa las fronteras resultantes con la etiqueta `-1`.
+
+![Umbral y componentes conectadas frente a watershed con dos semillas, una semilla o cuatro semillas; la referencia distingue dos objetos solapados](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/10_segmentacion/2_Watershed_Y_Semillas.png)
+
+*En la escena sintética, el umbral produce una componente. Dos semillas separan los objetos; una los deja unidos y cuatro dividen cada uno. Los colores identifican regiones y la línea amarilla muestra la frontera de watershed.*
+
+#### Agrupación por características y superpíxeles
+
+**K-means** agrupa vectores de rasgos —por ejemplo, color— minimizando su distancia a centros de grupo. No impone por sí mismo conectividad espacial: píxeles lejanos con valores parecidos pueden compartir etiqueta. Añadir coordenadas `(x,y)` introduce una preferencia espacial, pero sus escalas y pesos cambian la distancia que se optimiza. La inicialización y el número `K` también influyen. Los clústeres siguen siendo grupos de datos, no clases «coche» o «pared».
+
+Los **superpíxeles** agrupan píxeles vecinos en unidades locales compactas que suelen aproximar algunos bordes de imagen. SLIC adapta K-means para considerar color y posición, y permite controlar el tamaño/regularidad de las regiones. Reduce unidades de procesamiento y reemplaza la rejilla rígida de píxeles, pero una región puede cruzar un borde o partir un objeto; no equivale a una instancia ni a una clase. La implementación SLIC de OpenCV vive en el módulo adicional `ximgproc`; aquí se presenta conceptualmente para mantener el ejemplo ejecutable con el OpenCV base.
 
 #### 🧪 Ejemplo integrado
 
-En una imagen aérea, superpíxeles pueden respetar cambios locales mejor que una cuadrícula uniforme. Después se agregan estadísticas por región; no se debe asumir que cada superpíxel representa un objeto completo.
+El [programa Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/10_segmentacion/python/2_segmentacion_regiones.py) y su [versión C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/10_segmentacion/cpp/2_segmentacion_regiones.cpp) generan dos discos de intensidad similar que se solapan y una referencia con sus dos regiones geométricas. Comparan el umbral binario con componentes conectadas y tres configuraciones de marcadores watershed: dos semillas de objeto, una semilla y cuatro semillas. El caso de dos semillas separa el cuello débil; los otros ilustran fusión y sobresegmentación.
 
-> **Diagrama/ejercicio — TODO:** comparar crecimiento desde semilla, agrupación por color y superpíxeles en una escena con frontera débil; servirá para discutir parámetros y límites.
+La tabla usa la media de IoU después de una asignación uno a uno entre regiones predichas y objetos de referencia. El número de regiones muestra directamente el caso de fusión o división:
+
+| Método | Regiones predichas | Media IoU por objeto |
+|---|---:|---:|
+| Umbral + componentes | 1 | 0,251 |
+| Watershed con 2 semillas | 2 | 0,970 |
+| Watershed con 1 semilla | 1 | 0,248 |
+| Watershed con 4 semillas | 4 | 0,536 |
+
+Son resultados de una escena sintética diseñada para aislar el efecto de los marcadores, no una comparación general de algoritmos. La figura conceptual contrasta además conectividad en crecimiento, grupos K-means que pueden estar dispersos y superpíxeles locales.
+
+Desde la raíz del repositorio principal:
+
+```bash
+OpenCV/.venv/bin/python OpenCV/10_segmentacion/python/2_segmentacion_regiones.py --output-dir OpenCV/assets/10_segmentacion
+cmake -S OpenCV/10_segmentacion/cpp -B /tmp/cv-4-2
+cmake --build /tmp/cv-4-2
+/tmp/cv-4-2/segmentacion_regiones
+```
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Nombrar grupos por objetos sin validación | Tratar las etiquetas como segmentos sin semántica aprendida. |
-| Omitir escala espacial al agrupar color y posición | Normalizar/ponderar variables y justificar esa decisión. |
-| Generalizar resultado de una imagen | Probar variaciones de iluminación, textura y semilla. |
+| Suponer que una región crecida no puede escapar del objeto | Comprobar tolerancia, conectividad y fronteras débiles; una semilla puede filtrarse a otra zona. |
+| Tratar los marcadores como detalles sin efecto en watershed | Verificar que hay una semilla por objeto que se quiere separar y suficiente información de fondo. |
+| Confundir grupos K-means con regiones conectadas | Revisar conectividad: un mismo clúster de color puede aparecer en zonas separadas. |
+| Llamar objeto a cada superpíxel | Tratarlo como unidad local de preprocesamiento, no como instancia semántica. |
+| Interpretar una métrica sintética como rendimiento general | Variar contraste, ruido, tamaño de objeto, semilla y parámetros antes de extrapolar. |
+
+#### 💡 Resumen
+
+- Crecimiento, división/fusión, watershed y clustering definen regiones mediante criterios diferentes.
+- Las semillas, la conectividad y la homogeneidad controlan qué píxeles se agrupan.
+- En watershed, marcadores insuficientes pueden fusionar objetos; marcadores excesivos pueden sobresegmentarlos.
+- K-means agrupa rasgos sin imponer conectividad; SLIC añade vecindad espacial para producir superpíxeles compactos.
+- Una región calculada no identifica por sí misma un objeto o su significado.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [YOLO — segmentación de instancias](Deteccion-visual-con-YOLO#1-1-deteccion-clasificacion-y-segmentacion) | Ofrece máscaras asociadas a clases conocidas. |
-| [Contornos y componentes](#43-componentes-contornos-y-transformada-de-hough) | Resume regiones con conectividad y límite. |
+| [Umbralización por intensidad o color](#41-umbralizacion-y-segmentacion-por-intensidad-o-color) | Proporciona máscaras y reglas de similitud que pueden iniciar una segmentación regional. |
+| [Componentes, contornos y Hough](#43-componentes-contornos-y-transformada-de-hough) | Describe conectividad y fronteras de las regiones resultantes. |
+| [Morfología matemática](#44-morfologia-matematica) | Puede preparar marcadores o refinar máscaras, con cambios de forma que deben validarse. |
+| [Detección, clasificación y segmentación con YOLO](Deteccion-visual-con-YOLO#1-1-deteccion-clasificacion-y-segmentacion) | Contrasta regiones geométricas con máscaras predichas para instancias/clases. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Image Segmentation with Distance Transform and Watershed](https://docs.opencv.org/4.x/d3/db4/tutorial_py_watershed.html) | Segmentación watershed y marcadores. |
-| [OpenCV — ximgproc superpixel API](https://docs.opencv.org/4.x/df/d6c/group__ximgproc__superpixel.html) | Algoritmos e interfaces de superpíxeles en contrib. |
+| [OpenCV 4.13 — Image Segmentation with Distance Transform and Watershed](https://docs.opencv.org/4.13.0/d2/dbd/tutorial_distance_transform.html) | Distancia a fondo, generación de semillas y ejecución marker-controlled de watershed. |
+| [OpenCV — Clustering (`kmeans`)](https://docs.opencv.org/4.8.0/d5/d38/group__core__cluster.html) | Entrada de muestras, número de grupos y asignación a centros en K-means. |
+| [OpenCV — Superpixels (`ximgproc`)](https://docs.opencv.org/4.10.0/df/d6c/group__ximgproc__superpixel.html) | SLIC, tamaño de región y parámetro de regularidad; API perteneciente al módulo adicional. |
+| [Achanta et al., SLIC Superpixels Compared to State-of-the-Art Superpixel Methods](https://doi.org/10.1109/TPAMI.2012.120) | Formulación SLIC y evaluación de adherencia a fronteras, eficiencia y segmentación posterior. |
 
 <a id="43-componentes-contornos-y-transformada-de-hough"></a>
 ### 4.3. Componentes, contornos y transformada de Hough
