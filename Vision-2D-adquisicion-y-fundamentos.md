@@ -485,24 +485,57 @@ Las figuras se guardan en `OpenCV/assets/05_color_histogramas/`. El programa com
 <a id="23-histogramas-y-tablas-de-consulta"></a>
 ### 2.3. Histogramas y tablas de consulta
 
-Un histograma cuenta cuántos píxeles caen en intervalos de intensidad o color. Resume distribución, pero pierde la posición espacial: dos imágenes distintas pueden compartir el mismo histograma. Una ROI o máscara permite estudiar una zona en vez de toda la imagen.
+Este subapartado enseña a resumir la distribución de los valores de una imagen y a transformar cada píxel con una regla basada en su valor. Responde a dos preguntas distintas: ¿qué intensidades predominan en una imagen o región?, y ¿qué salida asigna una transformación a cada intensidad de entrada?
 
-Una tabla de consulta (LUT) asigna una salida a cada valor de entrada; sirve para transformaciones puntuales, como invertir intensidades o aplicar una curva de contraste. La igualación de histograma transforma intensidades usando la distribución acumulada, pero una distribución más extendida no siempre mejora la percepción ni la medición. Un histograma concentrado en valores bajos puede describir una escena nocturna correctamente expuesta o una imagen subexpuesta; para diagnosticar conviene mirar saturación, contexto y zonas de interés, no solo el histograma global.
+#### Qué representa un histograma
 
-**Resumen.** El histograma describe distribución, no estructura; las LUT transforman valores sin considerar vecindades.
+Para una imagen gris de 8 bits, un histograma puede contar cuántos píxeles hay en cada nivel entre 0 y 255. Si se agrupan varios niveles en **bins**, cada barra cuenta los píxeles que caen dentro de ese intervalo. Por eso hay que conocer el rango y el número de bins antes de comparar histogramas: cambiar cualquiera de los dos cambia la representación.
+
+El histograma global reúne toda la imagen; una máscara permite contar solo un conjunto de píxeles, como una ROI. Los conteos absolutos dependen del tamaño de la región. Al dividir cada bin por el total de píxeles seleccionados se obtiene una distribución normalizada cuya suma es 1, útil para comparar regiones de distinto tamaño. En color se puede calcular un histograma para cada canal; esos histogramas separados no conservan por sí solos las relaciones entre canales.
+
+![Escena sintética de intensidad gris con la ROI marcada en rojo](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/3_Escena_Gris_ROI.png)
+
+![Comparación de las distribuciones normalizadas global y dentro de la ROI](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/3_Histogramas_Global_y_ROI.png)
+
+Un histograma resume cuántos valores aparecen, no dónde aparecen. Las franjas y el mosaico de la figura tienen exactamente los mismos niveles y cantidades, pero una organización espacial distinta; sus histogramas coinciden.
+
+![Dos imágenes con histogramas idénticos y distinta disposición espacial de las intensidades](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/3_Mismo_Histograma_Distinta_Estructura.png)
+
+Un histograma puede ayudar a observar ocupación del rango y acumulación en los extremos, pero no diagnostica por sí solo la exposición. Una escena nocturna puede tener muchos píxeles oscuros y estar bien capturada; un histograma más ancho tampoco garantiza una medida mejor. Conviene mirar el contexto de la escena, las zonas saturadas y la región relevante para la tarea.
+
+#### LUT: asignar una salida a cada valor
+
+Una **tabla de consulta** (*look-up table*, LUT) almacena el valor de salida para cada posible entrada. Para una imagen de 8 bits, una tabla de 256 elementos puede representar una inversión, una curva de brillo o un cambio de contraste. OpenCV aplica la tabla con `cv2.LUT`; al ser una transformación puntual, cada píxel se modifica según su intensidad, sin consultar su ubicación ni sus vecinos.
+
+El ejemplo usa una LUT lineal por tramos que estira el intervalo de entrada `[45, 200]` hasta `[0, 255]`. Los valores por debajo y por encima se recortan en los extremos: aumenta el contraste en ese tramo, pero también se pueden perder diferencias entre píxeles oscuros o claros. La gráfica de salida incluye la curva, las imágenes antes y después y sus histogramas.
+
+![Aplicación de una LUT de contraste y cambio resultante en la imagen y el histograma](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/3_LUT_Contraste.png)
+
+La igualación de histograma obtiene un remapeo a partir de la distribución acumulada para expandir el uso del rango. Puede mejorar la visibilidad de ciertos detalles, pero no es una corrección universal: también puede realzar ruido o alterar valores que se usan para medir. El realce y sus variantes se desarrollan en [Contraste y realce](Vision-2D-procesamiento-y-segmentacion#33-contraste-y-realce-de-intensidad).
+
+**Resumen.** El histograma describe frecuencias, no la disposición espacial; una ROI cambia qué píxeles se cuentan; y una LUT transforma valores sin consultar vecindades, con posibles recortes en los extremos.
 
 #### 🧪 Ejemplo integrado
 
-Si una imagen subexpuesta tiene casi todos los píxeles en valores oscuros, su histograma lo revela. Una LUT puede ampliar esa región, pero también amplificar ruido y saturar las sombras.
+El [programa de histogramas, ROI y LUT en Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/05_color_histogramas/python/3_histogramas_roi_lut.py) crea escenas sintéticas reproducibles. Calcula y normaliza histogramas global y de ROI, construye dos imágenes con histogramas exactamente iguales pero distinta estructura espacial y aplica una LUT lineal por tramos.
 
-> **Código/gráfica — TODO:** comparar histogramas globales y por ROI, aplicar una LUT y mostrar dos imágenes con histograma igual pero disposición espacial distinta; enseñará qué resume el histograma y qué información pierde.
+Desde la raíz del repositorio, con el entorno descrito en [`OpenCV/README.md`](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/README.md):
+
+```bash
+OpenCV/.venv/bin/python OpenCV/05_color_histogramas/python/3_histogramas_roi_lut.py
+```
+
+El programa comprueba que las dos imágenes comparadas tienen conteos idénticos para todos los niveles aunque sus matrices sean distintas, que ambos histogramas normalizados suman 1 y que la LUT implementada se aplica según su tabla.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
 | Concluir que dos imágenes son iguales por tener el mismo histograma | Revisar organización espacial y contexto de píxeles. |
+| Comparar conteos sin considerar tamaños de ROI diferentes | Normalizar por la cantidad de píxeles cuando se comparan distribuciones. |
+| Confundir número de bins con cantidad de niveles representables | Indicar el rango y la anchura de bin de cada histograma. |
 | Usar igualación como solución universal | Comparar contraste, ruido y objetivo de medición. |
+| Estirar el contraste sin revisar los extremos | Comprobar cuántos valores se recortan y conservar la imagen original. |
 
 #### 🔗 Contenido relacionado
 
@@ -515,8 +548,9 @@ Si una imagen subexpuesta tiene casi todos los píxeles en valores oscuros, su h
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Histogramas](https://docs.opencv.org/4.x/d1/db7/tutorial_py_histogram_begins.html) | Cálculo y visualización de histogramas. |
-| [OpenCV — igualación de histograma](https://docs.opencv.org/4.x/d5/daf/tutorial_py_histogram_equalization.html) | Igualación y ecualización adaptativa CLAHE. |
+| [OpenCV — Histogramas: cálculo, bins, canales y máscara](https://docs.opencv.org/4.x/d1/db7/tutorial_py_histogram_begins.html) | `calcHist`, rango, bins, canales y cálculo restringido por máscara. |
+| [OpenCV — Operations on arrays](https://docs.opencv.org/4.x/d2/de8/group__core__array.html) | Funcionamiento de `LUT` como transformación por tabla. |
+| [OpenCV — Histogram Equalization](https://docs.opencv.org/4.x/d4/d1b/tutorial_histogram_equalization.html) | Uso de la distribución acumulada para remapear intensidades y límites de la igualación. |
 
 <a id="24-convolucion-correlacion-y-plantillas"></a>
 ### 2.4. Convolución, correlación y plantillas
