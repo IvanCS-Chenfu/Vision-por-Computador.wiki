@@ -703,12 +703,12 @@ Una máscara rectangular ideal corta frecuencias de forma brusca. Su respuesta e
 
 #### 🧪 Ejemplo integrado
 
-El programa genera gratings con frecuencias conocidas, verifica la localización simétrica de sus picos, reconstruye una escena por DFT/IDFT, elimina una interferencia periódica con un notch y compara máscaras de paso bajo. El script Python produce las cuatro figuras anteriores; el ejemplo C++17 ejecuta comprobaciones equivalentes e informa sus métricas.
+El [programa Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/05_color_histogramas/python/5_transformada_fourier.py) genera gratings con frecuencias conocidas, verifica la localización simétrica de sus picos, reconstruye una escena por DFT/IDFT, elimina una interferencia periódica con un notch y compara máscaras de paso bajo. Produce las cuatro figuras anteriores. El [ejemplo C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/05_color_histogramas/cpp/5_transformada_fourier.cpp) ejecuta comprobaciones equivalentes e informa sus métricas.
 
-Desde la carpeta `OpenCV` del repositorio:
+Desde la raíz del repositorio principal:
 
 ```bash
-.venv/bin/python OpenCV/05_color_histogramas/python/5_transformada_fourier.py --output-dir OpenCV/assets/05_color_histogramas
+OpenCV/.venv/bin/python OpenCV/05_color_histogramas/python/5_transformada_fourier.py --output-dir OpenCV/assets/05_color_histogramas
 cmake -S OpenCV/05_color_histogramas/cpp -B /tmp/cv-2-5
 cmake --build /tmp/cv-2-5
 /tmp/cv-2-5/transformada_fourier
