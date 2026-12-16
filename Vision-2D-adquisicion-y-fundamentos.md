@@ -114,7 +114,16 @@ Si una cámara debe contar piezas oscuras sobre una cinta, primero se evalúa si
 <a id="12-iluminacion-optica-y-sensores"></a>
 ### 1.2. Iluminación, óptica y sensores
 
-La luz determina qué señal llega al sensor. En inspección visual se escoge la geometría de iluminación según la propiedad buscada: luz frontal para apariencia general, lateral para relieve, campo oscuro para dispersión en defectos, contraluz para siluetas y luz difusa o coaxial para reducir reflejos en ciertos objetos. Son principios de diseño, no garantías: el material, la forma y el objetivo de medición importan.
+La luz determina qué señal llega al sensor. En inspección visual se escoge la geometría de iluminación según la propiedad buscada: luz frontal para una apariencia general, lateral para relieve, campo oscuro para resaltar defectos que dispersan la luz y contraluz para siluetas. La iluminación difusa suaviza reflejos; la coaxial puede iluminar de manera uniforme superficies planas y reflectantes, donde las desviaciones de orientación o los defectos cambian la luz que vuelve a la cámara. Son principios de diseño, no garantías: importan el material, la forma, la orientación y el objetivo de medición.
+
+| Qué se quiere observar | Configuración inicial | Efecto que se busca | Límite que conviene comprobar |
+|---|---|---|---|
+| Apariencia general de una superficie mate | Luz frontal amplia o difusa | Iluminación relativamente uniforme | En superficies brillantes aún pueden aparecer reflejos; comprobar uniformidad y saturación. |
+| Relieve, rebabas o grabados | Luz lateral de ángulo bajo | Sombras y cambios de brillo alrededor del relieve | El contraste depende de la dirección; probar otra orientación si el rasgo queda alineado con la luz. |
+| Arañazos o defectos que dispersan luz | Campo oscuro con luz rasante | Fondo oscuro y defectos brillantes cuando dispersan luz hacia la cámara | La respuesta depende de la orientación, el acabado y la transparencia del material. |
+| Contorno, huecos o dimensiones exteriores | Contraluz | Silueta de alto contraste | Se pierde información de textura y color de la superficie. |
+| Marcas o defectos en una superficie plana y reflectante | Luz coaxial | Retorno intenso en zonas planas alineadas y contraste en inclinaciones o discontinuidades | No equivale a eliminar reflejos: importa qué superficies reflejan luz hacia la cámara. |
+| Superficie brillante, curva o con relieve complejo | Luz difusa tipo domo | Reflejos más suaves desde varios ángulos | Puede reducir el contraste de detalles pequeños que dependían de una reflexión direccional. |
 
 La exposición depende de la irradiancia que llega al sensor y del tiempo de integración; apertura, tiempo de obturación y ganancia afectan brillo, profundidad de campo, desenfoque de movimiento y ruido. En vídeo, una exposición larga puede mezclar posiciones de un objeto móvil dentro de un cuadro. Un rolling shutter lee líneas en instantes distintos y puede deformar objetos en movimiento; un global shutter expone simultáneamente el área útil del sensor.
 
@@ -128,7 +137,9 @@ La exposición también tiene un compromiso temporal y espacial: aumentar el tie
 
 Una grieta superficial brillante podría desaparecer con iluminación frontal por reflejo. Una fuente oblicua o de campo oscuro puede hacerla visible; la elección se comprueba con varias orientaciones y una exposición que evite saturar.
 
-> **Tabla/figura — TODO:** comparar campo claro, campo oscuro, contraluz, coaxial y difuso en defectos y superficies reflectantes; ayudará a escoger la iluminación según el objetivo.
+![Esquemas de seis configuraciones de iluminación y los efectos que se busca producir](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/01_fundamentos/2_Comparativa_Iluminacion.svg)
+
+*Esquema didáctico: muestra la geometría y el efecto esperado, no resultados fotométricos universales. La respuesta real depende de la superficie y de la orientación de la luz.*
 
 #### ⚠️ Errores frecuentes
 
@@ -152,6 +163,8 @@ Una grieta superficial brillante podría desaparecer con iluminación frontal po
 | [EMVA 1288](https://www.emva.org/standards-technology/emva-1288/) | Medición comparable de características de cámara/sensor. |
 | [EMVA 1288, Release 4.0 Linear](https://www.emva.org/wp-content/uploads/EMVA1288Linear_4.0Release.pdf) | Sensibilidad, ruido, linealidad y configuración de medición para el modelo lineal. |
 | [Szeliski — Computer Vision: Algorithms and Applications](https://szeliski.org/Book/) | Formación óptica de imagen, exposición y relación entre escena, luz y sensor. |
+| [Basler — Light in Machine Vision](https://www.baslerweb.com/en-us/learning/illumination/) | Principios de iluminación frontal, transmitida, campo oscuro y selección según superficie y rasgo. |
+| [KEYENCE — Machine Vision Lighting Selection Guide](https://www.keyence.com/products/vision/resources/vision-resources/basics-of-lighting-selection.jsp) | Selección de iluminación especular, difusa o transmitida según el objeto y el objetivo de inspección. |
 
 <a id="13-digitalizacion-pixeles-y-datos-de-imagen"></a>
 ### 1.3. Digitalización, píxeles y datos de imagen
