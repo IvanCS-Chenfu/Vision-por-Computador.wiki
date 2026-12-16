@@ -343,30 +343,52 @@ flowchart LR
 <a id="21-canales-y-espacios-de-color"></a>
 ### 2.1. Canales y espacios de color
 
-RGB representa intensidades de canales rojo, verde y azul bajo una convención de color concreta; OpenCV suele leer imágenes en BGR por compatibilidad histórica de su API. HSV separa matiz y saturación de un canal de intensidad/valor, lo que puede simplificar algunos umbrales, pero no hace que el color sea independiente de iluminación. CIELAB es una representación diseñada para describir diferencias perceptuales con mayor uniformidad que RGB en condiciones especificadas. CMY/CMYK aparece sobre todo en impresión; no es una representación intercambiable sin conversión y perfil.
+Una imagen en **RGB** almacena tres componentes rojo, verde y azul bajo una convención concreta. OpenCV suele entregar las imágenes leídas como **BGR**, por lo que invertir R y B antes de mostrar o interpretar los canales evita colores intercambiados. Una conversión a **gris** combina los canales en un valor de intensidad; pierde la información cromática y no separa por sí sola objetos que solo difieren en color.
 
-Una conversión de espacio no crea información nueva. Puede cuantificar o recortar valores, y los nombres de canales/rangos dependen de la API. Antes de umbralizar, conviene probar una gama de escenas representativas y observar sombras, reflejos, balance de blancos y exposición.
+**HSV** organiza los valores como matiz (H), saturación (S) y valor (V). En OpenCV, para la conversión habitual de una imagen `uint8`, H toma valores de 0 a 179 y S y V de 0 a 255; otras bibliotecas pueden usar escalas diferentes. H es circular: los rojos cercanos a 0° quedan en los dos extremos numéricos, así que una máscara roja puede combinar dos intervalos. Con S baja, pequeñas variaciones entre canales pueden producir matices arbitrarios; un límite mínimo de saturación evita aceptar esos píxeles grises por su H.
 
-El matiz de HSV es circular: los rojos pueden quedar a ambos lados del rango numérico, por lo que un umbral de rojo puede necesitar dos intervalos. Cuando la saturación es muy baja, el matiz aporta poca información y se vuelve inestable. El espacio de color organiza valores de manera conveniente; no elimina por sí mismo los efectos de iluminación ni convierte la cámara en un colorímetro.
+**CIELAB (Lab)** usa L* para luminosidad y a*/b* como ejes cromáticos verde–rojo y azul–amarillo. Puede facilitar algunas comparaciones de color, pero el resultado depende de la conversión y de las condiciones de entrada. En OpenCV, los canales `uint8` a* y b* se codifican con un desplazamiento, por lo que sus bytes no son directamente los valores físicos con signo. **CMY/CMYK** se encuentra sobre todo en impresión; sus valores dependen de la separación de tintas y no se leen como canales RGB equivalentes.
+
+La conversión solo reorganiza o cuantifica los datos disponibles. Sombras, reflejos, exposición, balance de blancos y respuesta de la cámara siguen afectando a los canales. Un umbral se ajusta y valida con escenas representativas, incluyendo cambios de iluminación; ningún rango de color funciona universalmente.
 
 ```python
-hsv = cv2.cvtColor(imagen, cv2.COLOR_BGR2HSV)
+gris = cv2.cvtColor(imagen_bgr, cv2.COLOR_BGR2GRAY)
+hsv = cv2.cvtColor(imagen_bgr, cv2.COLOR_BGR2HSV)
+lab = cv2.cvtColor(imagen_bgr, cv2.COLOR_BGR2LAB)
 ```
 
-**Resumen.** Elegir un espacio porque facilita una operación concreta; verificar convención, rango y condiciones de captura.
+**Resumen.** Elige la representación por la operación que vas a hacer; comprueba el orden de canales, los rangos de la API y las condiciones de captura.
 
 #### 🧪 Ejemplo integrado
 
-Para encontrar una pieza roja bajo iluminación fija, se puede construir una máscara sobre canales de matiz y saturación, revisando ambos extremos del ciclo de matiz y las zonas con saturación baja. Un único intervalo RGB no es universal.
+El [programa de comparación en Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/05_color_histogramas/python/1_comparar_espacios_color.py) genera una escena sintética reproducible con una pieza roja de dos tonos próximos a los extremos de H, un parche gris con pequeñas variaciones entre canales, objetos azul y verde, una sombra y un reflejo. También crea una variante con iluminación desigual y dominante cálido. Así se compara la misma escena antes y después del cambio de iluminación sin depender de una cámara o de una descarga externa.
 
-> **Código — TODO:** comparar umbrales RGB, HSV y Lab con iluminación constante y cambiante; enseñará qué cambios tolera cada representación.
+| Escena utilizada: iluminación constante | La misma escena: luz desigual y dominante cálido |
+|---|---|
+| ![Escena sintética de color con una pieza roja, un parche gris, objetos azul y verde, sombra y reflejo](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/1_Escena_Luz_Constante.png) | ![La escena sintética bajo iluminación desigual y dominante cálido](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/1_Escena_Luz_Variable.png) |
+
+En las dos filas del resultado se comparan una caja de umbral BGR, H de HSV sin filtrar saturación, H combinado con un mínimo de S y un límite sencillo sobre a* de Lab. La escena gris, con ruido de pocos niveles, puede recibir matices espurios; la máscara H sola muestra algunos, y el límite de S los descarta en este ejemplo. Las sombras y el cambio de luz siguen modificando los demás resultados. Los umbrales se eligieron para esta ilustración y no son valores recomendados para otras escenas.
+
+![Resultados de umbral BGR, HSV y Lab sobre la escena con dos condiciones de iluminación](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/1_Resultados_Umbrales_Color.png)
+
+La figura de canales muestra la entrada BGR, gris, H/S/V y L*/a*/b*. H se colorea para hacer visible el ciclo; S, V y los canales Lab se muestran como intensidades para poder inspeccionarlos. El [diagrama de canales y espacios de color](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/1_Canales_Y_Espacios_Color.svg) resume las conversiones y recuerda que estas no corrigen sombras ni reflejos.
+
+![Canales de la escena en BGR, gris, HSV y Lab](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/1_Canales_Espacios_Color.png)
+
+Desde la raíz del repositorio, con el entorno descrito en [`OpenCV/README.md`](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/README.md):
+
+```bash
+OpenCV/.venv/bin/python OpenCV/05_color_histogramas/python/1_comparar_espacios_color.py
+```
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
 | Interpretar BGR como RGB | Convertir o etiquetar canales antes de visualizar y medir. |
-| Esperar que HSV elimine sombras | Evaluar la escena; intensidad y reflejos siguen afectando la señal. |
+| Aplicar un solo intervalo para el rojo en H | Separar los intervalos a ambos lados del ciclo del matiz. |
+| Aceptar H con S casi nula | Excluir o tratar aparte zonas grises en las que el matiz es inestable. |
+| Esperar que HSV o Lab eliminen sombras | Evaluar la escena; luminosidad, reflejos y captura siguen afectando la señal. |
 | Comparar valores de distintos espacios directamente | Convertir bajo la misma convención y respetar sus rangos. |
 
 #### 🔗 Contenido relacionado
@@ -380,8 +402,8 @@ Para encontrar una pieza roja bajo iluminación fija, se puede construir una má
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — conversión de espacios de color](https://docs.opencv.org/4.x/d8/d01/group__imgproc__color__conversions.html) | Códigos, rangos y conversiones implementadas en OpenCV. |
-| [OpenCV — Changing Colorspaces](https://docs.opencv.org/4.x/df/d9d/tutorial_py_colorspaces.html) | Conversión y umbralización de color en ejemplos OpenCV. |
+| [OpenCV — Color conversions](https://docs.opencv.org/4.x/de/d25/imgproc_color_conversions.html) | Escalas de HSV, conversión RGB–gris y codificación de Lab. |
+| [OpenCV — Changing Colorspaces](https://docs.opencv.org/4.x/df/d9d/tutorial_py_colorspaces.html) | Convención BGR, rangos de HSV, conversiones y umbralización con `inRange`. |
 
 <a id="22-vecindades-conectividad-mascaras-y-regiones-de-interes"></a>
 ### 2.2. Vecindades, conectividad, máscaras y regiones de interés
