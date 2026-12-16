@@ -22,7 +22,7 @@ Esta hoja explica qué produce una cámara y qué operaciones básicas podemos a
 
   - [2.2. Vecindades, conectividad, máscaras y regiones de interés](#user-content-22-vecindades-conectividad-mascaras-y-regiones-de-interes)
 
-  - [2.3. Histogramas y tablas de consulta](#23-histogramas-y-tablas-de-consulta)
+  - [2.3. Histogramas y tablas de consulta](#user-content-23-histogramas-y-tablas-de-consulta)
 
   - [2.4. Convolución, correlación y plantillas](#24-convolucion-correlacion-y-plantillas)
 
@@ -328,7 +328,7 @@ flowchart LR
     D --> E["2.5 Frecuencia de imagen"]
     click A "#21-canales-y-espacios-de-color" "Color"
     click B "#user-content-22-vecindades-conectividad-mascaras-y-regiones-de-interes" "Vecindades"
-    click C "#23-histogramas-y-tablas-de-consulta" "Histogramas"
+    click C "#user-content-23-histogramas-y-tablas-de-consulta" "Histogramas"
     click D "#24-convolucion-correlacion-y-plantillas" "Kernels"
     click E "#25-frecuencia-espacial-y-transformada-de-fourier" "Fourier"
 ```
@@ -469,7 +469,7 @@ Las figuras se guardan en `OpenCV/assets/05_color_histogramas/`. El programa com
 |---|---|
 | [Canales y espacios de color](#21-canales-y-espacios-de-color) | Los umbrales sobre canales pueden producir máscaras que después se combinan o restringen con una ROI. |
 | [Componentes y contornos](Vision-2D-procesamiento-y-segmentacion#43-componentes-contornos-y-transformada-de-hough) | Usa conectividad y máscaras para extraer regiones. |
-| [Histogramas y LUT](#23-histogramas-y-tablas-de-consulta) | Una máscara selecciona los píxeles que contribuyen al histograma. |
+| [Histogramas y LUT](#user-content-23-histogramas-y-tablas-de-consulta) | Una máscara selecciona los píxeles que contribuyen al histograma. |
 | [Convolución, correlación y plantillas](#24-convolucion-correlacion-y-plantillas) | Profundiza en operaciones locales y sus políticas de borde. |
 
 #### 📚 Fuentes

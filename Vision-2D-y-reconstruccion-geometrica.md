@@ -37,7 +37,7 @@ Este tema desarrolla métodos clásicos. El entrenamiento de redes y la detecci�
 
   - [2.2. Vecindades, conectividad, máscaras y regiones de interés](Vision-2D-adquisicion-y-fundamentos#user-content-22-vecindades-conectividad-mascaras-y-regiones-de-interes)
 
-  - [2.3. Histogramas y tablas de consulta](Vision-2D-adquisicion-y-fundamentos#23-histogramas-y-tablas-de-consulta)
+  - [2.3. Histogramas y tablas de consulta](Vision-2D-adquisicion-y-fundamentos#user-content-23-histogramas-y-tablas-de-consulta)
 
   - [2.4. Convolución, correlación y plantillas](Vision-2D-adquisicion-y-fundamentos#24-convolucion-correlacion-y-plantillas)
 

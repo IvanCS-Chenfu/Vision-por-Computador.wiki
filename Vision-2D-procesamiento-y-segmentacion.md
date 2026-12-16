@@ -154,7 +154,7 @@ Una imagen con sombras puede beneficiarse de CLAHE en luminancia para revelar re
 
 | Contenido | Relación |
 |---|---|
-| [Histogramas y LUT](Vision-2D-adquisicion-y-fundamentos#23-histogramas-y-tablas-de-consulta) | Fundamento de transformaciones globales de intensidad. |
+| [Histogramas y LUT](Vision-2D-adquisicion-y-fundamentos#user-content-23-histogramas-y-tablas-de-consulta) | Fundamento de transformaciones globales de intensidad. |
 | [Segmentación por umbral](#41-umbralizacion-y-segmentacion-por-intensidad-o-color) | El realce puede modificar los umbrales útiles. |
 
 #### 📚 Fuentes
@@ -258,7 +258,7 @@ Para extraer monedas sobre fondo uniforme se comparan umbral global y Otsu. Con 
 
 | Contenido | Relación |
 |---|---|
-| [Histograma](Vision-2D-adquisicion-y-fundamentos#23-histogramas-y-tablas-de-consulta) | Apoya la decisión de umbral global. |
+| [Histograma](Vision-2D-adquisicion-y-fundamentos#user-content-23-histogramas-y-tablas-de-consulta) | Apoya la decisión de umbral global. |
 | [Detección/clasificación/segmentación con YOLO](Deteccion-visual-con-YOLO#1-1-deteccion-clasificacion-y-segmentacion) | Contrasta reglas de píxel con predicciones semánticas. |
 
 #### 📚 Fuentes
