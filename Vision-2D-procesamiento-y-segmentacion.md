@@ -239,17 +239,75 @@ cmake --build /tmp/cv-3-2
 <a id="33-contraste-y-realce-de-intensidad"></a>
 ### 3.3. Contraste y realce de intensidad
 
-Una transformación puntual aplica una función a cada intensidad. Una escala lineal puede expandir un intervalo; una LUT implementa curvas; la igualación de histograma redistribuye niveles con una transformación acumulada; CLAHE limita la amplificación local para evitar que unas zonas dominen por completo. Estas operaciones mejoran visualización o separabilidad en algunos casos, pero no aumentan el detalle medido.
+El **realce** remapea intensidades para que ciertas diferencias sean más visibles. La elección depende de la tarea: expandir el rango puede revelar detalle tenue, pero también saturar extremos; una operación local puede sacar a la vez textura y ruido. Una imagen visualmente más contrastada no contiene por ello información nueva.
 
-En imágenes en color, aplicar la misma operación a cada canal RGB puede alterar matiz. Para mantener mejor la apariencia se puede transformar un componente de luminancia en un espacio apropiado, comprobando la conversión y los valores válidos. El realce local puede enfatizar ruido y compresión.
+#### Transformaciones puntuales
 
-**Resumen.** El realce reorganiza intensidades; hay que separar mejora visual de mejora de medición.
+Una transformación puntual calcula cada píxel de salida a partir del valor del píxel correspondiente de entrada: `I'(x,y) = T(I(x,y))`. La tabla de consulta (*lookup table*, LUT) guarda el resultado `T(i)` para cada nivel `i` y permite aplicar la misma curva de forma eficiente.
+
+El **estiramiento lineal** asigna un intervalo de entrada `[a,b]` al rango de salida. Los valores fuera del intervalo se recortan; si `a` y `b` se toman del mínimo y máximo, unos pocos valores atípicos pueden comprimir el contraste del resto. El ejemplo usa percentiles 2 y 98 para limitar ese efecto, una decisión apropiada solo para esa demostración.
+
+La **corrección gamma** aplica una curva no lineal, por ejemplo `I' = 255 (I/255)^γ`. Con esta convención, `γ < 1` aclara y `γ > 1` oscurece los valores intermedios. El nombre no fija por sí solo el significado físico: si se trabaja con valores codificados para visualización, la curva no equivale a operar sobre luz lineal.
+
+![Curvas de estiramiento robusto, gamma e igualación global calculadas sobre la escena de ejemplo](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/06_filtrado_convolucion/3_Curvas_De_Transferencia.png)
+
+*Las curvas de estiramiento y gamma dependen del valor de entrada. La igualación global usa la distribución acumulada de toda la imagen, por lo que su curva depende también de los píxeles de esa imagen.*
+
+#### Igualación global y especificación de histograma
+
+La **igualación global** remapea los niveles con la función de distribución acumulada (CDF) del histograma. Puede expandir distribuciones concentradas, aunque la distribución de salida no tiene por qué ser uniforme en una imagen discreta. Como la CDF se calcula con toda la imagen, una misma intensidad recibe el mismo mapeo en cualquier posición: el método no corrige por sí mismo sombras localizadas.
+
+La **especificación** o *matching* de histograma construye un remapeo para aproximar una distribución de referencia. Se usa cuando hay una referencia concreta que se quiere imitar; igualar histogramas no garantiza igualar iluminación, contenido ni apariencia local.
+
+![Histogramas de entrada, estiramiento, gamma, igualación global y CLAHE](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/06_filtrado_convolucion/3_Histogramas_Comparados.png)
+
+*Cada curva está normalizada respecto a su propio máximo para comparar la forma de las distribuciones. Un histograma resume cuántos píxeles tienen cada nivel, pero pierde su posición y no muestra dónde estaban las regiones claras u oscuras.*
+
+#### Realce local con CLAHE
+
+La igualación adaptativa estima el remapeo en regiones pequeñas o *tiles*. **CLAHE** limita los picos del histograma local mediante un umbral de recorte y redistribuye los excesos antes de calcular la transformación. Después combina las regiones con interpolación para evitar fronteras abruptas entre ellas. El tamaño de los *tiles* determina la escala local; el límite de contraste controla cuánto se restringe la ecualización. Los parámetros no eliminan el ruido: si una zona plana contiene variaciones, el realce puede hacerlas más visibles.
+
+#### Color, codificación y evaluación
+
+Aplicar una curva por separado a R, G y B puede cambiar sus proporciones y, por tanto, el matiz. Transformar un canal de luminosidad —por ejemplo, `L*` en CIELAB— suele reducir ese cambio, aunque la conversión y el recorte de valores también pueden alterar el color. `L*` es una luminosidad perceptual, no una medida directa de radiancia.
+
+Compara la imagen original y la transformada con la tarea prevista. El rango percentil, la proporción de valores saturados y la variación de un parche plano ayudan a detectar expansión, recorte o ruido amplificado. Son diagnósticos de esta imagen, no métricas universales de calidad ni evidencia de que una segmentación vaya a mejorar.
+
+![Comparación visual de estiramiento, gamma, igualación global, CLAHE y ecualización por canales BGR](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/06_filtrado_convolucion/3_Comparativa_Realce.png)
+
+*La escena sintética combina iluminación desigual, una zona roja, textura y un parche plano ruidoso. La última columna ecualiza B, G y R de forma independiente para hacer visible el cambio de color que puede provocar esa práctica.*
 
 #### 🧪 Ejemplo integrado
 
-Una imagen con sombras puede beneficiarse de CLAHE en luminancia para revelar regiones oscuras. El resultado se debe comparar con la imagen original y con una máscara de ruido; la apariencia más clara no prueba que una segmentación sea más correcta.
+El [programa Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/06_filtrado_convolucion/python/3_realce_intensidad.py) crea la escena reproducible, genera estas figuras y calcula rango P2–P98, desviación del parche plano, saturación y cambio medio de matiz. El [ejemplo C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/06_filtrado_convolucion/cpp/3_realce_intensidad.cpp) compara las mismas familias de operaciones e informa esas medidas; sus valores pueden diferir porque usa otro generador de ruido.
 
-> **Código/gráfica — TODO:** contrastar transformación lineal, igualación global y CLAHE sobre zonas con iluminación desigual; incluir histogramas y un caso donde se amplifica ruido.
+En la ejecución Python de referencia, el rango P2–P98 pasa de `115` niveles a `145` con CLAHE y `250` con el estiramiento lineal. La desviación del parche plano pasa de `4,58` a `11,23` con CLAHE, señal de que en esta escena también se hizo más visible el ruido. La ecualización BGR independiente cambia el matiz medio `42,8°` en el parche rojo, frente a `3,3°` al aplicar CLAHE sobre `L*`. Son resultados de este patrón sintético, no valores esperados para otras imágenes.
+
+Desde la raíz del repositorio principal:
+
+```bash
+OpenCV/.venv/bin/python OpenCV/06_filtrado_convolucion/python/3_realce_intensidad.py --output-dir OpenCV/assets/06_filtrado_convolucion
+cmake -S OpenCV/06_filtrado_convolucion/cpp -B /tmp/cv-3-3
+cmake --build /tmp/cv-3-3
+/tmp/cv-3-3/realce_intensidad
+```
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Estirar el mínimo y máximo sin revisar valores extremos | Comprobar percentiles y contar cuánto se recorta en ambos extremos. |
+| Ecualizar cada canal BGR/RGB por separado | Inspeccionar el matiz; probar una representación de luminosidad y validar los valores de salida. |
+| Tomar más contraste por más información | Revisar saturación, ruido y detalle recuperable, además del objetivo de la tarea. |
+| Tratar CLAHE como eliminación de sombras o ruido | Comparar por regiones y medir si las variaciones de zonas planas también aumentan. |
+| Interpretar una curva sobre valores codificados como una operación sobre luz | Identificar la codificación y distinguir valores de visualización de magnitudes radiométricas. |
+
+#### 💡 Resumen
+
+- Estiramiento y gamma aplican una curva por valor; la igualación global deriva su curva del histograma completo.
+- CLAHE adapta el realce a regiones y limita su contraste local, pero puede hacer visible el ruido.
+- El matching de histogramas acerca distribuciones globales a una referencia; no iguala por sí solo la escena.
+- Evalúa color, saturación, ruido y la tarea final: el realce redistribuye intensidades, no recupera detalle perdido.
 
 #### ⚠️ Errores frecuentes
 
@@ -263,15 +321,17 @@ Una imagen con sombras puede beneficiarse de CLAHE en luminancia para revelar re
 
 | Contenido | Relación |
 |---|---|
-| [Histogramas y LUT](Vision-2D-adquisicion-y-fundamentos#user-content-23-histogramas-y-tablas-de-consulta) | Fundamento de transformaciones globales de intensidad. |
-| [Segmentación por umbral](#41-umbralizacion-y-segmentacion-por-intensidad-o-color) | El realce puede modificar los umbrales útiles. |
+| [Histogramas y LUT](Vision-2D-adquisicion-y-fundamentos#user-content-23-histogramas-y-tablas-de-consulta) | Fundamento para interpretar distribuciones y aplicar transformaciones por valor. |
+| [Segmentación por umbral](#41-umbralizacion-y-segmentacion-por-intensidad-o-color) | El realce cambia niveles y puede cambiar qué píxeles quedan a cada lado del umbral. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Histogram Equalization](https://docs.opencv.org/4.x/d5/daf/tutorial_py_histogram_equalization.html) | Ecualización global y CLAHE. |
-| [OpenCV — LUT operations](https://docs.opencv.org/4.x/d2/de8/group__core__array.html) | Operaciones de matriz asociadas a transformaciones por valor. |
+| [OpenCV — Histograms: Histogram Equalization](https://docs.opencv.org/4.12.0/d5/daf/tutorial_py_histogram_equalization.html) | CDF, ecualización global y CLAHE por *tiles* con límite de contraste. |
+| [OpenCV — LUT operations](https://docs.opencv.org/4.x/d2/de8/group__core__array.html) | Aplicación de tablas de consulta a matrices. |
+| [scikit-image — Histogram matching](https://scikit-image.org/docs/stable/api/skimage.exposure.html#skimage.exposure.match_histograms) | Especificación de la CDF de una imagen respecto a una distribución de referencia. |
+| [Szeliski — Computer Vision: Algorithms and Applications](https://szeliski.org/Book/) | Formación radiométrica, respuesta de imagen y diferencia entre luz y valores codificados. |
 
 <a id="34-derivadas-gradientes-y-deteccion-de-bordes"></a>
 ### 3.4. Derivadas, gradientes y detección de bordes
