@@ -243,36 +243,56 @@ Los programas equivalentes en [Python](https://github.com/IvanCS-Chenfu/Vision-p
 <a id="14-captura-de-video-transporte-e-interfaces-de-camara"></a>
 ### 1.4. Captura de vídeo, transporte e interfaces de cámara
 
-Una cámara industrial no se define solo por su conector. Conviene distinguir **interfaz física/bus**, **estándar de transporte**, **capa de control o API** y **biblioteca de adquisición**. Por ejemplo, GenICam ofrece módulos de programación comunes para dispositivos compatibles; GigE Vision y USB3 Vision describen interfaces industriales que se apoyan en otras capas. Camera Link y CoaXPress tienen requisitos de adquisición distintos, como uso de frame grabber en ciertas configuraciones.
+Una cámara industrial no se define solo por su conector. En la ruta de adquisición conviene preguntar por separado qué medio conecta los dispositivos, qué reglas transportan los cuadros, qué controlador o SDK los recibe y qué API usa la aplicación. Algunas normas abarcan varias capas, así que la tabla sirve para distinguir funciones y no para imponer una pila universal.
 
-La selección se realiza desde necesidades medibles: resolución, frecuencia, latencia, longitud de cable, sincronización entre cámaras, alimentación, entorno, disponibilidad de controladores y soporte del SDK. EMVA 1288 sirve para entender cómo se declaran características de sensores/cámaras, no para garantizar por sí sola el rendimiento de una aplicación. Las versiones y prestaciones cambian; se consultan las especificaciones vigentes antes de comprar o diseñar.
+| Capa o función | Qué determina | Ejemplos y matices |
+|---|---|---|
+| Enlace físico y bus | Cableado, conectores, topología y límites eléctricos | USB 3.x, Ethernet y coaxial son tecnologías físicas/de comunicación; el nombre del conector no garantiza que dos cámaras compartan el mismo protocolo de visión. |
+| Interfaz/estándar de visión | Reglas de transferencia de imágenes y, según el estándar, control, disparo o señales | GigE Vision se apoya en Ethernet; USB3 Vision en USB; Camera Link y CoaXPress conectan cámaras con un host de adquisición, que puede ser un frame grabber. |
+| Control genérico | Cómo describir y configurar funciones de cámaras compatibles | GenICam reúne módulos como GenApi, GenTL y convenciones de nombres/formato; facilita interfaces comunes, pero no es el cable ni sustituye al transporte. |
+| Backend, driver o SDK | Cómo el sistema operativo o fabricante enumera y recibe cuadros | OpenCV puede usar backends del sistema; algunas cámaras industriales requieren el SDK del fabricante o un productor GenTL. |
+| API de la aplicación | Qué llamadas usa el programa para abrir y leer la fuente | `cv.VideoCapture` unifica varias fuentes compatibles; la API disponible no implica que todos los parámetros sean configurables en todos los dispositivos. |
 
-OpenCV `VideoCapture` puede abrir cámaras, archivos o streams por backends distintos. La disponibilidad de propiedades y la forma en que el dispositivo responde dependen del backend y el driver; el valor solicitado no prueba el valor realmente capturado. Para cámaras industriales, a menudo hace falta el SDK del fabricante o un transporte compatible.
+![Esquema de las capas entre el sensor de la cámara y la aplicación](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/01_fundamentos/4_Capas_Captura_Camara.svg)
 
-En una secuencia, la frecuencia nominal no basta para describir el tiempo de cada cuadro. Un sistema también puede acumular latencia, perder cuadros o entregar marcas temporales con una convención propia. Para comparar movimiento o sincronizar cámaras se deben registrar tiempos observados y comprobarlos con la aplicación concreta; «25 FPS» no garantiza intervalos perfectos de 40 ms.
+*El esquema muestra una ruta frecuente. Los estándares pueden cubrir más de una capa; GenICam es una familia de interfaces y convenciones para dispositivos compatibles, no un protocolo de transporte de píxeles.*
 
-**Resumen.** Para elegir una cámara, separar conectividad, transporte, control y adquisición; medir la aplicación y verificar parámetros observados.
+La elección se basa en necesidades medibles: resolución y formato, frecuencia de cuadros, latencia, longitud y flexibilidad del cableado, sincronización y disparo, alimentación, entorno, controladores y soporte del SDK. Hay que calcular el caudal de datos de la configuración real y verificar que lo sostengan la cámara, el enlace, el host y la aplicación. EMVA 1288 define métodos para caracterizar y presentar ciertas propiedades del sensor o la cámara; no certifica que un sistema completo cumpla la frecuencia o latencia de una aplicación. La Release 4 separa documentos para respuestas lineales y generales, por lo que también importa qué versión y modalidad declara una ficha.
+
+OpenCV `VideoCapture` puede abrir cámaras, archivos o streams mediante backends diferentes. El backend determina qué propiedades están disponibles y cómo se interpretan. Un `set()` que devuelve éxito o una frecuencia leída con `get()` no demuestra por sí solo el modo producido: se comprueban las dimensiones de los cuadros entregados y se miden tiempos en el sistema que ejecutará la aplicación. Para cámaras industriales, puede hacer falta el SDK del fabricante o un transporte compatible.
+
+Conviene distinguir tres medidas temporales. La **frecuencia configurada o declarada** es el valor solicitado o informado por la cámara/backend; el **intervalo de llegada al programa** se mide con el reloj del host cuando `read()` entrega cada cuadro; las **marcas temporales de adquisición** describen cuándo se expuso o disparó el sensor, si el dispositivo las proporciona. No son intercambiables: buffering, decodificación y planificación del sistema pueden separar la llegada del cuadro de su instante de captura. Para movimiento, disparos o sincronización entre cámaras se necesitan las marcas y señales pertinentes y una validación con el equipo concreto.
+
+**Resumen.** Separa conexión, transporte, driver/SDK y API; luego comprueba cuadros y tiempos observados en la configuración real.
 
 #### 🧪 Ejemplo integrado
 
-```cpp
-cv::VideoCapture cam(0);
-if (!cam.isOpened()) throw std::runtime_error("No se pudo abrir la cámara");
-cv::Mat frame;
-if (!cam.read(frame) || frame.empty()) throw std::runtime_error("Cuadro vacío");
+El [programa de captura y medición en Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/01_fundamentos/python/4_medicion_captura_video.py) acepta un índice de cámara o una ruta de vídeo. Para probar una cámara puede solicitar un modo y compara lo solicitado con las propiedades informadas y las dimensiones reales de los cuadros; también cuenta lecturas fallidas, calcula intervalos de entrega al proceso y puede guardar un CSV.
+
+Desde la raíz del repositorio, con el entorno Python preparado según [`OpenCV/README.md`](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/README.md):
+
+```bash
+# Cámara por defecto: solicita modo y registra una secuencia acotada
+OpenCV/.venv/bin/python OpenCV/01_fundamentos/python/4_medicion_captura_video.py \
+  0 --frames 300 --width 1280 --height 720 --fps 30 --csv captura.csv
+
+# Archivo: comprueba la lectura y las dimensiones; su ritmo no mide el de captura original
+OpenCV/.venv/bin/python OpenCV/01_fundamentos/python/4_medicion_captura_video.py \
+  muestra.mp4 --frames 300 --csv lectura.csv
 ```
 
-El ejemplo comprueba apertura y lectura, pero no valida sincronía, frecuencia ni formato. Esos datos se registran aparte y se contrastan con lo que entrega la cámara.
+Las solicitudes de ancho, alto y FPS son orientativas: se comparan con los cuadros obtenidos. Los tiempos se toman con un reloj monotónico del host alrededor de `read()`. En una cámara muestran la entrega al bucle de la aplicación, que puede incluir buffering; no sustituyen las marcas temporales del sensor ni prueban latencia extremo a extremo. En un archivo, el lector puede decodificar más rápido o más lento que la reproducción, así que el ritmo medido es de lectura/decodificación, no la frecuencia grabada. El CSV conserva el índice, el tiempo de llegada, el intervalo y las dimensiones para análisis posterior.
 
-> **Código — TODO:** medir resolución, frecuencia observada, tiempos entre cuadros y fallos de lectura en un backend indicado; servirá para diferenciar valores configurados de comportamiento real.
+En este entorno no hay una cámara física conectada. Por eso se valida el programa con un vídeo de prueba y no se presenta una gráfica de rendimiento como si fuera una medición de cámara; para una instalación real, el CSV permite generar esa figura con los datos observados.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Llamar «protocolo» a cualquier conector | Separar interfaz física, transporte, control y API. |
-| Suponer que `VideoCapture` configura todas las cámaras igual | Registrar backend, controlador y valores devueltos; consultar el SDK cuando corresponda. |
-| Usar cifras históricas de velocidad como comparación actual | Revisar la especificación y versión de cada estándar y sistema. |
+| Llamar «protocolo» a cualquier conector | Identificar la función de la conexión, el estándar de visión, el driver/SDK y la API. |
+| Interpretar que `set()` confirma el modo real | Inspeccionar las dimensiones de los cuadros y registrar el backend y sus valores informados. |
+| Llamar FPS de cámara al ritmo de lectura de un vídeo | Separar frecuencia declarada, entrega al programa y marca temporal de adquisición. |
+| Usar cifras históricas de velocidad como comparación actual | Revisar la versión de la especificación y medir el sistema completo. |
 
 #### 🔗 Contenido relacionado
 
@@ -285,10 +305,13 @@ El ejemplo comprueba apertura y lectura, pero no valida sincronía, frecuencia n
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [A3 — estándares de visión](https://www.automate.org/vision/vision-standards) | Estándares de interfaz publicados por A3 y sus especificaciones. |
-| [EMVA — GenICam](https://www.emva.org/standards-technology/genicam/introduction-new/) | API genérica y módulos que forman GenICam. |
-| [EMVA 1288](https://www.emva.org/standards-technology/emva-1288/) | Alcance del estándar de medición y presentación de especificaciones. |
-| [OpenCV — overview de Video I/O](https://docs.opencv.org/4.x/d0/da7/videoio_overview.html) | Backends de adquisición de vídeo disponibles en OpenCV. |
+| [A3 — estándares de visión](https://www.automate.org/vision/vision-standards/vision-standards) | Estándares de interfaz que mantiene A3 y sus especificaciones vigentes. |
+| [A3 — Camera Link](https://www.automate.org/vision/vision-standards/vision-standards-camera-link) | Alcance del estándar Camera Link y sus componentes compatibles. |
+| [A3 — USB3 Vision](https://www.automate.org/vision/vision-standards/usb3-vision-standard) | Relación entre USB 3.x, el estándar USB3 Vision y GenICam. |
+| [EMVA — GenICam](https://www.emva.org/standards-technology/genicam/introduction-new/) | Propósito de GenICam y módulos de API/control independientes de la tecnología de interfaz compatible. |
+| [JIIA — CoaXPress 2.1](https://jiia.org/wp/wp-content/themes/jiia/pdf/standard_dl/coaxpress/CXP-001-2021.pdf) | Relación dispositivo-host, transporte, control y señales de CoaXPress. |
+| [EMVA 1288 — Release 4 Linear](https://www.emva.org/wp-content/uploads/EMVA1288Linear_4.0Release.pdf) | Alcance de la modalidad lineal y presentación comparable de mediciones de sensores/cámaras. |
+| [OpenCV — overview de Video I/O](https://docs.opencv.org/4.x/d0/da7/videoio_overview.html) | Arquitectura por backends, diferencias en propiedades y uso de cámaras con SDK externo. |
 
 <a id="2-fundamentos-de-analisis-de-imagenes"></a>
 ## 2. Fundamentos de análisis de imágenes
