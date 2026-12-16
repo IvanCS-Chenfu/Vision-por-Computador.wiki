@@ -24,7 +24,7 @@ Esta hoja explica qué produce una cámara y qué operaciones básicas podemos a
 
   - [2.3. Histogramas y tablas de consulta](#user-content-23-histogramas-y-tablas-de-consulta)
 
-  - [2.4. Convolución, correlación y plantillas](#24-convolucion-correlacion-y-plantillas)
+  - [2.4. Convolución, correlación y plantillas](#user-content-24-convolucion-correlacion-y-plantillas)
 
   - [2.5. Frecuencia espacial y transformada de Fourier](#25-frecuencia-espacial-y-transformada-de-fourier)
 
@@ -329,7 +329,7 @@ flowchart LR
     click A "#21-canales-y-espacios-de-color" "Color"
     click B "#user-content-22-vecindades-conectividad-mascaras-y-regiones-de-interes" "Vecindades"
     click C "#user-content-23-histogramas-y-tablas-de-consulta" "Histogramas"
-    click D "#24-convolucion-correlacion-y-plantillas" "Kernels"
+    click D "#user-content-24-convolucion-correlacion-y-plantillas" "Kernels"
     click E "#25-frecuencia-espacial-y-transformada-de-fourier" "Fourier"
 ```
 
@@ -434,7 +434,7 @@ Si una ROI comienza en `(x0, y0)` y un punto dentro del recorte es `(u, v)`, su 
 
 #### Qué ocurre en el borde
 
-Una operación que consulta vecinos puede llegar al borde y encontrar posiciones fuera de la imagen. Hay que decidir cómo completar esos valores: con una constante, replicando el píxel del borde o reflejando muestras. La figura muestra la ventana 3 × 3 sobre el mismo píxel del borde superior con `BORDER_CONSTANT`, `BORDER_REPLICATE` y `BORDER_REFLECT_101`. El modo cambia los valores de entrada que recibe la operación; no existe una política intercambiable para todos los usos. Este detalle afecta sobre todo a los filtros locales del [subapartado 2.4](#24-convolucion-correlacion-y-plantillas).
+Una operación que consulta vecinos puede llegar al borde y encontrar posiciones fuera de la imagen. Hay que decidir cómo completar esos valores: con una constante, replicando el píxel del borde o reflejando muestras. La figura muestra la ventana 3 × 3 sobre el mismo píxel del borde superior con `BORDER_CONSTANT`, `BORDER_REPLICATE` y `BORDER_REFLECT_101`. El modo cambia los valores de entrada que recibe la operación; no existe una política intercambiable para todos los usos. Este detalle afecta sobre todo a los filtros locales del [subapartado 2.4](#user-content-24-convolucion-correlacion-y-plantillas).
 
 ![La vecindad 3 por 3 del píxel superior central cambia con la política de borde](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/2_Tratamiento_del_Borde.png)
 
@@ -470,7 +470,7 @@ Las figuras se guardan en `OpenCV/assets/05_color_histogramas/`. El programa com
 | [Canales y espacios de color](#21-canales-y-espacios-de-color) | Los umbrales sobre canales pueden producir máscaras que después se combinan o restringen con una ROI. |
 | [Componentes y contornos](Vision-2D-procesamiento-y-segmentacion#43-componentes-contornos-y-transformada-de-hough) | Usa conectividad y máscaras para extraer regiones. |
 | [Histogramas y LUT](#user-content-23-histogramas-y-tablas-de-consulta) | Una máscara selecciona los píxeles que contribuyen al histograma. |
-| [Convolución, correlación y plantillas](#24-convolucion-correlacion-y-plantillas) | Profundiza en operaciones locales y sus políticas de borde. |
+| [Convolución, correlación y plantillas](#user-content-24-convolucion-correlacion-y-plantillas) | Profundiza en operaciones locales y sus políticas de borde. |
 
 #### 📚 Fuentes
 
@@ -555,40 +555,105 @@ El programa comprueba que las dos imágenes comparadas tienen conteos idénticos
 <a id="24-convolucion-correlacion-y-plantillas"></a>
 ### 2.4. Convolución, correlación y plantillas
 
-Un kernel pequeño se desplaza sobre la imagen y combina el entorno de cada píxel con sus coeficientes. Convolución y correlación difieren en la inversión del kernel; para kernels simétricos, como ciertos suavizados, las respuestas coinciden. El resultado depende del tamaño, anclaje y tratamiento de los bordes.
+Este subapartado conecta dos operaciones que recorren ventanas locales. Un **filtro** combina los píxeles de la ventana con un kernel y produce una respuesta en cada posición. La **búsqueda de plantillas** compara un recorte conocido con las ventanas de otra imagen y produce un mapa de puntuaciones. El primero transforma la imagen; el segundo busca una aparición.
 
-La suma de los coeficientes ayuda a anticipar el efecto: un kernel de suavizado suele normalizarse para mantener el valor de una zona constante; un kernel de derivada suele sumar cero para responder a cambios y rechazar la componente constante. Algunos kernels separables pueden aplicarse como dos filtros 1D, y las reglas de borde siguen influyendo cerca del límite de la imagen.
+#### Kernel, respuesta y suma de coeficientes
 
-La correlación cruzada normalizada evalúa similitud local respecto a una plantilla con normalización de intensidad. Puede localizar un patrón casi rígido, pero no es invariante a escala, giro, perspectiva fuerte ni oclusión. Es distinta del matching de descriptores locales del apartado 6.
+Para cada posición del ancla, un filtro lineal calcula una suma ponderada de las muestras que caen bajo el kernel. El ancla indica qué posición del kernel queda alineada con el píxel de salida; en OpenCV se usa el centro por defecto. En los kernels impares del ejemplo, esto equivale a centrar la ventana en el píxel actual.
 
-**Resumen.** Los kernels calculan respuestas locales; el matching de plantilla busca una configuración conocida bajo cambios limitados.
+La suma de los coeficientes orienta la interpretación, siempre considerando también el ancla, el tipo de salida y el borde:
+
+| Kernel | Respuesta esperada en una zona constante |
+|---|---|
+| Suma 1, como un promedio normalizado | Conserva aproximadamente el nivel constante lejos del borde. |
+| Suma 0, como un Laplaciano | Da respuesta cero en una zona constante ideal y resalta variaciones locales. |
+
+Un kernel de suma cero puede producir valores positivos y negativos. Por eso el ejemplo calcula en coma flotante; guardar directamente en `uint8` puede recortar valores negativos y ocultar la polaridad de la respuesta. El signo también depende de la orientación y convención del kernel.
+
+#### Correlación y convolución
+
+En la **correlación**, la ventana y el kernel se multiplican siguiendo la orientación dada. En la **convolución**, el kernel se invierte horizontal y verticalmente antes de calcular la suma. En notación de matrices, la respuesta de correlación en una posición es `sum(ventana * K)`; la de convolución es `sum(ventana * flip(K))`.
+
+Si el kernel es simétrico respecto a ambos ejes, la inversión no lo altera y ambas respuestas coinciden. Si es asimétrico, pueden cambiar la magnitud, la orientación o el signo. La figura usa un kernel direccional de suma cero y una ventana pequeña; se obtiene `-4` con correlación y `+4` con convolución.
+
+La API `filter2D` se presenta como un filtro que “convoluciona”, pero su operación aplica el kernel sin invertirlo: matemáticamente calcula correlación. Para obtener la convolución se pasa el kernel invertido. La demostración se limita a kernels impares centrados, para mantener el ancla igual al invertirlos; con anclas no centradas también hay que reflejar la posición del ancla. [La documentación de OpenCV especifica esta convención](https://docs.opencv.org/4.x/d4/d86/group__imgproc__filter.html).
+
+![Una misma ventana y un kernel asimétrico dan respuestas opuestas; invertir el kernel no cambia un kernel simétrico](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/4_Kernel_Correlacion_Convolucion.png)
+
+#### Qué revelan kernels sencillos
+
+Un kernel de promedio con suma 1 suaviza variaciones pequeñas, pero también difumina contornos. El Laplaciano del ejemplo suma cero y responde a cambios en distintas direcciones. El kernel direccional compara lados opuestos de su ventana y por eso sus signos cambian al invertir la orientación del borde. Estas respuestas no identifican por sí solas objetos: muestran propiedades locales de intensidad.
+
+![Escena sintética y respuestas de suavizado, Laplaciano y kernel direccional](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/4_Respuestas_De_Kernels.png)
+
+Un kernel gaussiano 2D puede separarse en el producto de un vector vertical y uno horizontal. Aplicarlo en dos pasadas produce la misma respuesta que el kernel 2D, salvo el redondeo numérico. El programa comprueba esa equivalencia con el mismo borde y datos `float32`; no presenta una medición de tiempo como garantía de rendimiento, pues depende de la implementación y del equipo.
+
+#### El borde forma parte del cálculo
+
+En los píxeles próximos al marco, parte de la ventana cae fuera de la imagen. OpenCV necesita una regla de extrapolación: por ejemplo, completar con ceros (`BORDER_CONSTANT`), repetir el borde (`BORDER_REPLICATE`) o reflejar sin duplicar la muestra del extremo (`BORDER_REFLECT_101`). Estas reglas fabrican vecindades distintas y, por tanto, pueden cambiar la respuesta. La imagen compara la ventana 3 × 3 y el promedio de la esquina superior izquierda para los tres modos.
+
+![Ventanas extrapoladas en una esquina y respuesta de un kernel de promedio para tres políticas de borde](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/4_Tratamiento_De_Borde.png)
+
+El borde no es un detalle cosmético: puede añadir una discontinuidad, repetir estructuras o cambiar promedios cerca del marco. Al comparar dos implementaciones hay que mantener iguales el tipo numérico, el tamaño y ancla del kernel y la política de borde.
+
+#### Buscar una plantilla con correlación normalizada
+
+`matchTemplate` coloca la plantilla sobre todas las ventanas compatibles de la imagen y devuelve un mapa de respuesta. En los métodos de correlación, un máximo alto es una coincidencia más fuerte; en los métodos de diferencia (`TM_SQDIFF` y `TM_SQDIFF_NORMED`), interesa un mínimo. Hay que interpretar la respuesta según el método elegido.
+
+El ejemplo usa `TM_CCOEFF_NORMED`: resta la media de cada parche antes de normalizar la correlación. En la escena controlada conserva la ubicación frente a un cambio afín global de brillo sin recorte. No convierte el método en invariante universal a iluminación: sombras locales, saturación, cambios de contraste no uniformes, ruido u oclusiones pueden alterar la puntuación. Tampoco busca automáticamente a otras escalas o rotaciones. En la variante girada y escalada, el máximo cae y se desplaza a un distractor; el marco rojo señala el objetivo transformado y el verde el máximo encontrado.
+
+![Mapas TM_CCOEFF_NORMED para la plantilla original, un cambio global de brillo y una plantilla girada y escalada](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/4_Mapas_De_Correlacion_De_Plantilla.png)
+
+La correlación de plantilla supone que la apariencia local se mantiene suficientemente parecida. Si se esperan transformaciones geométricas más amplias, el [matching de descriptores locales](Vision-2D-geometria-y-caracteristicas#63-matching-y-criterios-de-correspondencia) ofrece otra representación y otros compromisos; tampoco es una solución sin límites.
+
+**Resumen.** El kernel determina qué combinación local se calcula; suma, simetría y tipo numérico ayudan a interpretar su respuesta; la política de borde cambia las muestras disponibles. El matching produce un mapa de similitud y puede localizar cambios de brillo global moderados con `TM_CCOEFF_NORMED`, pero un giro o escala pueden romper la coincidencia.
 
 #### 🧪 Ejemplo integrado
 
-Un kernel Laplaciano responde a cambios rápidos de intensidad; una plantilla rectangular puede localizar el mismo símbolo si apenas cambia su escala o rotación. Elegir entre ambos depende de la pregunta.
+El [programa Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/05_color_histogramas/python/4_convolucion_y_plantillas.py) genera cuatro figuras a partir de escenas y matrices sintéticas. Comprueba la respuesta con kernel simétrico/asimétrico, tres modos de borde, equivalencia entre un gaussiano 2D y su forma separable, y localización de una plantilla con cambio de brillo, giro y escala. El [ejemplo C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/05_color_histogramas/cpp/4_convolucion_y_plantillas.cpp) comprueba por separado la convolución/correlación manual frente a `filter2D`, la equivalencia del gaussiano separable y los resultados de `matchTemplate`.
 
-> **Diagrama/código — TODO:** visualizar el desplazamiento del kernel, el volteo que distingue convolución de correlación y el tratamiento del borde; comparar después una plantilla original, rotada y escalada para mostrar la sensibilidad de cada operación.
+Desde la raíz del repositorio, con el entorno del proyecto:
+
+```bash
+OpenCV/.venv/bin/python OpenCV/05_color_histogramas/python/4_convolucion_y_plantillas.py
+```
+
+Para compilar y ejecutar C++ en una carpeta temporal:
+
+```bash
+cmake -S OpenCV/05_color_histogramas/cpp -B /tmp/cv-2-4
+cmake --build /tmp/cv-2-4
+/tmp/cv-2-4/convolucion_y_plantillas
+```
+
+Las figuras se guardan en `OpenCV/assets/05_color_histogramas/`. Ambos programas usan únicamente escenas creadas por el propio código; no necesitan imágenes externas ni abren ventanas gráficas.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Confundir correlación con similitud geométrica general | Identificar qué cambios conserva el método y cuáles no. |
-| Ignorar el borde al aplicar kernel | Fijar y documentar el modo de borde. |
+| Creer que `filter2D` invierte el kernel por llamarse convolución | Verificar la convención; invierte el kernel explícitamente si se necesita la convolución matemática. |
+| Usar un kernel de suma cero y guardar la salida directamente como `uint8` | Mantener una salida con signo o visualizarla con una transformación que preserve cero y ambas polaridades. |
+| Comparar filtros con bordes o anclas distintos | Igualar y documentar `borderType`, tamaño y ancla antes de comparar resultados. |
+| Suponer que `TM_CCOEFF_NORMED` es invariante a cualquier iluminación | Distinguir el cambio global controlado de sombras, recorte, contraste local, oclusión y ruido. |
+| Interpretar el mapa de plantilla sin saber si se busca máximo o mínimo | Revisar el método de `matchTemplate`; los métodos SQDIFF se minimizan. |
+| Esperar que una plantilla única compense giro o escala | Probar las transformaciones esperadas o considerar características locales. |
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Ruido y filtrado espacial](Vision-2D-procesamiento-y-segmentacion#31-ruido-y-filtrado-espacial) | Usa kernels para suavizar o conservar detalle. |
-| [Matching de características](Vision-2D-geometria-y-caracteristicas#63-matching-y-criterios-de-correspondencia) | Compara descriptores y tolera cambios distintos a una plantilla rígida. |
+| [Vecindades, conectividad, máscaras y ROI](#user-content-22-vecindades-conectividad-mascaras-y-regiones-de-interes) | Define el entorno local y las reglas de borde que necesitan los filtros. |
+| [Ruido y filtrado espacial](Vision-2D-procesamiento-y-segmentacion#31-ruido-y-filtrado-espacial) | Aplica kernels para reducir ruido y estudia el compromiso con el detalle. |
+| [Matching de características](Vision-2D-geometria-y-caracteristicas#63-matching-y-criterios-de-correspondencia) | Contrasta búsqueda rígida de una plantilla con correspondencias basadas en descriptores. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — filtros lineales](https://docs.opencv.org/4.x/d4/d86/group__imgproc__filter.html) | Kernels, filtros lineales y opciones de filtrado. |
-| [OpenCV — template matching](https://docs.opencv.org/4.x/df/dfb/group__imgproc__object.html) | Métodos de comparación de plantillas disponibles. |
+| [OpenCV — Image Filtering](https://docs.opencv.org/4.x/d4/d86/group__imgproc__filter.html) | Definición de `filter2D`, ancla, profundidad de salida, extrapolación y aclaración de que aplica correlación sin invertir el kernel. |
+| [OpenCV — Object Detection / Template Matching](https://docs.opencv.org/4.x/df/dfb/group__imgproc__object.html) | Métodos de `matchTemplate`, fórmula de `TM_CCOEFF_NORMED` y puntuación que debe minimizarse en `TM_SQDIFF`. |
+| [OpenCV — Smoothing Images](https://docs.opencv.org/4.x/d4/d13/tutorial_py_filtering.html) | Ejemplo de filtros espaciales y kernel aplicado sobre vecindades. |
 
 <a id="25-frecuencia-espacial-y-transformada-de-fourier"></a>
 ### 2.5. Frecuencia espacial y transformada de Fourier

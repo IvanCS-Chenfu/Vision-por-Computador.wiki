@@ -82,7 +82,7 @@ Comparar un filtro mediana y uno gaussiano sobre una imagen limpia a la que se a
 
 | Contenido | Relación |
 |---|---|
-| [Convolución](Vision-2D-adquisicion-y-fundamentos#24-convolucion-correlacion-y-plantillas) | Explica la operación local de varios filtros. |
+| [Convolución](Vision-2D-adquisicion-y-fundamentos#user-content-24-convolucion-correlacion-y-plantillas) | Explica la operación local de varios filtros. |
 | [Gradientes y bordes](#34-derivadas-gradientes-y-deteccion-de-bordes) | El suavizado influye en la detección posterior. |
 
 #### 📚 Fuentes
