@@ -57,11 +57,23 @@ flowchart LR
 <a id="11-cadena-de-adquisicion-y-calidad-de-imagen"></a>
 ### 1.1. Cadena de adquisición y calidad de imagen
 
-Una imagen es el resultado de una cadena: la escena refleja o emite luz, la óptica la dirige al sensor, la electrónica produce señales y el sistema las convierte en datos. Cada etapa limita qué se puede inferir después. Un borde poco definido puede deberse a movimiento o desenfoque; una región ausente puede deberse a reflejos o exposición, no a que el objeto no exista.
+Una imagen es una **medición indirecta** de la escena. La forma simplificada de la cadena es:
 
-Para diagnosticar una entrada conviene separar **condiciones de escena** (iluminación, textura, movimiento), **captura** (enfoque, exposición, óptica, sensor) y **representación** (resolución, rango, compresión, formato). La misma escena puede producir imágenes diferentes si cambia cualquiera de esas condiciones. Más resolución no garantiza más detalle útil si el enfoque, el sensor o la señal limitan la información.
+1. Una fuente ilumina la escena; los materiales absorben, reflejan o transmiten parte de la energía, y algunos objetos también emiten luz.
+2. La óptica recoge una fracción de esa luz y la proyecta sobre el sensor. Enfoque, apertura, aberraciones y movimiento afectan a la imagen formada.
+3. Los fotodetectores convierten la luz recibida en carga eléctrica durante el tiempo de exposición. La respuesta depende del sensor, del espectro recibido y de la exposición.
+4. La lectura y la conversión electrónica producen valores digitales. Según la cámara, la salida puede conservar datos cercanos a la medición del sensor o incluir procesado como demosaicing, balance de blancos, corrección tonal, reducción de ruido y compresión.
+5. El programa recibe una matriz con dimensiones, canales, tipo numérico y rango determinados por el formato de salida; esa matriz es la entrada efectiva del algoritmo.
 
-El flujo de visión suele alternar percepción y decisión: adquirir, preprocesar, seleccionar regiones/rasgos, estimar y validar. No todas las aplicaciones necesitan todas las etapas ni existe un pipeline universal.
+La cadena concreta cambia entre dispositivos: por ejemplo, una cámara puede entregar datos RAW mientras otra aplica parte del procesado internamente. Por eso dos cámaras con igual resolución pueden producir entradas distintas. También conviene separar **condiciones de escena** (iluminación, materiales, textura y movimiento), **captura** (óptica, enfoque, exposición y sensor) y **representación** (muestreo, rango, canales y compresión). Más resolución no garantiza más detalle útil si el enfoque, el movimiento o la señal limitan la información.
+
+La formación de imagen se puede examinar desde tres aspectos relacionados. La **geometría** determina dónde se proyecta un punto; la **radiometría** describe la energía luminosa que llega al sensor; la **digitalización** convierte la señal en muestras espaciales y códigos numéricos. Cambiar cualquiera de ellos puede modificar los píxeles aunque el objeto sea el mismo. Estos aspectos se desarrollan en [iluminación, óptica y sensores](#12-iluminacion-optica-y-sensores), [digitalización y píxeles](#13-digitalizacion-pixeles-y-datos-de-imagen) y el [modelo de cámara](Vision-2D-geometria-y-caracteristicas#52-formacion-de-imagen-y-modelo-de-camara).
+
+La cámara resuelve el problema directo —escena, iluminación y cámara producen una imagen—; el algoritmo aborda el problema inverso e infiere propiedades de esa imagen. Esa inferencia requiere hipótesis sobre la escena o la señal, como continuidad, rigidez o constancia de apariencia, y puede admitir más de una explicación. Por ejemplo, una región oscura podría corresponder a un material oscuro, una sombra o una zona subexpuesta: los valores por sí solos no identifican cuál causa la produjo.
+
+Una sola imagen monocular tampoco determina por sí sola la profundidad de cada punto: un píxel representa una dirección de observación y varios puntos sobre el mismo rayo pueden proyectarse en la misma posición. La geometría del apartado [5.2](Vision-2D-geometria-y-caracteristicas#52-formacion-de-imagen-y-modelo-de-camara) y el estéreo del [apartado 8](Vision-2D-movimiento-y-estereo#8-geometria-multivista-estereo-y-profundidad) muestran qué información adicional permite acotar esa ambigüedad.
+
+Como mapa general, un sistema puede combinar adquisición, operaciones de bajo nivel (por píxel o vecindad), extracción de regiones o características, estimación geométrica e interpretación o decisión. Estas categorías describen tipos de trabajo, no una secuencia obligatoria: una aplicación puede omitir etapas o volver a una anterior para validar una hipótesis. No existe un pipeline universal.
 
 **Resumen.** La imagen es una medición condicionada por la captura; antes de culpar al algoritmo, hay que revisar de dónde vienen sus datos.
 
@@ -69,7 +81,9 @@ El flujo de visión suele alternar percepción y decisión: adquirir, preprocesa
 
 Si una cámara debe contar piezas oscuras sobre una cinta, primero se evalúa si la iluminación separa piezas y fondo, si el tiempo de exposición congela el movimiento y si la imagen conserva suficiente contraste. Después se elige un método de segmentación.
 
-> **Figura — TODO:** mostrar la misma pieza con luz frontal, lateral y reflejo especular; servirá para identificar qué errores provienen de la captura antes del procesamiento.
+![Cadena de adquisición: etapas, fuentes de variación y comprobaciones](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/01_fundamentos/1_Cadena_Adquisicion.svg)
+
+*En cada etapa puede originarse una variación. Las comprobaciones ayudan a distinguir problemas de escena, captura y representación.*
 
 #### ⚠️ Errores frecuentes
 
@@ -77,13 +91,17 @@ Si una cámara debe contar piezas oscuras sobre una cinta, primero se evalúa si
 |---|---|
 | Atribuir toda falla al algoritmo | Inspeccionar imagen original, iluminación, enfoque, exposición y codificación. |
 | Confundir resolución con calidad | Revisar contraste, nitidez, ruido, saturación y escala del detalle. |
+| Interpretar directamente un valor de píxel como propiedad del objeto | Considerar iluminación, óptica, sensor y procesado; una misma apariencia puede tener causas distintas. |
+| Suponer que todas las cámaras entregan datos sin procesar | Consultar el formato de salida y qué transformaciones aplica la cámara o su controlador. |
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
 | [Iluminación, óptica y sensores](#12-iluminacion-optica-y-sensores) | Desglosa las condiciones físicas de la cadena. |
+| [Digitalización, píxeles y datos](#13-digitalizacion-pixeles-y-datos-de-imagen) | Explica cómo la señal se convierte en muestras y valores que recibe el programa. |
 | [Adquisición de vídeo y estándares](#14-captura-de-video-transporte-e-interfaces-de-camara) | Lleva la captura desde el sensor al programa. |
+| [Formación de imagen y modelo de cámara](Vision-2D-geometria-y-caracteristicas#52-formacion-de-imagen-y-modelo-de-camara) | Formaliza la proyección geométrica y sus límites. |
 
 #### 📚 Fuentes
 
@@ -91,6 +109,7 @@ Si una cámara debe contar piezas oscuras sobre una cinta, primero se evalúa si
 |---|---|
 | [EMVA 1288](https://www.emva.org/standards-technology/emva-1288/) | Caracterización y presentación de especificaciones de sensores y cámaras. |
 | [A3 — guía de estándares](https://www.automate.org/vision/vision-standards) | Estándares que cubren componentes e integración de sistemas de visión. |
+| [Szeliski — Computer Vision: Algorithms and Applications](https://szeliski.org/Book/) | Formación de imágenes como proceso directo y visión como inferencia de propiedades a partir de medidas. |
 
 <a id="12-iluminacion-optica-y-sensores"></a>
 ### 1.2. Iluminación, óptica y sensores
@@ -100,6 +119,8 @@ La luz determina qué señal llega al sensor. En inspección visual se escoge la
 La exposición depende de la irradiancia que llega al sensor y del tiempo de integración; apertura, tiempo de obturación y ganancia afectan brillo, profundidad de campo, desenfoque de movimiento y ruido. En vídeo, una exposición larga puede mezclar posiciones de un objeto móvil dentro de un cuadro. Un rolling shutter lee líneas en instantes distintos y puede deformar objetos en movimiento; un global shutter expone simultáneamente el área útil del sensor.
 
 CCD y CMOS describen familias de sensores con arquitecturas diferentes. No conviene reducir su calidad a una regla «uno mejor que otro»: las especificaciones del modelo concreto y una medición comparable son más útiles. En sensores de color con mosaico, cada fotosito mide una respuesta espectral filtrada y el procesado reconstruye canales; por ello los valores RGB no son medidas perfectas de la reflectancia del objeto.
+
+La exposición también tiene un compromiso temporal y espacial: aumentar el tiempo de integración recoge más señal, pero puede mezclar posiciones de una escena móvil; cerrar la apertura puede aumentar la zona enfocada, pero reduce la luz recibida. El nivel digital puede saturarse en luces altas o quedar cerca del ruido en sombras. Conviene distinguir esos límites físicos de una transformación posterior aplicada por la cámara, como balance de blancos, demosaicing o reducción de ruido.
 
 **Resumen.** La iluminación y exposición forman la señal; un algoritmo no puede recuperar con certeza detalle que no se capturó.
 
@@ -130,11 +151,14 @@ Una grieta superficial brillante podría desaparecer con iluminación frontal po
 |---|---|
 | [EMVA 1288](https://www.emva.org/standards-technology/emva-1288/) | Medición comparable de características de cámara/sensor. |
 | [EMVA 1288, Release 4.0 Linear](https://www.emva.org/wp-content/uploads/EMVA1288Linear_4.0Release.pdf) | Sensibilidad, ruido, linealidad y configuración de medición para el modelo lineal. |
+| [Szeliski — Computer Vision: Algorithms and Applications](https://szeliski.org/Book/) | Formación óptica de imagen, exposición y relación entre escena, luz y sensor. |
 
 <a id="13-digitalizacion-pixeles-y-datos-de-imagen"></a>
 ### 1.3. Digitalización, píxeles y datos de imagen
 
 Un sensor produce una señal que se muestrea en posiciones espaciales y, en vídeo, en instantes. La **resolución espacial** cuenta muestras; la **cuantificación** asigna códigos discretos a amplitudes. Con (b) bits por canal existen (2^b) códigos posibles, pero el rango codificado no indica por sí solo cuánta información fiable contiene la imagen.
+
+Al muestrear una textura o un borde demasiado fino, distintos patrones de la escena pueden producir muestras parecidas: aparece aliasing. Por eso, al reducir una imagen se suele filtrar antes para atenuar frecuencias que la nueva rejilla ya no puede representar. Resolución espacial, frecuencia temporal y profundidad de bits describen límites diferentes; aumentar uno no compensa automáticamente a los otros.
 
 En una matriz, el primer índice suele ser fila y el segundo columna; muchos puntos geométricos se escriben como (x) (columna), (y) (fila). Una imagen puede contener un canal, varios canales o una representación especial; su tipo de dato limita rango y precisión. Además, el formato de archivo puede comprimir o transformar los datos. Es necesario comprobar lectura, dimensiones, tipo, rango y número de canales antes de operar.
 
@@ -154,6 +178,8 @@ El remuestreo al cambiar tamaño modifica la correspondencia píxel–escena. Si
 Al convertir una imagen de 16 bits a 8 bits, se reduce el número de valores representables. La escala usada para la conversión debe corresponder al rango útil; una conversión directa sin analizar valores puede saturar o comprimir el contraste.
 
 > **Código — TODO:** inspeccionar dimensiones, tipo y rango en Python/C++; comparar reescalado y conversión de profundidad, para que se vean sus efectos en coordenadas y niveles.
+>
+> **Diagrama — TODO:** mostrar una señal continua, sus muestras espaciales y niveles cuantificados; incluir una textura que produzca aliasing al reducir resolución para distinguir pérdida por muestreo de pérdida por cuantificación.
 
 #### ⚠️ Errores frecuentes
 
@@ -176,6 +202,7 @@ Al convertir una imagen de 16 bits a 8 bits, se reduce el número de valores rep
 |---|---|
 | [OpenCV — lectura y escritura de imágenes](https://docs.opencv.org/4.x/d4/da8/group__imgcodecs.html) | API de codecs y operaciones de entrada/salida de imágenes. |
 | [OpenCV — transformaciones geométricas](https://docs.opencv.org/4.x/da/d6e/tutorial_py_geometric_transformations.html) | Reescalado, traslación, rotación y transformaciones de imagen. |
+| [Szeliski — Computer Vision: Algorithms and Applications](https://szeliski.org/Book/) | Muestreo de imágenes, resolución y aliasing. |
 
 <a id="14-captura-de-video-transporte-e-interfaces-de-camara"></a>
 ### 1.4. Captura de vídeo, transporte e interfaces de cámara
@@ -185,6 +212,8 @@ Una cámara industrial no se define solo por su conector. Conviene distinguir **
 La selección se realiza desde necesidades medibles: resolución, frecuencia, latencia, longitud de cable, sincronización entre cámaras, alimentación, entorno, disponibilidad de controladores y soporte del SDK. EMVA 1288 sirve para entender cómo se declaran características de sensores/cámaras, no para garantizar por sí sola el rendimiento de una aplicación. Las versiones y prestaciones cambian; se consultan las especificaciones vigentes antes de comprar o diseñar.
 
 OpenCV `VideoCapture` puede abrir cámaras, archivos o streams por backends distintos. La disponibilidad de propiedades y la forma en que el dispositivo responde dependen del backend y el driver; el valor solicitado no prueba el valor realmente capturado. Para cámaras industriales, a menudo hace falta el SDK del fabricante o un transporte compatible.
+
+En una secuencia, la frecuencia nominal no basta para describir el tiempo de cada cuadro. Un sistema también puede acumular latencia, perder cuadros o entregar marcas temporales con una convención propia. Para comparar movimiento o sincronizar cámaras se deben registrar tiempos observados y comprobarlos con la aplicación concreta; «25 FPS» no garantiza intervalos perfectos de 40 ms.
 
 **Resumen.** Para elegir una cámara, separar conectividad, transporte, control y adquisición; medir la aplicación y verificar parámetros observados.
 
@@ -259,6 +288,8 @@ RGB representa intensidades de canales rojo, verde y azul bajo una convención d
 
 Una conversión de espacio no crea información nueva. Puede cuantificar o recortar valores, y los nombres de canales/rangos dependen de la API. Antes de umbralizar, conviene probar una gama de escenas representativas y observar sombras, reflejos, balance de blancos y exposición.
 
+El matiz de HSV es circular: los rojos pueden quedar a ambos lados del rango numérico, por lo que un umbral de rojo puede necesitar dos intervalos. Cuando la saturación es muy baja, el matiz aporta poca información y se vuelve inestable. El espacio de color organiza valores de manera conveniente; no elimina por sí mismo los efectos de iluminación ni convierte la cámara en un colorímetro.
+
 ```python
 hsv = cv2.cvtColor(imagen, cv2.COLOR_BGR2HSV)
 ```
@@ -298,7 +329,7 @@ Para encontrar una pieza roja bajo iluminación fija, se puede construir una má
 
 En una rejilla, dos píxeles pueden considerarse vecinos por lado (4-conectividad) o por lado y diagonal (8-conectividad). La decisión cambia si dos regiones diagonales se consideran un componente. En imágenes binarias también importa definir qué valor es objeto y cuál es fondo; las operaciones lógicas permiten combinar máscaras y restringir cálculos.
 
-Una región de interés (ROI) limita procesamiento o medición a una parte de la imagen. Recortar no cambia el objeto, pero cambia el origen del sistema local de coordenadas. Las coordenadas de OpenCV se suelen expresar como (x,y) = (columna,fila), mientras que una matriz se indexa [fila,columna].
+Una región de interés (ROI) limita procesamiento o medición a una parte de la imagen. Recortar no cambia el objeto, pero cambia el origen del sistema local de coordenadas. Las coordenadas de OpenCV se suelen expresar como (x,y) = (columna,fila), mientras que una matriz se indexa [fila,columna]. En operaciones locales que alcanzan el borde también hay que decidir cómo completar las muestras ausentes: rellenar con cero, repetir o reflejar valores cambia la respuesta y puede crear bordes artificiales.
 
 **Resumen.** Vecindad, conectividad y origen de coordenadas son convenciones que cambian el resultado y deben escribirse de forma explícita.
 
@@ -328,13 +359,14 @@ Una máscara circular puede excluir el borde de una lente al calcular un histogr
 | Fuente | Concepto respaldado |
 |---|---|
 | [OpenCV — Image Processing](https://docs.opencv.org/4.x/d7/da8/tutorial_table_of_content_imgproc.html) | Operaciones sobre imágenes, máscaras y transformaciones en `imgproc`. |
+| [OpenCV — Filter operations](https://docs.opencv.org/4.x/d4/d86/group__imgproc__filter.html) | Tratamiento de bordes disponible para filtros espaciales. |
 
 <a id="23-histogramas-y-tablas-de-consulta"></a>
 ### 2.3. Histogramas y tablas de consulta
 
 Un histograma cuenta cuántos píxeles caen en intervalos de intensidad o color. Resume distribución, pero pierde la posición espacial: dos imágenes distintas pueden compartir el mismo histograma. Una ROI o máscara permite estudiar una zona en vez de toda la imagen.
 
-Una tabla de consulta (LUT) asigna una salida a cada valor de entrada; sirve para transformaciones puntuales, como invertir intensidades o aplicar una curva de contraste. La igualación de histograma transforma intensidades usando la distribución acumulada, pero una distribución más extendida no siempre mejora la percepción ni la medición.
+Una tabla de consulta (LUT) asigna una salida a cada valor de entrada; sirve para transformaciones puntuales, como invertir intensidades o aplicar una curva de contraste. La igualación de histograma transforma intensidades usando la distribución acumulada, pero una distribución más extendida no siempre mejora la percepción ni la medición. Un histograma concentrado en valores bajos puede describir una escena nocturna correctamente expuesta o una imagen subexpuesta; para diagnosticar conviene mirar saturación, contexto y zonas de interés, no solo el histograma global.
 
 **Resumen.** El histograma describe distribución, no estructura; las LUT transforman valores sin considerar vecindades.
 
@@ -342,7 +374,7 @@ Una tabla de consulta (LUT) asigna una salida a cada valor de entrada; sirve par
 
 Si una imagen subexpuesta tiene casi todos los píxeles en valores oscuros, su histograma lo revela. Una LUT puede ampliar esa región, pero también amplificar ruido y saturar las sombras.
 
-> **Código/gráfica — TODO:** comparar histograma global y por ROI, antes/después de una LUT y de igualación; mostrará cuándo el resumen global oculta diferencias locales.
+> **Código/gráfica — TODO:** comparar histogramas globales y por ROI, aplicar una LUT y mostrar dos imágenes con histograma igual pero disposición espacial distinta; enseñará qué resume el histograma y qué información pierde.
 
 #### ⚠️ Errores frecuentes
 
@@ -370,6 +402,8 @@ Si una imagen subexpuesta tiene casi todos los píxeles en valores oscuros, su h
 
 Un kernel pequeño se desplaza sobre la imagen y combina el entorno de cada píxel con sus coeficientes. Convolución y correlación difieren en la inversión del kernel; para kernels simétricos, como ciertos suavizados, las respuestas coinciden. El resultado depende del tamaño, anclaje y tratamiento de los bordes.
 
+La suma de los coeficientes ayuda a anticipar el efecto: un kernel de suavizado suele normalizarse para mantener el valor de una zona constante; un kernel de derivada suele sumar cero para responder a cambios y rechazar la componente constante. Algunos kernels separables pueden aplicarse como dos filtros 1D, y las reglas de borde siguen influyendo cerca del límite de la imagen.
+
 La correlación cruzada normalizada evalúa similitud local respecto a una plantilla con normalización de intensidad. Puede localizar un patrón casi rígido, pero no es invariante a escala, giro, perspectiva fuerte ni oclusión. Es distinta del matching de descriptores locales del apartado 6.
 
 **Resumen.** Los kernels calculan respuestas locales; el matching de plantilla busca una configuración conocida bajo cambios limitados.
@@ -378,7 +412,7 @@ La correlación cruzada normalizada evalúa similitud local respecto a una plant
 
 Un kernel Laplaciano responde a cambios rápidos de intensidad; una plantilla rectangular puede localizar el mismo símbolo si apenas cambia su escala o rotación. Elegir entre ambos depende de la pregunta.
 
-> **Diagrama/código — TODO:** visualizar desplazamiento del kernel y comparar correlación de plantilla en la imagen original, rotada y escalada.
+> **Diagrama/código — TODO:** visualizar el desplazamiento del kernel, el volteo que distingue convolución de correlación y el tratamiento del borde; comparar después una plantilla original, rotada y escalada para mostrar la sensibilidad de cada operación.
 
 #### ⚠️ Errores frecuentes
 
@@ -406,7 +440,7 @@ Un kernel Laplaciano responde a cambios rápidos de intensidad; una plantilla re
 
 La frecuencia espacial describe cuán rápido cambia la intensidad con la posición. Grandes áreas uniformes concentran energía en bajas frecuencias; alternancias estrechas contribuyen a frecuencias más altas. La transformada discreta de Fourier representa la imagen como combinación de componentes periódicas; la FFT es un algoritmo eficiente para calcularla.
 
-Filtrar en frecuencia consiste en modificar componentes del espectro y regresar al dominio espacial. Un paso bajo reduce variaciones rápidas y puede suavizar bordes; un paso alto destaca cambios pero también ruido. Los filtros abruptos pueden generar ringing, por lo que se comparan máscaras graduales y tratamientos de borde.
+Filtrar en frecuencia consiste en modificar componentes del espectro y regresar al dominio espacial. Un paso bajo reduce variaciones rápidas y puede suavizar bordes; un paso alto destaca cambios pero también ruido. En una imagen 2D, la ubicación de una componente del espectro indica también su orientación; el centrado del espectro solo cambia cómo se visualizan las frecuencias, no la imagen representada. Los filtros abruptos pueden generar ringing, por lo que se comparan máscaras graduales y tratamientos de borde.
 
 **Resumen.** El espectro ayuda a identificar periodicidad y diseñar filtros, pero no dice por sí solo qué componente corresponde a un objeto.
 
