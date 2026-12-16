@@ -41,7 +41,7 @@ Este tema desarrolla métodos clásicos. El entrenamiento de redes y la detecci�
 
   - [2.4. Convolución, correlación y plantillas](Vision-2D-adquisicion-y-fundamentos#user-content-24-convolucion-correlacion-y-plantillas)
 
-  - [2.5. Frecuencia espacial y transformada de Fourier](Vision-2D-adquisicion-y-fundamentos#25-frecuencia-espacial-y-transformada-de-fourier)
+  - [2.5. Frecuencia espacial y transformada de Fourier](Vision-2D-adquisicion-y-fundamentos#user-content-25-frecuencia-espacial-y-transformada-de-fourier)
 
 - [3. Filtrado, mejora y bordes](Vision-2D-procesamiento-y-segmentacion#3-filtrado-mejora-y-bordes)
 

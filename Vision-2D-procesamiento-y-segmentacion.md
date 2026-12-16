@@ -118,7 +118,7 @@ Franjas periódicas uniformes producen picos o bandas en el espectro. Un filtro 
 
 | Contenido | Relación |
 |---|---|
-| [Frecuencia espacial y Fourier](Vision-2D-adquisicion-y-fundamentos#25-frecuencia-espacial-y-transformada-de-fourier) | Explica cómo obtener e interpretar el espectro. |
+| [Frecuencia espacial y Fourier](Vision-2D-adquisicion-y-fundamentos#user-content-25-frecuencia-espacial-y-transformada-de-fourier) | Explica cómo obtener e interpretar el espectro. |
 | [Ruido y filtrado espacial](#31-ruido-y-filtrado-espacial) | Ofrece alternativas cuando el ruido es local y no periódico. |
 
 #### 📚 Fuentes

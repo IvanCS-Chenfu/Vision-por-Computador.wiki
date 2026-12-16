@@ -26,7 +26,7 @@ Esta hoja explica qué produce una cámara y qué operaciones básicas podemos a
 
   - [2.4. Convolución, correlación y plantillas](#user-content-24-convolucion-correlacion-y-plantillas)
 
-  - [2.5. Frecuencia espacial y transformada de Fourier](#25-frecuencia-espacial-y-transformada-de-fourier)
+  - [2.5. Frecuencia espacial y transformada de Fourier](#user-content-25-frecuencia-espacial-y-transformada-de-fourier)
 
 <a id="1-adquisicion-digitalizacion-y-representacion"></a>
 ## 1. Adquisición, digitalización y representación
@@ -330,7 +330,7 @@ flowchart LR
     click B "#user-content-22-vecindades-conectividad-mascaras-y-regiones-de-interes" "Vecindades"
     click C "#user-content-23-histogramas-y-tablas-de-consulta" "Histogramas"
     click D "#user-content-24-convolucion-correlacion-y-plantillas" "Kernels"
-    click E "#25-frecuencia-espacial-y-transformada-de-fourier" "Fourier"
+    click E "#user-content-25-frecuencia-espacial-y-transformada-de-fourier" "Fourier"
 ```
 
 ### 📚 Fuentes del apartado
@@ -658,37 +658,90 @@ Las figuras se guardan en `OpenCV/assets/05_color_histogramas/`. Ambos programas
 <a id="25-frecuencia-espacial-y-transformada-de-fourier"></a>
 ### 2.5. Frecuencia espacial y transformada de Fourier
 
-La frecuencia espacial describe cuán rápido cambia la intensidad con la posición. Grandes áreas uniformes concentran energía en bajas frecuencias; alternancias estrechas contribuyen a frecuencias más altas. La transformada discreta de Fourier representa la imagen como combinación de componentes periódicas; la FFT es un algoritmo eficiente para calcularla.
+La **frecuencia espacial** describe cómo cambia la intensidad según la posición. Una superficie que varía lentamente aporta sobre todo bajas frecuencias; franjas estrechas que alternan claro y oscuro aportan frecuencias más altas. Los contornos también contienen cambios rápidos, así que las altas frecuencias no equivalen automáticamente a ruido.
 
-Filtrar en frecuencia consiste en modificar componentes del espectro y regresar al dominio espacial. Un paso bajo reduce variaciones rápidas y puede suavizar bordes; un paso alto destaca cambios pero también ruido. En una imagen 2D, la ubicación de una componente del espectro indica también su orientación; el centrado del espectro solo cambia cómo se visualizan las frecuencias, no la imagen representada. Los filtros abruptos pueden generar ringing, por lo que se comparan máscaras graduales y tratamientos de borde.
+La **transformada discreta de Fourier (DFT)** expresa una imagen muestreada como suma de patrones sinusoidales de distintas frecuencias y orientaciones. La **FFT** (*Fast Fourier Transform*) es una familia de algoritmos para calcular esa transformada con eficiencia; no es una transformada diferente. En OpenCV se aplica normalmente a una matriz de punto flotante mediante `dft`, que representa cada coeficiente complejo con sus partes real e imaginaria. La transformada inversa recupera la señal si se conservan ambos componentes y se aplican los factores de escala correctos.
 
-**Resumen.** El espectro ayuda a identificar periodicidad y diseñar filtros, pero no dice por sí solo qué componente corresponde a un objeto.
+#### Leer el espectro
+
+Cada punto del espectro corresponde a una frecuencia horizontal y vertical. El centro representa la componente constante o **DC**; al alejarse del centro aumenta la frecuencia. Dos picos simétricos suelen representar las dos componentes conjugadas de una sinusoide real. El vector desde el centro hasta el pico señala la dirección de variación, que es perpendicular a las franjas; su longitud indica la frecuencia. Por ello, franjas más juntas producen picos más alejados del centro.
+
+Los coeficientes son complejos. Su **magnitud** indica cuánto contribuye una frecuencia y su **fase** conserva el desplazamiento de sus ciclos; ambas participan en la reconstrucción. Para mostrar magnitudes se suele usar `log(1 + |F|)`, porque el componente DC puede ser mucho mayor que el resto. La fase puede visualizarse mediante el ángulo complejo. `fftshift` mueve las frecuencias bajas al centro para facilitar la lectura; es solo una reorganización para visualizar o diseñar una máscara y hay que deshacerla antes de la inversa.
+
+![Patrones de baja y alta frecuencia con sus pares de picos en espectros centrados](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/5_Patrones_y_espectros.png)
+
+*Las imágenes superiores cambian en orientación y frecuencia. Los círculos marcan los pares de picos esperados en bins de la DFT centrada; desplazarse más desde el centro corresponde a más ciclos por imagen.*
+
+![Imagen sintética, magnitud logarítmica, fase y reconstrucción por transformada inversa](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/5_Magnitud_y_fase.png)
+
+*La reconstrucción conserva magnitud y fase: en este ejemplo el error absoluto máximo tras DFT/IDFT es menor que `3.1 × 10⁻⁵` niveles de intensidad.*
+
+#### Filtrar en frecuencia
+
+Una máscara multiplica los coeficientes de cada frecuencia. Un **paso bajo** conserva las bajas frecuencias y atenúa las altas; puede suavizar ruido fino, pero también redondea bordes. Un **paso alto** atenúa la iluminación lentamente variable y destaca transiciones, pero amplifica ruido y textura. Un **rechazo de banda** elimina una franja de frecuencias, y un **notch** suprime vecindades de picos concretos. Para una imagen real, la máscara debe tratar de forma simétrica los pares conjugados.
+
+El ejemplo añade a una escena sintética una interferencia sinusoidal. En el espectro aparece un par de picos localizados; un notch gaussiano simétrico atenúa ese patrón. En esta escena el RMSE respecto a la entrada limpia baja de `19.05` a `1.25` niveles; un suavizado gaussiano espacial deja más interferencia y detalle borroso (RMSE `16.57`). Son mediciones de este ejemplo controlado, no una garantía de que un notch sea mejor para cualquier ruido.
+
+![Escena limpia, ruido periódico, espectro, máscara notch y comparaciones de resultados](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/5_Ruido_periodico_y_notch.png)
+
+*El residuo muestra la diferencia absoluta frente a la escena limpia. Si el ruido comparte frecuencias con detalles reales, eliminarlos también puede borrar estructura útil.*
+
+#### Bordes, periodicidad y artefactos
+
+La DFT trata la matriz como un periodo que se repite en ambas direcciones. Si los bordes opuestos no coinciden, esa repetición introduce una discontinuidad y distribuye energía entre bins (fuga espectral). El filtrado circular también puede mezclar información de lados opuestos; para aproximar una convolución lineal se suele rellenar con ceros hasta el tamaño adecuado y tratar por separado el borde de la imagen.
+
+Una máscara rectangular ideal corta frecuencias de forma brusca. Su respuesta espacial tiene oscilaciones que pueden aparecer como halos o **ringing** cerca de un borde. Una transición gaussiana atenúa esas oscilaciones, a cambio de una selección de frecuencias menos abrupta. El ejemplo mide una sobreoscilación de unos `12.30` niveles con el paso bajo ideal y prácticamente cero con el gaussiano para este borde sintético.
+
+![Comparación de un filtro paso bajo ideal y gaussiano sobre una arista](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/05_color_histogramas/5_Bordes_y_ringing.png)
+
+#### Resumen
+
+- La distancia al centro del espectro representa frecuencia; la dirección representa orientación de variación.
+- Magnitud y fase son necesarias para describir completamente la transformada y reconstruir la imagen.
+- Las máscaras permiten filtrar patrones globales, pero las suposiciones de periodicidad y los bordes importan.
+- Hay que revisar la imagen filtrada: supresión de ruido, pérdida de detalle y ringing dependen de la máscara.
 
 #### 🧪 Ejemplo integrado
 
-Una interferencia de franjas repetidas aparece como picos en el espectro. Suprimir una banda estrecha alrededor de esos picos puede reducirla; si las franjas se solapan con detalle real, el filtro también lo elimina.
+El programa genera gratings con frecuencias conocidas, verifica la localización simétrica de sus picos, reconstruye una escena por DFT/IDFT, elimina una interferencia periódica con un notch y compara máscaras de paso bajo. El script Python produce las cuatro figuras anteriores; el ejemplo C++17 ejecuta comprobaciones equivalentes e informa sus métricas.
 
-> **Gráfica/código — TODO:** generar patrón y ruido periódico, visualizar espectro centrado y comparar supresión de banda con un filtro espacial.
+Desde la carpeta `OpenCV` del repositorio:
+
+```bash
+.venv/bin/python OpenCV/05_color_histogramas/python/5_transformada_fourier.py --output-dir OpenCV/assets/05_color_histogramas
+cmake -S OpenCV/05_color_histogramas/cpp -B /tmp/cv-2-5
+cmake --build /tmp/cv-2-5
+/tmp/cv-2-5/transformada_fourier
+```
+
+El código y los detalles para reproducir los resultados están en el [README de ejemplos de OpenCV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/05_color_histogramas/README.md). El C++ usa las bibliotecas de desarrollo de OpenCV instaladas en el sistema; no forma parte del entorno virtual Python.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Interpretar una frecuencia como una clase semántica | Tratarla como patrón de variación, no como identidad del objeto. |
-| Aplicar máscara ideal sin revisar artefactos | Examinar bordes, ringing y pérdida de estructura. |
+| Leer la dirección del pico como orientación de las franjas | El pico apunta hacia la dirección en que varía la señal, perpendicular a las franjas. |
+| Mostrar magnitud lineal sin escala logarítmica | Comprimir el rango solo para visualizar; conservar los coeficientes originales al filtrar o reconstruir. |
+| Descartar la fase al invertir la DFT | Mantener las dos componentes complejas y aplicar la inversa con escala. |
+| Filtrar con una máscara no simétrica | Mantener simetría conjugada si se espera una salida real. |
+| Interpretar el espectro como semántica del objeto | La frecuencia describe variación, no la identidad de lo que aparece. |
+| Aplicar una máscara ideal sin revisar artefactos | Examinar ringing, bordes y pérdida de estructura; considerar una transición gradual. |
+| Olvidar que la DFT supone repetición periódica | Revisar discontinuidades de borde y usar padding cuando se requiere aproximar convolución lineal. |
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
+| [Convolución, correlación y plantillas](#user-content-24-convolucion-correlacion-y-plantillas) | Relaciona el filtrado espacial con el teorema de convolución y el dominio frecuencial. |
 | [Filtrado frecuencial](Vision-2D-procesamiento-y-segmentacion#32-filtrado-en-el-dominio-frecuencial) | Aplica máscaras espectrales a degradaciones concretas. |
-| [Detección de bordes](Vision-2D-procesamiento-y-segmentacion#34-derivadas-gradientes-y-deteccion-de-bordes) | Responde a variaciones locales de intensidad. |
+| [Derivadas, gradientes y detección de bordes](Vision-2D-procesamiento-y-segmentacion#34-derivadas-gradientes-y-deteccion-de-bordes) | Responde a variaciones locales y compara el énfasis espacial con las altas frecuencias. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Fourier Transform](https://docs.opencv.org/4.x/de/dbc/tutorial_py_fourier_transform.html) | Cálculo y visualización de la transformada de Fourier en OpenCV. |
+| [OpenCV — Fourier Transform](https://docs.opencv.org/4.x/de/dbc/tutorial_py_fourier_transform.html) | DFT 2D, magnitud logarítmica, centrado de frecuencias y artefactos de máscaras ideales. |
+| [OpenCV — operaciones de arrays: `dft` e `idft`](https://docs.opencv.org/4.x/d2/de8/group__core__array.html) | Tipos de entrada, salida compleja, inversa y opciones de escala en las funciones de OpenCV. |
 
 ---
 
