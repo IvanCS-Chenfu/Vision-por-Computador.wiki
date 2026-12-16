@@ -35,7 +35,7 @@ Este tema desarrolla métodos clásicos. El entrenamiento de redes y la detecci�
 
   - [2.1. Canales y espacios de color](Vision-2D-adquisicion-y-fundamentos#21-canales-y-espacios-de-color)
 
-  - [2.2. Vecindades, conectividad, máscaras y regiones de interés](Vision-2D-adquisicion-y-fundamentos#22-vecindades-conectividad-mascaras-y-regiones-de-interes)
+  - [2.2. Vecindades, conectividad, máscaras y regiones de interés](Vision-2D-adquisicion-y-fundamentos#22-vecindades-conectividad-máscaras-y-regiones-de-interés)
 
   - [2.3. Histogramas y tablas de consulta](Vision-2D-adquisicion-y-fundamentos#23-histogramas-y-tablas-de-consulta)
 

@@ -20,7 +20,7 @@ Esta hoja explica qué produce una cámara y qué operaciones básicas podemos a
 
   - [2.1. Canales y espacios de color](#21-canales-y-espacios-de-color)
 
-  - [2.2. Vecindades, conectividad, máscaras y regiones de interés](#22-vecindades-conectividad-mascaras-y-regiones-de-interes)
+  - [2.2. Vecindades, conectividad, máscaras y regiones de interés](#22-vecindades-conectividad-máscaras-y-regiones-de-interés)
 
   - [2.3. Histogramas y tablas de consulta](#23-histogramas-y-tablas-de-consulta)
 
@@ -327,7 +327,7 @@ flowchart LR
     B --> D["2.4 Convolución y correlación"]
     D --> E["2.5 Frecuencia de imagen"]
     click A "#21-canales-y-espacios-de-color" "Color"
-    click B "#22-vecindades-conectividad-mascaras-y-regiones-de-interes" "Vecindades"
+    click B "#22-vecindades-conectividad-máscaras-y-regiones-de-interés" "Vecindades"
     click C "#23-histogramas-y-tablas-de-consulta" "Histogramas"
     click D "#24-convolucion-correlacion-y-plantillas" "Kernels"
     click E "#25-frecuencia-espacial-y-transformada-de-fourier" "Fourier"
@@ -405,7 +405,6 @@ OpenCV/.venv/bin/python OpenCV/05_color_histogramas/python/1_comparar_espacios_c
 | [OpenCV — Color conversions](https://docs.opencv.org/4.x/de/d25/imgproc_color_conversions.html) | Escalas de HSV, conversión RGB–gris y codificación de Lab. |
 | [OpenCV — Changing Colorspaces](https://docs.opencv.org/4.x/df/d9d/tutorial_py_colorspaces.html) | Convención BGR, rangos de HSV, conversiones y umbralización con `inRange`. |
 
-<a id="22-vecindades-conectividad-mascaras-y-regiones-de-interes"></a>
 ### 2.2. Vecindades, conectividad, máscaras y regiones de interés
 
 Este subapartado responde a dos preguntas prácticas: ¿qué píxeles cuentan como parte de la misma región y sobre qué parte de la imagen debe operar un cálculo? Las respuestas dependen de la vecindad elegida, de cómo se combinan las máscaras y de si una ROI se recorta o se conserva como máscara sobre la imagen completa.
