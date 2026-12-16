@@ -58,39 +58,102 @@ flowchart LR
 <a id="31-ruido-y-filtrado-espacial"></a>
 ### 3.1. Ruido y filtrado espacial
 
-El ruido es una variación no deseada de la medición. Los modelos gaussiano e impulsivo ayudan a comparar métodos, aunque el ruido real puede depender del sensor, exposición, temperatura, compresión y procesado interno. El filtro de media o gaussiano suaviza variaciones; mediana suele tolerar mejor valores impulsivos; bilateral busca suavizar manteniendo cambios de intensidad, a cambio de más cálculo y parámetros.
+El **ruido** es variación no deseada presente en una medición. Puede proceder del sensor y su temperatura, de la exposición, de la transmisión o de etapas de procesado. No hay un único modelo que describa todas esas causas; aquí se usan degradaciones sintéticas controladas para observar qué filtros responden mejor a ciertos patrones.
 
-El tamaño del kernel determina la escala de la operación. Al aumentar una ventana se puede reducir más ruido, pero se desdibujan detalles y bordes. El promediado de varias imágenes reduce ruido aleatorio solo si la escena y la alineación se mantienen suficientemente estables.
+El ruido **gaussiano aditivo** perturba muchos píxeles con cambios pequeños de ambos signos. El **impulsivo** reemplaza algunos píxeles por valores extremos, como puntos blancos y negros. Las franjas periódicas se estudian en [frecuencia espacial y Fourier](Vision-2D-adquisicion-y-fundamentos#user-content-25-frecuencia-espacial-y-transformada-de-fourier), donde su estructura global resulta más fácil de localizar.
 
-**Resumen.** El filtro se elige por el tipo de degradación y el detalle que se necesita conservar; ningún filtro recupera información que no está en la señal.
+#### Filtros locales y compromisos
+
+Los filtros espaciales calculan cada salida a partir de una vecindad. El tamaño de ventana determina la escala que se combina: ampliarlo puede reducir variaciones pequeñas, pero también mezcla lados opuestos de un borde y borra estructuras estrechas. La [convolución y correlación](Vision-2D-adquisicion-y-fundamentos#user-content-24-convolucion-correlacion-y-plantillas) explican los kernels lineales usados por media y gaussiano.
+
+| Degradación o propósito | Filtro candidato | Qué puede mejorar | Qué conviene vigilar |
+|---|---|---|---|
+| Ruido gaussiano de alta frecuencia | Gaussiano o media | Atenúa variaciones locales repartiendo la influencia de los píxeles vecinos. | Suaviza también contornos y barras finas; la media tiende a extender la mezcla de forma uniforme. |
+| Píxeles aislados muy claros u oscuros | Mediana | Reemplaza el centro por un valor robusto frente a valores extremos aislados. | Puede borrar detalles estrechos si ocupan una minoría de la ventana. |
+| Ruido con bordes que se quieren conservar | Bilateral | Combina proximidad espacial con similitud de intensidad para reducir la mezcla a través de algunos bordes. | Depende de sus parámetros, cuesta más y no garantiza preservar todo borde o textura. |
+| Ruido aleatorio independiente en varias tomas | Promedio de capturas alineadas | Reduce la variación aleatoria al combinar observaciones de la misma escena. | Movimiento, desalineación o cambios de iluminación producen estelas o desenfoque. |
+
+El bilateral no es una versión “mejor” del gaussiano para cualquier imagen: favorece ciertos bordes, pero puede dejar ruido en texturas y requiere ajustar dos escalas. Del mismo modo, el filtro que minimiza el error global puede perder detalles pequeños; por eso conviene medir la imagen completa y una región importante para la tarea.
+
+#### Comparar resultados con una referencia
+
+El ejemplo usa una escena sintética en escala de grises con bordes y una zona de barras estrechas. A partir de ella genera ruido gaussiano e impulsivo con semilla fija. Compara los filtros de media, gaussiano, mediana y bilateral, y calcula la raíz del error cuadrático medio (RMSE) entre cada resultado y la escena limpia. Repite la medida en la región de barras finas —una región de interés (ROI)— para hacer visible el coste local de suavizar.
+
+![Escena de referencia, modelos sintéticos de ruido y promedio de cinco capturas independientes](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/06_filtrado_convolucion/1_Modelos_De_Ruido_Y_Promediado.png)
+
+*En esta ejecución, promediar cinco capturas independientes reduce el RMSE global de 17.99 a 8.06 niveles. El resultado depende del supuesto de que la escena no se mueve y el ruido cambia de forma independiente entre capturas.*
+
+![Comparación de filtros sobre ruido gaussiano con RMSE global y error en la región de barras](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/06_filtrado_convolucion/1_Comparativa_Ruido_Gaussiano.png)
+
+![Comparación de filtros sobre ruido impulsivo con RMSE global y error en la región de barras](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/06_filtrado_convolucion/1_Comparativa_Ruido_Impulsivo.png)
+
+Los valores concretos de esta escena son:
+
+| Modelo | Método | RMSE global | RMSE en barras finas |
+|---|---|---:|---:|
+| Gaussiano | Sin filtrar | 17.99 | 17.80 |
+| Gaussiano | Media 5 × 5 | 18.21 | 44.05 |
+| Gaussiano | Gaussiano 5 × 5 | 13.97 | 32.33 |
+| Gaussiano | Mediana 5 × 5 | 9.99 | 21.77 |
+| Gaussiano | Bilateral | 6.79 | 6.76 |
+| Impulsivo | Sin filtrar | 25.18 | 28.87 |
+| Impulsivo | Media 5 × 5 | 18.89 | 45.17 |
+| Impulsivo | Gaussiano 5 × 5 | 15.15 | 34.06 |
+| Impulsivo | Mediana 5 × 5 | 7.60 | 19.65 |
+| Impulsivo | Bilateral | 24.16 | 25.02 |
+
+El RMSE menor significa más parecido a la referencia conocida, no necesariamente mejor para una aplicación real. Los parámetros se fijaron para esta escena; con imágenes reales o distinta intensidad de ruido hay que volver a elegirlos. La zona de barras muestra por qué se incluye una evaluación local: la media logra un RMSE global aceptable frente a impulsos, pero su error en las líneas finas es mayor que el de entrada.
+
+#### Promediar varias capturas
+
+Si una escena estática se captura varias veces con ruido aleatorio independiente, el promedio reduce parte de la variación que no se repite. No elimina patrones fijos del sensor y requiere imágenes alineadas: si el objeto o la cámara se mueven, el promedio mezcla posiciones distintas. En vídeo, por tanto, el promediado temporal no debe activarse sin comprobar antes el movimiento.
+
+#### Resumen
+
+- Identifica el patrón de degradación antes de escoger el filtro.
+- Media y gaussiano suavizan ruido local, pero pueden difuminar bordes y detalle fino.
+- La mediana es un candidato útil ante impulsos aislados; el bilateral puede conservar algunos bordes, con mayor coste y sensibilidad a parámetros.
+- Evalúa tanto el error global como la estructura que importa, y no confundas una imagen más lisa con una medición más exacta.
+- El promedio temporal requiere escena estática, alineación y variación aleatoria entre tomas.
 
 #### 🧪 Ejemplo integrado
 
-Comparar un filtro mediana y uno gaussiano sobre una imagen limpia a la que se añade ruido impulsivo muestra por qué métricas y apariencia pueden favorecer métodos distintos.
+El [programa Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/06_filtrado_convolucion/python/1_ruido_filtrado_espacial.py) genera las escenas, aplica las cuatro operaciones y guarda las tres figuras. Calcula RMSE global y en la ROI de barras finas. El [ejemplo C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/06_filtrado_convolucion/cpp/1_ruido_filtrado_espacial.cpp) reproduce las degradaciones, métricas y comprobaciones principales por consola.
 
-> **Código — TODO:** aplicar ruido controlado y comparar media, gaussiano, mediana y bilateral, registrando una métrica y detalle visual conservado.
+Desde la raíz del repositorio principal:
+
+```bash
+OpenCV/.venv/bin/python OpenCV/06_filtrado_convolucion/python/1_ruido_filtrado_espacial.py --output-dir OpenCV/assets/06_filtrado_convolucion
+cmake -S OpenCV/06_filtrado_convolucion/cpp -B /tmp/cv-3-1
+cmake --build /tmp/cv-3-1
+/tmp/cv-3-1/ruido_filtrado_espacial
+```
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
 | Suavizar antes de conocer el ruido | Inspeccionar artefacto y probar el filtro con el objetivo real. |
-| Aumentar kernel para mejorar siempre | Medir pérdida de bordes y objetos pequeños. |
-| Promediar cuadros con movimiento | Alinear o limitarse a regiones estables; el movimiento causa estelas. |
+| Aumentar el kernel suponiendo que siempre mejora | Comprobar bordes y detalle fino en una región de interés. |
+| Escoger solo por el RMSE global | Comparar también la zona o característica que utilizará la tarea posterior. |
+| Tratar el filtro bilateral como preservador perfecto de bordes | Inspeccionar texturas y comprobar el efecto de sus parámetros. |
+| Promediar cuadros con movimiento o desalineación | Alinear las tomas o evitar el promedio temporal donde la escena cambia. |
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
 | [Convolución](Vision-2D-adquisicion-y-fundamentos#user-content-24-convolucion-correlacion-y-plantillas) | Explica la operación local de varios filtros. |
+| [Frecuencia espacial y Fourier](Vision-2D-adquisicion-y-fundamentos#user-content-25-frecuencia-espacial-y-transformada-de-fourier) | Permite analizar ruido periódico que no se aísla bien con una vecindad local. |
 | [Gradientes y bordes](#34-derivadas-gradientes-y-deteccion-de-bordes) | El suavizado influye en la detección posterior. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Smoothing Images](https://docs.opencv.org/4.x/d4/d13/tutorial_py_filtering.html) | Filtros de media, gaussiano, mediana y bilateral. |
+| [OpenCV — Smoothing Images](https://docs.opencv.org/4.x/dc/dd3/tutorial_gausian_median_blur_bilateral_filter.html) | Funcionamiento y parámetros de media, gaussiano, mediana y bilateral. |
 | [OpenCV — Filter operations](https://docs.opencv.org/4.x/d4/d86/group__imgproc__filter.html) | APIs de filtrado y sus parámetros. |
+| [EMVA 1288 — Release 4.0 General](https://www.emva.org/wp-content/uploads/EMVA1288General_4.0Release.pdf#page=6) | Caracterización de cámaras y supuesto de independencia temporal del ruido bajo el modelo estándar; el ejemplo sintético adopta explícitamente una hipótesis simplificada. |
 
 <a id="32-filtrado-en-el-dominio-frecuencial"></a>
 ### 3.2. Filtrado en el dominio frecuencial
