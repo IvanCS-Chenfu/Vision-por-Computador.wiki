@@ -733,41 +733,100 @@ Los conteos y medidas corresponden a esta escena sintética y a las versiones ut
 <a id="44-morfologia-matematica"></a>
 ### 4.4. Morfología matemática
 
-La morfología aplica un elemento estructurante a una imagen, normalmente una máscara binaria. Erosión contrae regiones; dilatación las expande; apertura elimina estructuras pequeñas según el elemento elegido; cierre puede unir huecos pequeños. El resultado depende de forma, tamaño, origen y valor de fondo.
+La **morfología matemática** describe formas mediante operaciones locales guiadas por un **elemento estructurante**: una pequeña máscara que fija qué vecindad se examina alrededor de cada píxel. Aquí se usa principalmente una máscara binaria con primer plano blanco y fondo negro. En escala de grises, las operaciones también pueden leerse como mínimos y máximos locales, pero el ejemplo integrado se centra en formas binarias.
 
-Hit-or-miss detecta configuraciones locales específicas. Esqueletización y adelgazamiento reducen regiones a estructuras finas; poda elimina ramas seleccionadas. Son operaciones más sensibles a ruido y topología que apertura/cierre, así que conviene enseñarlas mediante un ejemplo delimitado.
+El elemento fija una forma, tamaño, ancla y escala. Una cruz, un rectángulo y una elipse no inspeccionan la misma vecindad; un tamaño mayor afecta estructuras más anchas. El resultado también depende del borde de la imagen, de la polaridad y del número de iteraciones.
 
-El elemento estructurante fija una escala y una forma de vecindad: cambiar un disco por una línea puede conservar unas estructuras y eliminar otras. Como erosión y dilatación alteran área, perímetro y conectividad, una operación usada para «limpiar» una máscara puede sesgar después una medida física o cerrar un hueco que sí era relevante.
+#### Erosión, dilatación, apertura y cierre
 
-**Resumen.** Morfología cambia la forma de una máscara según la escala del elemento estructurante; no es una limpieza neutral.
+- **Erosión:** conserva un píxel blanco cuando el elemento activo cabe dentro del primer plano. Contrae regiones, puede quitar objetos finos y ampliar huecos.
+- **Dilatación:** añade píxeles allí donde el elemento activo toca el primer plano. Expande regiones, puede cerrar huecos pequeños y unir objetos próximos.
+- **Apertura:** erosión seguida de dilatación con el mismo elemento. Suele retirar detalles pequeños sin recuperar los que la erosión eliminó; puede borrar trazos finos.
+- **Cierre:** dilatación seguida de erosión con el mismo elemento. Suele tapar huecos y conectar separaciones pequeñas; puede unir dos objetos.
+
+La forma verbal «suele» importa: el efecto depende de la geometría concreta del objeto y del elemento, no solo de su área. La forma/escala no es una perilla neutral para limpiar ruido.
+
+#### Gradiente morfológico
+
+El **gradiente morfológico** es la diferencia entre dilatación y erosión. Resalta la banda de frontera asociada al elemento elegido. No es el gradiente de intensidad calculado mediante derivadas: responde a cambios de forma local y puede tener distinto grosor según el elemento estructurante.
+
+![La máscara de entrada y las salidas de erosión, dilatación, apertura, cierre y gradiente para varios tamaños y formas de elemento estructurante](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/10_segmentacion/4_Comparativa_Morfologia.png)
+
+*La comparación usa la misma máscara sintética. Apertura elíptica elimina trazos/puntos pequeños; cierre elíptico grande acerca dos discos hasta unirlos.*
+
+#### Hit-or-miss, esqueleto y envolvente convexa
+
+**Hit-or-miss** busca una configuración local exacta: el elemento especifica qué vecindario debe pertenecer al primer plano, cuál al fondo y qué posiciones no restringe. Es útil para localizar patrones concretos, como un extremo, pero es sensible a orientación, ruido y anchura del trazo; no clasifica objetos.
+
+Un **esqueleto morfológico** reduce una región a una representación fina mediante erosiones sucesivas y la acumulación de las capas que desaparecen en cada iteración. El resultado depende del elemento y del algoritmo; no debe confundirse con un eje medial geométrico único. El adelgazamiento busca una forma fina conservando propiedades topológicas bajo reglas específicas; la poda elimina ramas pequeñas seleccionadas. El ejemplo usa un esqueleto morfológico sencillo y solo ilustra el concepto.
+
+La **envolvente convexa** es el menor contorno convexo que contiene una forma. Simplifica la envoltura exterior, pero rellena concavidades; puede servir como descriptor geométrico y perder información importante de la forma.
+
+![Ejemplos acotados de hit-or-miss, esqueleto morfológico y envolvente convexa que muestra la concavidad rellenada](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/10_segmentacion/4_HitMiss_Esqueleto_Envolvente.png)
+
+*Hit-or-miss encuentra una posición que cumple el patrón; el esqueleto es una representación fina dependiente del algoritmo; la zona naranja es la concavidad que absorbe la envolvente convexa.*
 
 #### 🧪 Ejemplo integrado
 
-Una apertura con disco pequeño puede quitar puntos aislados de una máscara, pero también borrar un objeto diminuto. Un cierre puede tapar un hueco, pero fusionar objetos cercanos si el kernel es grande.
+El [programa Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/10_segmentacion/python/4_morfologia_matematica.py) y su [versión C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/10_segmentacion/cpp/4_morfologia_matematica.cpp) usan una máscara sintética con un hueco, trazos finos, objetos cercanos y puntos aislados. Comparan elementos rectangulares, en cruz y elípticos de 3, 7 y 15 píxeles para erosión/dilatación, apertura y cierre; también calculan gradiente morfológico. Python genera las figuras y el CSV; C++ escribe las mismas métricas.
 
-> **Animación/código — TODO:** visualizar erosión/dilatación paso a paso y comparar apertura/cierre con varios elementos estructurantes y escalas; medir cómo cambian área, perímetro y conectividad para detectar sesgo sobre las medidas.
+La animación recorre una máscara pequeña y muestra cómo se decide el valor de cada píxel de salida al desplazar un elemento 3×3. El borde de esa cuadrícula didáctica queda fuera del recorrido para aislar la decisión local; las escenas comparativas son mayores y distintas.
+
+![Animación del barrido del elemento estructurante para erosión y dilatación](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/10_segmentacion/4_Erosion_Dilatacion_PasoAPaso.gif)
+
+En la escena sintética, se registran estos cambios:
+
+| Operación | Área (píxeles) | Perímetro externo (px) | Componentes 8 |
+|---|---:|---:|---:|
+| Entrada | 23 776 | 1 401,39 | 10 |
+| Apertura, cruz 3×3 | 23 766 | 1 395,53 | 10 |
+| Apertura, elipse 7×7 | 22 937 | 1 030,82 | 4 |
+| Apertura, rectángulo 15×15 | 22 693 | 960,39 | 4 |
+| Cierre, elipse 7×7 | 23 796 | 1 399,04 | 10 |
+| Cierre, elipse 15×15 | 23 994 | 1 405,67 | 9 |
+
+En esta máscara, la apertura elíptica reduce objetos pequeños y trazos hasta cambiar el recuento de componentes. El cierre elíptico mayor conecta las dos formas circulares próximas. Son resultados de este patrón sintético; no prescriben un kernel para datos reales.
+
+Desde la raíz del repositorio principal:
+
+```bash
+OpenCV/.venv/bin/python OpenCV/10_segmentacion/python/4_morfologia_matematica.py --output-dir OpenCV/assets/10_segmentacion
+cmake -S OpenCV/10_segmentacion/cpp -B /tmp/cv-4-4
+cmake --build /tmp/cv-4-4 --target morfologia_matematica
+/tmp/cv-4-4/morfologia_matematica OpenCV/assets/10_segmentacion
+```
+
+La tabla completa está en [`4_metricas_morfologia.csv`](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/assets/10_segmentacion/4_metricas_morfologia.csv). El entorno Python fija Pillow para regenerar el GIF; los ejemplos C++ no dependen de Pillow.
+
+**Resumen.** El elemento estructurante fija la forma y escala de la operación. Erosión/dilatación producen cambios base; apertura/cierre combinan esos cambios; las operaciones avanzadas reconocen patrones o resumen forma bajo supuestos concretos. Hay que medir la máscara antes y después si luego se estiman dimensiones o topología.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Aplicar el mismo kernel a cualquier resolución | Relacionar tamaño del elemento con dimensiones de objeto y píxel. |
-| Usar apertura/cierre sin revisar topología | Verificar que objetos finos no desaparezcan ni se fusionen. |
-| Confundir gradiente morfológico con gradiente de intensidad | Identificar la operación y la entrada binaria/gris. |
+| Elegir un tamaño de kernel sin compararlo con la estructura observada | Relacionar tamaño/orientación del elemento con los trazos, huecos y separaciones que se quieren conservar. |
+| Aplicar apertura/cierre y asumir que solo quita ruido | Revisar objetos finos, huecos, conexiones y componentes antes de medir. |
+| Interpretar el gradiente morfológico como derivada de intensidad | Recordar que resulta de dilatación menos erosión y depende del elemento. |
+| Aplicar hit-or-miss a una imagen gris o con polaridad invertida | Preparar una máscara binaria y definir explícitamente patrón y fondo esperado. |
+| Tratar el esqueleto o la envolvente convexa como una forma equivalente | Reconocer que el esqueleto depende del algoritmo y la envolvente rellena concavidades. |
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Umbralización](#41-umbralizacion-y-segmentacion-por-intensidad-o-color) | Genera muchas de las máscaras que se refinan. |
-| [Esqueletos y descriptores](#45-representacion-y-descriptores-de-forma-y-region) | Usa esqueletos como representación estructural. |
+| [Umbralización](#41-umbralizacion-y-segmentacion-por-intensidad-o-color) | Genera máscaras binarias que pueden refinarse con operaciones morfológicas. |
+| [Componentes y contornos](#43-componentes-contornos-y-transformada-de-hough) | Permite cuantificar cómo cambia el área, el perímetro y la conectividad tras la operación. |
+| [Descriptores de forma](#45-representacion-y-descriptores-de-forma-y-region) | Usa el esqueleto y medidas de región como representaciones y descriptores. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Morphological Transformations](https://docs.opencv.org/4.x/d9/d61/tutorial_py_morphological_ops.html) | Erosión, dilatación, apertura, cierre, gradiente y elementos estructurantes. |
-| [OpenCV — Hit-or-Miss](https://docs.opencv.org/4.x/db/d06/tutorial_hitOrMiss.html) | Operación hit-or-miss para patrones binarios. |
+| [OpenCV 4.13 — Eroding and Dilating](https://docs.opencv.org/4.13.0/db/df6/tutorial_erosion_dilatation.html) | Erosión, dilatación, forma/tamaño del elemento y ancla. |
+| [OpenCV 4.13 — More Morphology Transformations](https://docs.opencv.org/4.13.0/d3/dbe/tutorial_opening_closing_hats.html) | Composición de apertura/cierre y gradiente morfológico. |
+| [OpenCV 4.13 — Hit-or-Miss](https://docs.opencv.org/4.13.0/db/d06/tutorial_hitOrMiss.html) | Configuración binaria de primer plano/fondo para buscar un patrón. |
+| [OpenCV 4.13 — Contour Features](https://docs.opencv.org/4.13.0/dd/d49/tutorial_py_contour_features.html) | API de envolvente convexa aplicada a contornos. |
+| [Lam, Lee y Suen, “Thinning Methodologies: A Comprehensive Survey”](https://doi.org/10.1109/34.161346) | Familias, condiciones y límites de algoritmos de adelgazamiento. |
 
 <a id="45-representacion-y-descriptores-de-forma-y-region"></a>
 ### 4.5. Representación y descriptores de forma y región
