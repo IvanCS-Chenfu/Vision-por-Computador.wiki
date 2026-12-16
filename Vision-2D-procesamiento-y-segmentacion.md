@@ -336,40 +336,99 @@ cmake --build /tmp/cv-3-3
 <a id="34-derivadas-gradientes-y-deteccion-de-bordes"></a>
 ### 3.4. Derivadas, gradientes y detección de bordes
 
-La derivada espacial responde al cambio local de intensidad. El gradiente combina derivadas en x e y: su magnitud indica cuánto cambia la imagen y su dirección señala el aumento más rápido. Sobel aproxima derivadas con suavizado; el Laplaciano combina segundas derivadas y no señala una orientación única.
+Una imagen cambia de intensidad a lo largo de sus filas y columnas. Las **derivadas espaciales** hacen más visibles esos cambios; las técnicas de borde combinan su respuesta con criterios para seleccionar y adelgazar candidatos. Un borde es evidencia de una discontinuidad, no una etiqueta que diga qué objeto la produjo.
 
-Canny forma una cadena de suavizado, gradiente, supresión de máximos no locales y umbrales conectados por histéresis. Produce líneas de borde finas, no una segmentación semántica. Los bordes pueden faltar por bajo contraste o aparecer por textura, sombras y reflejos.
+#### Derivada discreta y signo
 
-**Resumen.** Un borde es una discontinuidad de imagen; decidir si corresponde al límite de un objeto requiere contexto adicional.
+La imagen ya está muestreada, así que las derivadas se aproximan mediante diferencias entre píxeles vecinos. Por ejemplo, una diferencia central horizontal es `I_x(x,y) ≈ [I(x+1,y)-I(x-1,y)]/2`. En una zona constante la respuesta es cercana a cero; al cruzar un cambio, la derivada toma valores positivos o negativos según la dirección del cambio.
+
+No se debe confundir **x** con fila: x avanza por columnas y y por filas. En imágenes, el eje y suele crecer hacia abajo, lo que afecta al signo visual de `I_y`.
+
+#### Sobel: componentes, magnitud y dirección
+
+Sobel combina una diferencia en el eje que interesa con cierto suavizado en el eje perpendicular. Sus respuestas `G_x` y `G_y` forman el gradiente `∇I = (G_x,G_y)`. La magnitud `M = sqrt(G_x² + G_y²)` estima la fuerza del cambio y `θ = atan2(G_y,G_x)` da su dirección. El gradiente apunta aproximadamente **normal al borde** —hacia el mayor aumento—; la línea del borde va en la dirección tangente, a 90°.
+
+Las derivadas pueden ser negativas y exceder el rango de 8 bits. El ejemplo las calcula en coma flotante. Para mostrarlas, crea una copia visual simétrica alrededor de gris neutro; tomar el valor absoluto elimina el signo y normalizar modifica la escala, por lo que esas copias no deben reutilizarse como datos originales.
+
+#### Laplaciana
+
+La Laplaciana suma las derivadas de segundo orden: `∇²I = I_xx + I_yy`. Es una respuesta escalar: no aporta una orientación única del borde y reacciona a cambios de curvatura de intensidad. Puede mostrar respuestas de signos opuestos a ambos lados de una transición; sus cruces por cero se usan en ciertos métodos, normalmente después de suavizar. Al derivar dos veces, el ruido puede destacar mucho, por lo que conviene comparar la respuesta antes y después de un suavizado moderado.
+
+![Entrada limpia y ruidosa, Sobel firmado, magnitud y orientación del gradiente, Laplaciana antes y después de suavizar, y máscara de referencia](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/06_filtrado_convolucion/4_Gradientes_Y_Laplaciana.png)
+
+*En Sobel y la Laplaciana, gris representa respuesta cero y tonos claros/oscuros indican signos opuestos. La orientación se codifica con color; la intensidad del color se modula con la magnitud.*
+
+#### Canny como cadena de decisiones
+
+Canny combina varias operaciones para producir líneas de borde estrechas:
+
+1. suaviza la imagen, normalmente con un filtro gaussiano;
+2. calcula gradiente, magnitud y dirección;
+3. aplica **supresión de no máximos**, conservando máximos locales a través de la dirección normal al borde;
+4. usa un umbral alto para aceptar respuestas fuertes y uno bajo para descartar respuestas débiles;
+5. con **histéresis**, conserva respuestas intermedias solo si están conectadas a bordes fuertes.
+
+El suavizado establece la escala: uno más intenso elimina ruido y detalle fino. Los dos umbrales cambian el equilibrio entre bordes débiles perdidos y respuestas falsas aceptadas. No hay un par universal independiente del contraste, ruido, resolución y escala de la escena. El mapa de Canny sigue siendo un mapa de píxeles de borde: no separa regiones ni identifica objetos.
+
+![Comparación de Canny para tres niveles de suavizado y tres pares de umbrales; F1 se calcula con tolerancia de dos píxeles](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/06_filtrado_convolucion/4_Canny_Suavizado_Y_Umbrales.png)
+
+*Cada columna cambia el par de umbrales; cada fila cambia el suavizado gaussiano. La escena incluye ruido y bordes de referencia rasterizados, por eso los valores son propios de este experimento.*
 
 #### 🧪 Ejemplo integrado
 
-Un contorno oscuro sobre fondo claro genera gradiente en sus dos lados. Cambiar umbrales de Canny puede unir o separar trazos; los parámetros se eligen con escenas de prueba, no solo para una imagen atractiva.
+El [programa Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/06_filtrado_convolucion/python/4_gradientes_bordes.py) genera las figuras y compara 9 combinaciones de suavizado y umbrales. El [ejemplo C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/06_filtrado_convolucion/cpp/4_gradientes_bordes.cpp) calcula los rangos firmados de las derivadas y las mismas medidas de detección; ambos usan ruido determinista, pero generadores distintos.
 
-> **Código/figura — TODO:** visualizar gradiente x/y, magnitud, Laplaciano y Canny antes/después de suavizar; mostrará orientación y sensibilidad al ruido.
+| Suavizado σ | Umbrales bajo/alto | F1 (tolerancia 2 px) | Píxeles de borde en parche plano |
+|---:|---:|---:|---:|
+| 0 | 30/90 | 0,11 | 35,56 % |
+| 0 | 100/200 | 0,46 | 3,94 % |
+| 0,8 | 60/180 | 0,77 | 0,00 % |
+| 1,6 | 60/180 | 0,64 | 0,00 % |
+
+F1 compara los bordes detectados con los contornos conocidos de la máscara sintética, aceptando una tolerancia espacial de dos píxeles. La última columna cuenta cuántos píxeles del parche uniforme se etiquetan como borde; sirve como indicador local de respuestas espurias. En esta escena, suavizar y elevar umbrales reduce esas respuestas, pero un suavizado mayor pierde parte del detalle. No es una clasificación universal de parámetros.
+
+Desde la raíz del repositorio principal:
+
+```bash
+OpenCV/.venv/bin/python OpenCV/06_filtrado_convolucion/python/4_gradientes_bordes.py --output-dir OpenCV/assets/06_filtrado_convolucion
+cmake -S OpenCV/06_filtrado_convolucion/cpp -B /tmp/cv-3-4
+cmake --build /tmp/cv-3-4
+/tmp/cv-3-4/gradientes_bordes
+```
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Llamar objeto a cada borde | Validar cierre, región y contexto antes de interpretarlo como objeto. |
-| Usar derivadas sobre una señal muy ruidosa | Suavizar con cuidado y revisar estructuras finas. |
-| Comparar gradiente firmado como imagen de 8 bits | Conservar tipo/rango o mapearlo explícitamente para visualizar. |
+| Mostrar una derivada firmada como 8 bits sin transformación explícita | Conservar el tipo flotante y etiquetar cualquier copia normalizada como visualización. |
+| Interpretar la dirección del gradiente como dirección tangente del borde | El gradiente apunta aproximadamente perpendicular; rota 90° para obtener la tangente. |
+| Aumentar el suavizado hasta que desaparezca todo el ruido | Revisar también líneas finas, esquinas y bordes de bajo contraste. |
+| Ajustar Canny solo para que una imagen parezca limpia | Comprobar respuestas en regiones uniformes y bordes conocidos, con escala y umbrales documentados. |
+| Tratar cada borde como un objeto | Combinar bordes con regiones, conectividad y contexto antes de interpretar una escena. |
+
+#### 💡 Resumen
+
+- Las derivadas detectan variaciones y su signo conserva la dirección del cambio.
+- Sobel entrega componentes; su magnitud mide fuerza y su ángulo apunta normal al borde.
+- La Laplaciana mide cambio de segundo orden y es sensible al ruido.
+- Canny adelgaza y conecta candidatos mediante supresión de no máximos e histéresis.
+- Suavizado y umbrales modifican qué escala y qué contraste aparecen; bordes no equivalen a objetos.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Contornos y Hough](#43-componentes-contornos-y-transformada-de-hough) | Usa imágenes de bordes para buscar curvas/primitivas. |
-| [Flujo óptico](Vision-2D-movimiento-y-estereo#71-campo-de-movimiento-y-flujo-optico) | Estima desplazamiento usando consistencia local de intensidad. |
+| [Convolución, correlación y plantillas](Vision-2D-adquisicion-y-fundamentos#user-content-24-convolucion-correlacion-y-plantillas) | Explica los kernels que aproximan derivadas y suavizados. |
+| [Ruido y filtrado espacial](#31-ruido-y-filtrado-espacial) | Ayuda a razonar sobre el suavizado previo y la pérdida de detalle. |
+| [Contornos y Hough](#43-componentes-contornos-y-transformada-de-hough) | Usa evidencia de borde para construir contornos y proponer primitivas. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — filtros y derivadas](https://docs.opencv.org/4.x/d4/d86/group__imgproc__filter.html) | Operadores de gradiente, filtros lineales y sus parámetros. |
-| [OpenCV — Canny Edge Detection](https://docs.opencv.org/4.x/da/d22/tutorial_py_canny.html) | Flujo de Canny y parámetros de umbral. |
-| [Canny, A Computational Approach to Edge Detection](https://doi.org/10.1109/TPAMI.1986.4767851) | Criterios originales de detección de bordes. |
+| [OpenCV — Image Gradients](https://docs.opencv.org/4.12.0/d5/d0f/tutorial_py_gradients.html) | Sobel, Scharr, Laplaciana, magnitud, signo y visualización del gradiente. |
+| [OpenCV — Canny Edge Detector](https://docs.opencv.org/4.13.0/da/d5c/tutorial_canny_detector.html) | Suavizado, gradiente, supresión de no máximos, doble umbral e histéresis. |
+| [Canny, A Computational Approach to Edge Detection](https://doi.org/10.1109/TPAMI.1986.4767851) | Criterios originales de detección, localización y respuesta única. |
 
 <a id="4-segmentacion-y-descripcion-de-regiones"></a>
 ## 4. Segmentación y descripción de regiones
