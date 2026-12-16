@@ -169,17 +169,30 @@ Una grieta superficial brillante podría desaparecer con iluminación frontal po
 <a id="13-digitalizacion-pixeles-y-datos-de-imagen"></a>
 ### 1.3. Digitalización, píxeles y datos de imagen
 
-Un sensor produce una señal que se muestrea en posiciones espaciales y, en vídeo, en instantes. La **resolución espacial** cuenta muestras; la **cuantificación** asigna códigos discretos a amplitudes. Con (b) bits por canal existen (2^b) códigos posibles, pero el rango codificado no indica por sí solo cuánta información fiable contiene la imagen.
+#### Muestreo espacial y temporal
 
-Al muestrear una textura o un borde demasiado fino, distintos patrones de la escena pueden producir muestras parecidas: aparece aliasing. Por eso, al reducir una imagen se suele filtrar antes para atenuar frecuencias que la nueva rejilla ya no puede representar. Resolución espacial, frecuencia temporal y profundidad de bits describen límites diferentes; aumentar uno no compensa automáticamente a los otros.
+El sensor registra la señal en posiciones espaciales discretas y, en vídeo, en instantes discretos. La **resolución espacial** indica cuántas muestras cubren la imagen; la frecuencia de captura describe cuántos cuadros se toman por unidad de tiempo. Son límites distintos.
 
-En una matriz, el primer índice suele ser fila y el segundo columna; muchos puntos geométricos se escriben como (x) (columna), (y) (fila). Una imagen puede contener un canal, varios canales o una representación especial; su tipo de dato limita rango y precisión. Además, el formato de archivo puede comprimir o transformar los datos. Es necesario comprobar lectura, dimensiones, tipo, rango y número de canales antes de operar.
+Si una textura o un borde cambia más rápido que la rejilla puede representar, patrones diferentes pueden producir muestras parecidas: aparece **aliasing**. Antes de reducir una imagen se filtra para atenuar el detalle espacial que la nueva rejilla no podrá representar. El patrón resultante puede verse como bandas más anchas o formas falsas; el filtrado reduce ese efecto, aunque también suaviza detalle.
+
+#### Cuantificación y profundidad de bits
+
+La cuantificación asigna cada muestra a uno de un conjunto finito de códigos. Con `b` bits por canal hay `2^b` códigos posibles; esto establece una resolución de intensidad, pero no garantiza por sí solo más información útil ni más rango dinámico. También importan el ruido, el rango de señal y las transformaciones aplicadas antes de guardar.
+
+Convertir una imagen de 16 a 8 bits requiere definir qué intervalo de intensidades se asigna a los 256 códigos de salida. Una escala basada en los mínimos y máximos de cada imagen puede ser útil para visualizarla, pero hace que imágenes distintas dejen de compartir una escala absoluta de brillo.
+
+#### Matrices, canales y formatos
+
+Una imagen leída por OpenCV es una matriz: el primer índice suele ser fila y el segundo columna, mientras que las coordenadas geométricas se escriben `(x, y) = (columna, fila)`. Puede haber un canal, varios canales o alfa; el tipo de dato determina qué valores son representables. El archivo, además, puede comprimir o transformar los datos almacenados.
+
+Para inspeccionar la entrada sin pedir una conversión de color o profundidad, OpenCV ofrece `IMREAD_UNCHANGED`; el códec y el formato siguen determinando qué representación puede decodificarse. [OpenCV — modos de lectura](https://docs.opencv.org/4.5.3/d8/d6a/group__imgcodecs__flags.html).
 
 ```python
-imagen = cv2.imread("escena.png")
+imagen = cv2.imread("escena.png", cv2.IMREAD_UNCHANGED)
 if imagen is None:
     raise FileNotFoundError("No se pudo leer escena.png")
 alto, ancho = imagen.shape[:2]
+print(imagen.shape, imagen.dtype, imagen.min(), imagen.max())
 ```
 
 El remuestreo al cambiar tamaño modifica la correspondencia píxel–escena. Si una imagen se reescala, puntos, cajas e intrínsecos deben transformarse de forma compatible cuando se requiera geometría.
@@ -190,9 +203,17 @@ El remuestreo al cambiar tamaño modifica la correspondencia píxel–escena. Si
 
 Al convertir una imagen de 16 bits a 8 bits, se reduce el número de valores representables. La escala usada para la conversión debe corresponder al rango útil; una conversión directa sin analizar valores puede saturar o comprimir el contraste.
 
-> **Código — TODO:** inspeccionar dimensiones, tipo y rango en Python/C++; comparar reescalado y conversión de profundidad, para que se vean sus efectos en coordenadas y niveles.
->
-> **Diagrama — TODO:** mostrar una señal continua, sus muestras espaciales y niveles cuantificados; incluir una textura que produzca aliasing al reducir resolución para distinguir pérdida por muestreo de pérdida por cuantificación.
+Los programas equivalentes en [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/01_fundamentos/python/3_inspeccionar_imagen.py) y [C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/01_fundamentos/cpp/3_inspeccionar_imagen.cpp) informan dimensiones, canales, tipo y rango, y guardan una conversión lineal a 8 bits basada en el intervalo observado. La conversión es para visualización; no reemplaza ni modifica el archivo original. La entrada de ejemplo es sintética: tiene 320 × 240 píxeles, tipo `uint16` y rango `[7000, 23024]`. La salida se mapea a `uint8` con rango `[0, 255]` usando esos extremos.
+
+| Imagen utilizada: `uint16` | Resultado: conversión a `uint8` |
+|---|---|
+| ![Entrada sintética de 16 bits, 320 por 240 píxeles](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/01_fundamentos/3_Entrada_16bits.png) | ![Resultado de convertir linealmente la entrada a 8 bits](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/01_fundamentos/3_Resultado_8bits.png) |
+
+*El resultado mostrado se generó ejecutando la versión C++; la versión Python produjo la misma matriz píxel a píxel. La conversión usa `x₈ = (x − 7000) × 255 / (23024 − 7000)`. Al usar el rango de esta imagen, el resultado mejora su contraste de visualización, pero los valores ya no son comparables directamente con los de otra imagen normalizada por separado.*
+
+![Esquema de muestreo espacial, cuantificación y aliasing al reducir resolución](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/01_fundamentos/3_Muestreo_Cuantificacion.svg)
+
+*El diagrama separa la discretización de posiciones de la discretización de amplitudes y muestra cómo el aliasing puede introducir un patrón aparente.*
 
 #### ⚠️ Errores frecuentes
 
@@ -215,6 +236,8 @@ Al convertir una imagen de 16 bits a 8 bits, se reduce el número de valores rep
 |---|---|
 | [OpenCV — lectura y escritura de imágenes](https://docs.opencv.org/4.x/d4/da8/group__imgcodecs.html) | API de codecs y operaciones de entrada/salida de imágenes. |
 | [OpenCV — transformaciones geométricas](https://docs.opencv.org/4.x/da/d6e/tutorial_py_geometric_transformations.html) | Reescalado, traslación, rotación y transformaciones de imagen. |
+| [OpenCV — modos de lectura](https://docs.opencv.org/4.5.3/d8/d6a/group__imgcodecs__flags.html) | Efectos de `IMREAD_UNCHANGED`, conversión a color y conservación de profundidad según el modo de lectura. |
+| [MIT — Image Sampling and Aliasing](https://visionbook.mit.edu/sampling_and_aliasing.html) | Muestreo de señales de imagen y aparición de aliasing. |
 | [Szeliski — Computer Vision: Algorithms and Applications](https://szeliski.org/Book/) | Muestreo de imágenes, resolución y aliasing. |
 
 <a id="14-captura-de-video-transporte-e-interfaces-de-camara"></a>
