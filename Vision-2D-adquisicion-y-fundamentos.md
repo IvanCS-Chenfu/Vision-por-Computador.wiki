@@ -14,7 +14,7 @@ Esta hoja explica qué produce una cámara y qué operaciones básicas podemos a
 
   - [1.3. Digitalización, píxeles y datos de imagen](#13-digitalizacion-pixeles-y-datos-de-imagen)
 
-  - [1.4. Captura de vídeo, transporte e interfaces de cámara](#14-captura-de-video-transporte-e-interfaces-de-camara)
+  - [1.4. Captura de vídeo, transporte e interfaces de cámara](#14-captura-de-vídeo-transporte-e-interfaces-de-cámara)
 
 - [2. Fundamentos de análisis de imágenes](#2-fundamentos-de-analisis-de-imagenes)
 
@@ -43,7 +43,7 @@ flowchart LR
     click A "#11-cadena-de-adquisicion-y-calidad-de-imagen" "Cadena"
     click B "#12-iluminacion-optica-y-sensores" "Captura física"
     click C "#13-digitalizacion-pixeles-y-datos-de-imagen" "Digitalización"
-    click D "#14-captura-de-video-transporte-e-interfaces-de-camara" "Transporte"
+    click D "#14-captura-de-vídeo-transporte-e-interfaces-de-cámara" "Transporte"
 ```
 
 ### 📚 Fuentes del apartado
@@ -100,7 +100,7 @@ Si una cámara debe contar piezas oscuras sobre una cinta, primero se evalúa si
 |---|---|
 | [Iluminación, óptica y sensores](#12-iluminacion-optica-y-sensores) | Desglosa las condiciones físicas de la cadena. |
 | [Digitalización, píxeles y datos](#13-digitalizacion-pixeles-y-datos-de-imagen) | Explica cómo la señal se convierte en muestras y valores que recibe el programa. |
-| [Adquisición de vídeo y estándares](#14-captura-de-video-transporte-e-interfaces-de-camara) | Lleva la captura desde el sensor al programa. |
+| [Adquisición de vídeo y estándares](#14-captura-de-vídeo-transporte-e-interfaces-de-cámara) | Lleva la captura desde el sensor al programa. |
 | [Formación de imagen y modelo de cámara](Vision-2D-geometria-y-caracteristicas#52-formacion-de-imagen-y-modelo-de-camara) | Formaliza la proyección geométrica y sus límites. |
 
 #### 📚 Fuentes

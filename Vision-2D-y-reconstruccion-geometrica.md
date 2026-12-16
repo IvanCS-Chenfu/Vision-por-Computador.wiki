@@ -29,7 +29,7 @@ Este tema desarrolla métodos clásicos. El entrenamiento de redes y la detecci�
 
   - [1.3. Digitalización, píxeles y datos de imagen](Vision-2D-adquisicion-y-fundamentos#13-digitalizacion-pixeles-y-datos-de-imagen)
 
-  - [1.4. Captura de vídeo, transporte e interfaces de cámara](Vision-2D-adquisicion-y-fundamentos#14-captura-de-video-transporte-e-interfaces-de-camara)
+  - [1.4. Captura de vídeo, transporte e interfaces de cámara](Vision-2D-adquisicion-y-fundamentos#14-captura-de-vídeo-transporte-e-interfaces-de-cámara)
 
 - [2. Fundamentos de análisis de imágenes](Vision-2D-adquisicion-y-fundamentos#2-fundamentos-de-analisis-de-imagenes)
 
