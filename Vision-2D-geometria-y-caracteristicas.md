@@ -545,30 +545,80 @@ El ejemplo no incluye matching; la comparación de vecinos y los filtros se desa
 <a id="63-matching-y-criterios-de-correspondencia"></a>
 ### 6.3. Matching y criterios de correspondencia
 
-Un matcher compara descriptores de dos conjuntos. Brute force prueba parejas; FLANN busca vecinos aproximados para ciertos descriptores. KNN devuelve varios candidatos por query; el ratio test compara el vecino más cercano con el siguiente y descarta pares ambiguos. Cross-check exige mejor pareja mutua, con sus propios compromisos.
+Un *matcher* compara los descriptores calculados en dos imágenes y propone parejas. La distancia mide diferencia dentro de la representación elegida; no es una probabilidad de que la pareja sea correcta. El matching produce **candidatos**, que después se pueden evaluar por ambigüedad y consistencia con la escena.
 
-La salida contiene candidatos, no hechos. Patrones repetidos, oclusiones, cambio de punto de vista y descriptores pobres producen errores. El siguiente paso usa consistencia geométrica para detectar un conjunto compatible.
+#### Distancia y búsqueda
 
-**Resumen.** Matching genera correspondencias probables; geometría y contexto determinan cuáles son utilizables.
+La métrica debe corresponder al descriptor. SIFT produce vectores de valores reales y normalmente se compara con distancia euclídea **L2**. ORB con `WTA_K=2` produce cadenas binarias y se compara con **Hamming**, que cuenta bits distintos. ORB con `WTA_K=3` o `4` requiere `NORM_HAMMING2`. Comparar descriptores con una norma incompatible cambia el significado de las distancias.
+
+**Brute force (BF)** calcula las distancias entre cada descriptor de consulta y los del otro conjunto, y ordena los candidatos. Es una opción sencilla y exacta para conjuntos modestos. **FLANN** usa estructuras de búsqueda aproximada: el índice KD-tree se emplea habitualmente con descriptores de punto flotante; para binarios se configura una búsqueda LSH. FLANN puede reducir tiempo en conjuntos grandes a cambio de no garantizar el vecino exacto y de requerir parámetros apropiados. Para una pareja de imágenes pequeña, BF suele ser más simple; no hay una aceleración universal.
+
+#### KNN y ratio test
+
+Con `knnMatch(..., k=2)`, cada descriptor de la primera imagen recibe sus dos vecinos más cercanos en la segunda, con distancias `d₁ ≤ d₂`. El **ratio test** acepta la pareja más cercana cuando `d₁/d₂ < τ`. La idea es pedir que el primer candidato destaque frente al segundo; si ambos son parecidos, la asociación local es ambigua. El umbral `τ` depende del descriptor, la escena y el objetivo: no es una probabilidad ni existe un valor óptimo para todo problema. En el ejemplo se fija `τ=0.75` para poder comparar filtros bajo una configuración concreta.
+
+#### Cross-check
+
+Con *cross-check*, una pareja `(Aᵢ,Bⱼ)` se conserva cuando `Bⱼ` es el vecino más cercano de `Aᵢ` y, al buscar en sentido inverso, `Aᵢ` también es el vecino más cercano de `Bⱼ`. Esto impone mutualidad uno a uno y suele eliminar asociaciones, pero no comprueba por sí mismo la geometría. Es un criterio alternativo al ratio test; no hay que interpretarlo como una segunda etapa equivalente ni asumir que los dos filtros retendrán las mismas parejas.
+
+| Criterio | Qué comprueba | Coste/limitación principal |
+|---|---|---|
+| Vecino más cercano | Menor distancia para cada descriptor de consulta. | Puede asociar varios descriptores de consulta al mismo destino y conserva candidatos ambiguos. |
+| KNN + ratio | Compara el mejor candidato con el segundo (`d₁/d₂ < τ`). | Depende de `τ`; puede rechazar puntos repetidos o conservar falsos. |
+| Cross-check | Mejor candidato mutuo en ambas direcciones. | Es más restrictivo y puede reducir cobertura; no detecta toda correspondencia falsa. |
+| FLANN | Busca vecinos de forma aproximada. | Requiere elegir/configurar índice; el resultado puede no coincidir con BF exacto. |
+
+#### Repeticiones, oclusiones y plantillas
+
+Ventanas repetidas, texturas periódicas y objetos parecidos pueden tener descriptores casi iguales. Una oclusión hace que algunos puntos no tengan pareja visible; desenfoque, iluminación y punto de vista también afectan las distancias. Por tanto, más matches no implica más información fiable. Conviene mirar tanto cuántos candidatos sobreviven como su distribución y, después, comprobar si son coherentes con un modelo geométrico. Esa estimación se estudia en [6.4 RANSAC y homografía](#64-ransac-y-homografia-entre-imagenes), sin duplicarla aquí.
+
+La **correlación de plantillas** es una alternativa cuando se busca una ventana de píxeles conocida en otra imagen. `matchTemplate` desliza una plantilla de tamaño fijo y produce un mapa de puntuación; por ejemplo, `TM_CCOEFF_NORMED` normaliza la correlación. No crea descriptores locales ni resuelve cambios generales de escala o rotación, así que resulta útil para patrones visuales controlados y poco flexible ante cambios geométricos.
+
+**Resumen.** La distancia propone vecinos; ratio y cross-check reducen ambigüedad con reglas distintas. FLANN aproxima búsquedas grandes. Ningún filtro convierte automáticamente un candidato en verdad: las parejas que se usarán para estimar geometría se validan en 6.4.
 
 #### 🧪 Ejemplo integrado
 
-En una fachada repetida, muchos parches de ventanas parecen iguales. El ratio test puede descartar algunos pares ambiguos, pero una transformación geométrica y la inspección de inliers aportan evidencia adicional.
+La pareja sintética combina ventanas repetidas, una señal asimétrica, rotación, escala, cambio de brillo/contraste y una oclusión. Se comparan SIFT/L2 y ORB/Hamming con BF: vecino más cercano, KNN/ratio y cross-check. En las figuras, verde significa que el par queda a menos de 6 px de la transformación afín que se usó para generar la segunda imagen; rojo significa que no cumple ese criterio de evaluación. **La transformación solo etiqueta los resultados: el código no estima una homografía, no ejecuta RANSAC y no filtra por geometría.** La imagen de correlación muestra además el efecto de buscar una plantilla fija antes y después de transformar la escena.
 
-> **Código — TODO:** visualizar resultados KNN antes/después de ratio test y cross-check para ORB y SIFT, con las distancias apropiadas.
+![Pareja sintética de entrada con motivos repetidos, región distintiva y cambios controlados](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/16_matching_homografia/3_Imagenes_Entrada.png)
+
+![Ratio test y cross-check como criterios distintos de ambigüedad](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/16_matching_homografia/3_Ratio_Y_CrossCheck.svg)
+
+![Matches SIFT antes y después de los filtros](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/16_matching_homografia/3_Matches_SIFT.png)
+
+![Matches ORB antes y después de los filtros](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/16_matching_homografia/3_Matches_ORB.png)
+
+![Correlación de plantilla en la imagen original y tras giro, escala y cambio de iluminación](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/16_matching_homografia/3_Correlacion_Plantilla.png)
+
+En la ejecución Python/OpenCV 4.14.0, el ratio test retuvo `228/711` matches SIFT, de los que `114` quedaron a menos de 6 px de la transformación conocida; para ORB retuvo `272/1212`, con `177` compatibles. Cross-check retuvo `154` matches SIFT (`109` compatibles) y `350` ORB (`211` compatibles). Estos números describen únicamente la escena sintética, sus parámetros y esta versión de OpenCV. El ratio elegido es un valor demostrativo, no universal. Para la plantilla, la correlación máxima pasó de `1.000` en la imagen original a `0.441` en la transformada; la búsqueda fija no compensó el giro y la escala. El error mostrado tras la transformación compara centros: como la plantilla conserva su forma y tamaño originales, no es una comparación exacta de contornos.
+
+Los programas Python y C++17 y el CSV se encuentran en [recursos del 6.3](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/16_matching_homografia). Para ejecutar desde la raíz del repositorio:
+
+```bash
+OpenCV/.venv/bin/python OpenCV/16_matching_homografia/python/main.py
+cmake -S OpenCV/16_matching_homografia/cpp -B /tmp/cv-6-3
+cmake --build /tmp/cv-6-3 --target opencv_16_matching_homografia
+/tmp/cv-6-3/opencv_16_matching_homografia /tmp/cv-6-3-cpp
+```
+
+Python genera las figuras y C++17 las dos imágenes de entrada y métricas equivalentes. Ambos aceptan una ruta de salida; se indica una carpeta temporal para que un CSV no sobrescriba el del otro programa. El [README del ejemplo](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/16_matching_homografia/README.md) detalla parámetros, archivos y límites. No se estiman correspondencias geométricas en este subapartado.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Considerar el vecino más cercano como correcto | Aplicar filtros y modelo geométrico; revisar falsos matches. |
-| Usar métrica incorrecta | Compatibilizar distancia con representación/dtype del descriptor. |
-| Interpretar ratio como probabilidad | Es un criterio heurístico dependiente de datos y parámetros. |
+| Usar L2 con ORB binario o Hamming con SIFT | Elegir norma según tipo de descriptor; para ORB con `WTA_K=3/4`, revisar `NORM_HAMMING2`. |
+| Dar por correcta toda pareja más cercana | Tratarla como candidata; valorar ambigüedad, falsos matches y coherencia geométrica posterior. |
+| Interpretar `d₁/d₂` como probabilidad o usar `τ` universal | Es una regla heurística; justificar y validar el umbral en el problema concreto. |
+| Considerar ratio y cross-check como sinónimos | El primero compara primer y segundo vecino; el segundo impone mutualidad. Comparar su efecto por separado. |
+| Aplicar FLANN sin atender a la representación | Elegir índice compatible (KD-tree para valores reales, LSH para binarios) y comprobar calidad/tiempo frente a BF. |
+| Esperar que una plantilla tolere giro y escala | Usar matching local u otro método adecuado si el patrón cambia geométricamente. |
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
+| [6.2 Descriptores locales](#62-descriptores-locales) | Define las representaciones que se comparan y sus distancias. |
 | [RANSAC y homografía](#64-ransac-y-homografia-entre-imagenes) | Evalúa consistencia geométrica de candidatos. |
 | [Geometría epipolar](Vision-2D-movimiento-y-estereo#81-geometria-epipolar) | Impone otra restricción para pares de vistas. |
 
@@ -576,8 +626,11 @@ En una fachada repetida, muchos parches de ventanas parecen iguales. El ratio te
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Feature Matching](https://docs.opencv.org/4.x/dc/dc3/tutorial_py_matcher.html) | Brute force, Hamming/L2, KNN y filtros de correspondencia. |
-| [OpenCV — FLANN matcher](https://docs.opencv.org/4.x/d5/d6f/tutorial_feature_flann_matcher.html) | Búsqueda aproximada y consideraciones del matcher. |
+| [OpenCV 4.13 — `BFMatcher`](https://docs.opencv.org/4.13.0/d3/da1/classcv_1_1BFMatcher.html) | Normas de distancia, búsqueda brute force y mutual nearest neighbor con cross-check. |
+| [OpenCV 4.13 — `DescriptorMatcher`](https://docs.opencv.org/4.13.0/db/d39/classcv_1_1DescriptorMatcher.html) | Búsqueda de uno o varios vecinos y API de matching. |
+| [OpenCV 4.13 — FLANN matcher](https://docs.opencv.org/4.13.0/d5/d6f/tutorial_feature_flann_matcher.html) | Ratio test y búsqueda aproximada para descriptores reales/binarios. |
+| [Lowe (2004), Distinctive Image Features from Scale-Invariant Keypoints](https://www.cs.ubc.ca/~lowe/papers/ijcv04.pdf) | Motivación del criterio de razón entre las dos distancias más cercanas de SIFT. |
+| [OpenCV 4.x — Template Matching](https://docs.opencv.org/4.x/de/da9/tutorial_template_matching.html) | Deslizamiento de plantilla y métodos de puntuación disponibles. |
 
 <a id="64-ransac-y-homografia-entre-imagenes"></a>
 ### 6.4. RANSAC y homografía entre imágenes
