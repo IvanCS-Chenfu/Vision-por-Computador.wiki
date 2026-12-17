@@ -831,40 +831,119 @@ La tabla completa está en [`4_metricas_morfologia.csv`](https://github.com/Ivan
 <a id="45-representacion-y-descriptores-de-forma-y-region"></a>
 ### 4.5. Representación y descriptores de forma y región
 
-Una región puede representarse por su contorno, una secuencia de direcciones, una aproximación poligonal, una firma radial o un esqueleto. Descriptores simples incluyen área, perímetro, relación de aspecto y compacidad. Momentos describen distribución; momentos centrales normalizados pueden reducir dependencia de traslación, escala o rotación bajo condiciones concretas. Propiedades topológicas dependen de huecos y conectividad.
+Una vez obtenida una máscara, aún hay que decidir **cómo representar la región** y **qué medir**. Una representación conserva una estructura geométrica; un descriptor la resume en un conjunto menor de valores. Ninguno de los dos, por sí solo, asigna una clase como «taza» o «persona»: esa decisión pertenece a una tarea de reconocimiento.
 
-Textura puede resumirse con histogramas, matriz de coocurrencia o espectro. Cada descriptor conserva algunas diferencias y descarta otras. Un histograma de intensidades no conserva la disposición espacial; una matriz de coocurrencia sí resume pares separados por un desplazamiento, pero depende de la cuantificación, distancia y orientación escogidas. Una característica calculada sobre una máscara incorrecta describe esa máscara, no necesariamente el objeto. Clasificar automáticamente por descriptor queda fuera de este tema.
+#### Representaciones de forma
 
-**Resumen.** Los descriptores son resúmenes para medir o comparar; su invariancia y significado deben comprobarse en las transformaciones de interés.
+- **Contorno:** secuencia ordenada de píxeles de la frontera. Puede guardarse como coordenadas o como **código de cadena**, que registra direcciones entre puntos vecinos. El contorno facilita medir el borde, pero depende de la segmentación y de cómo se muestrea.
+- **Aproximación poligonal:** sustituye tramos del contorno por segmentos y reduce vértices. En `approxPolyDP`, la tolerancia `epsilon` controla cuánto puede separarse la aproximación del contorno; una tolerancia alta simplifica más y puede borrar detalles.
+- **Firma radial:** representa la distancia entre un centro elegido y el contorno según el ángulo. Un cambio del centro altera la firma; para comparar orientaciones también se requiere fijar o normalizar el ángulo inicial.
+- **Esqueleto o adelgazamiento:** reduce una región a trazos finos para exponer ramificaciones y conectividad. El adelgazamiento de Zhang–Suen es un algoritmo concreto; su resultado no es necesariamente el eje medial por distancia, y la selección de ramas pequeñas puede ser sensible a ruido.
+
+![Una máscara y distintas representaciones: contornos, aproximación, caja y centroide, adelgazamiento Zhang-Suen y firma radial](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/10_segmentacion/5_Representaciones_Y_Descriptores.png)
+
+*La aproximación cambia con su tolerancia; la firma radial depende del centro; el adelgazamiento resume la estructura fina y pierde el grosor original.*
+
+#### Descriptores de región y contorno
+
+Para una máscara binaria $I(x,y)$, los momentos espaciales se definen como $m_{pq}=\sum_{x,y} x^p y^q I(x,y)$. El momento $m_{00}$ cuenta píxeles de primer plano; el centroide es $(m_{10}/m_{00}, m_{01}/m_{00})$. Los momentos centrales trasladan el origen al centroide y los normalizados compensan escala en determinadas expresiones. Los siete invariantes de Hu combinan esos momentos para que, en el modelo continuo, la forma no dependa de traslación, rotación y escala; el séptimo cambia de signo ante reflexión. En una imagen rasterizada hay diferencias por resolución, interpolación y segmentación.
+
+| Descriptor | Qué resume | Qué transformación o decisión le afecta |
+|---|---|---|
+| Área | Cantidad de píxeles de la región o área geométrica del contorno. | La escala cambia el área con el cuadrado del factor; `countNonZero` y `contourArea` usan convenciones distintas en una frontera digital. |
+| Perímetro | Longitud aproximada de una frontera cerrada. | Es sensible a orientación de la rejilla, resolución, detalle y regla de extracción del contorno. |
+| Centroide | Centro de masa de píxeles o polígono. | Se desplaza junto con la forma; su posición es **equivariante** a traslación, no invariante. |
+| Caja y relación de aspecto | Extensión horizontal/vertical de la región y cociente ancho/alto. | La caja alineada con los ejes puede cambiar al rotar el objeto. Una caja orientada requiere otra definición. |
+| Compacidad $4\pi A/P^2$ | Relación entre área y perímetro; para un círculo geométrico ideal vale 1. | Es adimensional e invariante a escala en el continuo, pero el perímetro digital, el ruido y los huecos pueden alterarla. |
+| Momentos de Hu | Siete resúmenes de la distribución binaria basados en momentos centrales normalizados. | La invariancia teórica no elimina errores de rasterización; el signo del séptimo distingue reflexión. Sus valores pueden abarcar escalas numéricas muy distintas. |
+| Componentes y huecos | Estructura topológica de la máscara. | Una perturbación de pocos píxeles puede crear conexiones, componentes o cavidades. Hay que declarar la conectividad usada. |
+
+En el ejercicio, los componentes se cuentan con conectividad 8 y los huecos se obtienen de la jerarquía de contornos. Si se calcula el número de Euler como componentes menos huecos, ambas medidas deben seguir una convención de conectividad compatible.
+
+#### Textura: intensidad y disposición espacial
+
+El histograma cuenta niveles de intensidad, pero olvida dónde aparecen. La matriz de coocurrencia de niveles de gris (GLCM) cuenta pares de intensidades a una separación y orientación elegidas. Por ejemplo, estos dos parches tienen el mismo histograma —ocho ceros y ocho unos—, pero diferente vecindad horizontal:
+
+```text
+Franjas verticales       Franjas horizontales
+0 1 0 1                  0 0 0 0
+0 1 0 1                  0 0 0 0
+0 1 0 1                  1 1 1 1
+0 1 0 1                  1 1 1 1
+```
+
+Para desplazamiento horizontal de un píxel, sin simetrizar pares, sus conteos de coocurrencia son:
+
+```text
+Filas verticales, offset horizontal:  [[0, 8], [4, 0]]
+Filas horizontales, offset horizontal: [[6, 0], [0, 6]]
+```
+
+En cada matriz, las filas indican el nivel del píxel de origen y las columnas el nivel del vecino.
+
+La cuantificación de intensidades, la distancia, la orientación y la decisión de acumular ambos sentidos cambian la matriz y sus descriptores. Para patrones repetitivos, también se puede resumir la distribución de frecuencias espaciales; el espectro y sus límites se introducen en [Fourier](Vision-2D-adquisicion-y-fundamentos#user-content-25-frecuencia-espacial-y-transformada-de-fourier). Estas medidas caracterizan regularidades de intensidad: no constituyen una etiqueta semántica.
 
 #### 🧪 Ejemplo integrado
 
-Comparar dos siluetas trasladadas muestra que el área permanece, mientras que coordenadas de centroide cambian. Rotar la forma puede cambiar el bounding box; un momento normalizado puede reducir algunas de esas variaciones.
+Los programas [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/10_segmentacion/python/5_descriptores_forma_region.py) y [C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/10_segmentacion/cpp/5_descriptores_forma_region.cpp) analizan una silueta cóncava con un hueco, un triángulo cóncavo y una elipse. Crean seis variantes por forma: original, traslación, rotación de 27°, escala ×1,35, resolución reducida a la mitad y perturbaciones de borde. Registran área, perímetro, centroide, aspecto de la caja alineada a ejes, compacidad, componentes, huecos y los siete momentos de Hu con transformación logarítmica firmada. Python genera las figuras y ambos programas escriben el CSV con 18 combinaciones.
 
-> **Código/figura — TODO:** extraer área, perímetro, compacidad, momentos y esqueleto de formas controladas; trasladar, rotar, escalar y perturbar ligeramente la máscara para mostrar qué propiedades son invariantes y cuáles dependen de la resolución o segmentación.
+Desde la raíz del repositorio principal:
+
+```bash
+OpenCV/.venv/bin/python OpenCV/10_segmentacion/python/5_descriptores_forma_region.py --output-dir OpenCV/assets/10_segmentacion
+cmake -S OpenCV/10_segmentacion/cpp -B /tmp/cv-4-5
+cmake --build /tmp/cv-4-5 --target descriptores_forma_region
+/tmp/cv-4-5/descriptores_forma_region OpenCV/assets/10_segmentacion
+```
+
+En la silueta cóncava, una traslación desplaza el centroide de $(107,57;112,90)$ a $(131,57;95,90)$ y conserva área, perímetro y compacidad. En continuo, una rotación rígida conservaría esas medidas; el resultado rasterizado tiene perímetro 837,80 px frente a 778,18 px en la entrada, y cambia la relación de aspecto de la caja porque el contorno digital y la caja se vuelven a muestrear.
+
+| Variante de la silueta cóncava | Área (px) | Perímetro (px) | Aspecto de caja | Compacidad | Componentes / huecos | Hu1 log |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 12 913 | 778,18 | 0,941 | 0,26796 | 1 / 1 | −0,58437 |
+| Traslación (+24, −17) | 12 913 | 778,18 | 0,941 | 0,26796 | 1 / 1 | −0,58437 |
+| Rotación 27° | 12 918 | 837,80 | 0,751 | 0,23127 | 1 / 1 | −0,58425 |
+| Escala ×1,35 | 23 470 | 1 056,18 | 0,947 | 0,26439 | 1 / 1 | −0,58356 |
+| Resolución reducida a la mitad | 13 116 | 787,21 | 0,935 | 0,26597 | 1 / 1 | −0,58840 |
+| Borde perturbado | 12 918 | 801,40 | 0,943 | 0,25276 | 3 / 1 | −0,58355 |
+
+![Variantes de una misma silueta para comparar qué medidas dependen de la transformación y de la rasterización](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/10_segmentacion/5_Transformaciones_Descriptores.png)
+
+*La perturbación añadida crea dos componentes diminutos: el área total casi no cambia, pero la topología sí. La escala aumenta el área aproximadamente con el cuadrado del factor; los momentos de Hu son parecidos, no idénticos, debido a la rasterización.*
+
+La tabla completa está en [`5_metricas_descriptores.csv`](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/assets/10_segmentacion/5_metricas_descriptores.csv). `Hu1 log` se calcula como $-\operatorname{sign}(Hu_1)\log_{10}(\max(|Hu_1|,10^{-30}))$ para hacer legibles valores de distinta magnitud; el CSV registra esa transformación para los siete valores de Hu. Las medidas y la perturbación describen este ejemplo determinista, no una tolerancia general para imágenes reales.
+
+**Resumen.** La representación conserva una estructura —contorno, polígono, firma o esqueleto—; el descriptor la comprime en valores. Traslación, rotación, escala, rejilla y máscara afectan a medidas distintas. Antes de comparar regiones, hay que definir la máscara, el descriptor, la transformación relevante y sus límites. Describir una forma no equivale a reconocerla.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Llamar invariante a un descriptor sin indicar condiciones | Especificar transformación, normalización y límites. |
-| Tratar un descriptor como clase semántica | Separar medida de región de decisión de clasificación. |
-| Ignorar resolución al medir perímetro | Considerar aproximación digital y escala espacial. |
+| Afirmar invariancia sin indicar modelo y condiciones | Especificar la transformación, la definición del descriptor y que una imagen digital introduce cuantización y errores de máscara. |
+| Confundir área de píxeles con área poligonal del contorno | Identificar si se cuentan píxeles (`countNonZero`) o se integra un polígono (`contourArea`); no exigir igualdad en el borde rasterizado. |
+| Interpretar el centroide como descriptor invariante a traslación | Recordar que el centroide se desplaza junto a la forma; se puede centrar la representación si la comparación requiere invariancia. |
+| Tratar Hu o compacidad como identificación semántica | Son resúmenes geométricos; formas distintas pueden compartir valores parecidos y una clasificación requiere otro método y validación. |
+| Comparar GLCM sin indicar orientación o cuantificación | Fijar nivel de gris, distancia, orientación y simetrización antes de interpretar el descriptor. |
+| Medir perímetro digital sin controlar resolución | Comparar a una escala de muestreo conocida y revisar el contorno, pues dientes de píxel y ruido alteran la longitud. |
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Contornos y componentes](#43-componentes-contornos-y-transformada-de-hough) | Define las entradas para descriptores de contorno. |
-| [Reconocimiento de patrones histórico](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/legacy/repo/legacy/wiki_original/Reconocimiento-de-Patrones-%28esto-mejor-para-un-repositorio-de-IA%29.md) | El material antiguo contiene clasificación general, separada aquí del cálculo de descriptores. |
+| [Componentes y contornos](#43-componentes-contornos-y-transformada-de-hough) | Proporciona etiquetas, límites y jerarquía para construir descriptores. |
+| [Morfología matemática](#44-morfologia-matematica) | El esqueleto y las modificaciones de máscara afectan a la forma que se mide. |
+| [Frecuencia espacial y transformada de Fourier](Vision-2D-adquisicion-y-fundamentos#user-content-25-frecuencia-espacial-y-transformada-de-fourier) | El espectro puede describir patrones periódicos de textura y complementa las relaciones locales de una GLCM. |
+| [Detección visual con YOLO](https://github.com/IvanCS-Chenfu/Vision-por-Computador/wiki/Deteccion-visual-con-YOLO) | Contrasta medidas manuales de regiones con predicción de clases/cajas o máscaras aprendidas. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Contour Features](https://docs.opencv.org/4.x/dd/d49/tutorial_py_contour_features.html) | Área, perímetro, aproximación, convexidad y momentos de contorno. |
-| [OpenCV — Shape Descriptors](https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html) | Funciones de componentes, forma, momentos y contornos. |
-| [Haralick, Shanmugam y Dinstein (1973)](https://doi.org/10.1109/TSMC.1973.4309314) | Descriptores de textura basados en dependencias espaciales de tonos de gris. |
+| [OpenCV 4.13 — Contour Features](https://docs.opencv.org/4.13.0/dd/d49/tutorial_py_contour_features.html) | Momentos, centroide, área, perímetro, aproximación de contornos, cajas alineadas y orientación. |
+| [OpenCV 4.13 — Structural Analysis and Shape Descriptors](https://docs.opencv.org/4.13.0/d3/dc0/group__imgproc__shape.html) | API de `moments`, `HuMoments`, contornos y componentes de forma. |
+| [Hu, “Visual Pattern Recognition by Moment Invariants” (1962)](https://doi.org/10.1109/TIT.1962.1057692) | Fundamento de invariantes de momentos ante traslación, escala y transformaciones ortogonales. |
+| [Zhang y Suen, “A Fast Parallel Algorithm for Thinning Digital Patterns” (1984)](https://doi.org/10.1145/357994.358023) | Adelgazamiento binario de dos subiteraciones usado en la figura. |
+| [Haralick, Shanmugam y Dinstein, “Textural Features for Image Classification” (1973)](https://ntrs.nasa.gov/citations/19740036331) | Características de textura basadas en dependencias espaciales de tonos de gris. |
 
 ---
 
