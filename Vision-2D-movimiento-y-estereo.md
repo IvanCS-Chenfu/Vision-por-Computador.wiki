@@ -197,39 +197,76 @@ Lucas–Kanade ajusta el flujo en una ventana y la pirámide ayuda con desplazam
 <a id="73-flujo-optico-denso"></a>
 ### 7.3. Flujo óptico denso
 
-Un método denso asigna vector a cada píxel, aunque algunos sean poco fiables. Farnebäck aproxima vecindarios mediante polinomios y estima desplazamiento entre cuadros; sus parámetros determinan escala, ventana y suavizado. Visualizar dirección como tono y magnitud como intensidad ayuda a inspeccionar, pero una visualización coloreada no es una medida física directa.
+El **flujo óptico denso** estima un vector de desplazamiento para cada píxel de la primera imagen. Frente a los puntos elegidos por Lucas–Kanade en [7.2](#72-flujo-optico-disperso-y-lucas-kanade), ofrece un campo espacial completo que resulta cómodo para visualizar movimiento de regiones. «Denso» describe dónde se calcula una estimación; no significa que cada vector sea observable o correcto.
 
-El campo denso permite examinar movimiento extendido, pero cuesta más y puede propagar estimaciones erróneas en zonas homogéneas, ocluidas o con cambio de brillo. Validación temporal y confianza son necesarias para usarlo en una aplicación.
+#### Farnebäck: una estimación local por pirámide
 
-**Resumen.** Flujo denso amplía cobertura, no certeza: cada vector sigue sujeto a apariencia y geometría.
+Farnebäck aproxima la intensidad en vecindarios pequeños mediante polinomios cuadráticos. Al comparar cómo cambian sus coeficientes entre dos imágenes, infiere el desplazamiento que mejor alinea la estructura local. La implementación acumula evidencia en una ventana y refina el campo en varios niveles de una pirámide. Es un método clásico y práctico para secuencias pequeñas/moderadas, no una garantía de precisión ni un modelo semántico de objetos.
+
+En OpenCV, `calcOpticalFlowFarneback` recibe dos imágenes monocromas del mismo tamaño y devuelve un arreglo de vectores `(dx, dy)`. Las componentes representan desplazamiento en píxeles **entre esta pareja de cuadros**, con el convenio de coordenadas de imagen: `x` crece hacia la derecha y `y` hacia abajo. Los parámetros tienen efectos acoplados:
+
+| Parámetro | Función y compromiso |
+|---|---|
+| `pyr_scale`, `levels` | Escala entre niveles y número máximo de niveles. Una pirámide ayuda con desplazamientos grandes; reducir mucho pierde detalle y añadir niveles no recupera una correspondencia ambigua. |
+| `winsize` | Tamaño del vecindario de promedio. Ventanas mayores suavizan y toleran ruido, pero pueden mezclar movimientos distintos a ambos lados de un borde. |
+| `iterations` | Refinamientos por nivel. Más iteraciones cuestan más y no garantizan una solución mejor si fallan las hipótesis de apariencia. |
+| `poly_n`, `poly_sigma` | Tamaño y suavizado de la expansión polinómica local. Determinan el detalle que se conserva frente a la robustez al ruido. |
+| `flags` | Activa opciones de inicialización o uso de un campo previo; debe documentarse al comparar resultados. |
+
+No se deben ajustar todos a la vez sin un criterio. El ejemplo mantiene fija la pirámide, iteraciones y expansión polinómica, y compara `winsize` de 9, 21 y 35 píxeles; así se observa el compromiso de suavizado con una variable cada vez.
+
+#### Visualización y escala
+
+En una representación HSV habitual, el tono codifica la dirección y el valor la magnitud. La figura usa un máximo visual **fijo de 32 px por pareja** en las dos escenas; los vectores que superan ese límite se saturan. Mantener la misma escala hace comparables las intensidades. Una normalización independiente por imagen puede dar más contraste local, pero no permite comparar colores/intensidades entre imágenes como si compartieran escala.
+
+![Entradas sintéticas, flujo denso, error respecto a la referencia y tracks dispersos](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/17_flujo_optico/3_Entrada_Y_Flujo_Denso.png)
+
+La primera fila traslada una textura 8 px a la derecha y 5 px hacia abajo. La segunda combina un fondo quieto con un rectángulo que se mueve `(26, 12)` px; el marco azul marca su posición inicial y el naranja la final. En la columna HSV, la dirección se ve en el tono; la intensidad se interpreta con el máximo fijo indicado. El panel de error compara con el desplazamiento conocido y pinta en gris los píxeles excluidos por oclusión, aparición en el borde u otra falta de correspondencia válida. Las flechas azules muestrean el campo denso y las trayectorias verdes muestran puntos seguidos con Lucas–Kanade.
+
+La estimación no distingue por sí sola movimiento de objeto y de cámara. Regiones uniformes aportan poca evidencia; bordes conservan la ambigüedad de apertura; oclusiones y desoclusiones no tienen pareja visible; cambios de exposición, iluminación y reflejos contradicen la constancia de brillo. Por ello, un flujo denso también necesita máscaras, consistencia temporal u otra señal si la aplicación requiere fiabilidad.
+
+#### Evaluación controlada y comparación con flujo disperso
+
+Las escenas sintéticas proporcionan el movimiento de referencia. Se calcula el **error endpoint** por píxel como la distancia euclídea entre el vector estimado y el conocido, y se resume solo sobre la máscara de píxeles con correspondencia visible en ambas imágenes. No se penaliza como «error del método» un píxel oculto que no tiene una respuesta observable. Lucas–Kanade se evalúa en las esquinas detectadas que sobreviven al estado de seguimiento, están dentro de la imagen y caen en la máscara válida.
+
+![Error endpoint medio de Farnebäck por tamaño de ventana en las dos escenas](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/17_flujo_optico/3_Error_Por_Ventana.png)
+
+En Python 3.12/OpenCV 4.14, la traslación uniforme dio 0,0029 px de error medio para `winsize=21` y 0,0047 px en los puntos Lucas–Kanade evaluados. En la escena por capas, Farnebäck dio 4,1672 px con ventana 21 y Lucas–Kanade 5,7333 px. El C++17 con OpenCV 4.6 obtuvo 0,0033 px y 0,0045 px en la traslación; en la escena por capas, 4,4688 px para Farnebäck y 4,2636 px para Lucas–Kanade. Los resultados pequeños de traslación corresponden a un caso sintético favorable. En la escena con borde móvil, el orden cambia según implementación/build: no hay un ganador universal, y la evaluación dispersa cubre menos del 0,1 % de los píxeles frente a aproximadamente 97 % de la región densa válida.
+
+![Métricas por escena y método, incluidas cobertura y percentiles](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/17_flujo_optico/3_metricas_flujo_denso.png)
+
+La imagen del campo, las métricas y el error son complementarios: una cifra media puede ocultar errores grandes concentrados en los bordes, visibles en el percentil 90 y en el mapa espacial. Los [resultados Python](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/17_flujo_optico/3_metricas_flujo_denso.csv) y [C++17](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/17_flujo_optico/3_metricas_flujo_denso_cpp.csv) conservan número de muestras, cobertura, media, mediana y percentil 90. Las diferencias entre versiones se esperan porque Python y C++ usan texturas aleatorias deterministas distintas y builds de OpenCV distintos. Son demostraciones controladas, no una evaluación de datos reales.
 
 #### 🧪 Ejemplo integrado
 
-En un clip de cámara fija se puede visualizar el flujo de un objeto que cruza el fondo. Si la cámara se mueve, el campo incluye además el movimiento aparente del entorno.
-
-> **Código/figura — TODO:** calcular flujo Farnebäck y visualizar dirección/magnitud sobre un clip; marcar baja confianza en paredes lisas y oclusiones.
+El ejercicio construye dos parejas reproducibles: una traslación conocida y un objeto texturizado que se desplaza sobre un fondo con una región ocluida. Ejecuta Farnebäck con tres tamaños de ventana, contrasta el campo con Lucas–Kanade disperso y calcula errores solo donde se conoce una correspondencia visible. Python genera las figuras y los CSV; C++17 calcula y guarda las mismas clases de métricas. Consulta el [README del ejemplo 7.3](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/17_flujo_optico/README_7_3.md), el [código Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/17_flujo_optico/python/3_flujo_optico_denso.py) y el [código C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/17_flujo_optico/cpp/3_flujo_optico_denso.cpp).
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Interpretar todo vector como fiable | Marcar o descartar zonas ambiguas y ocluidas. |
-| Comparar magnitudes sin controlar intervalo entre cuadros | Registrar FPS/tiempo real entre cuadros. |
-| Usar color HSV de visualización como unidad | Convertir magnitudes a píxeles/cuadro o escala métrica calibrada. |
+| Suponer que denso equivale a fiable | Revisar textura, oclusión, bordes y consistencia; en las zonas sin correspondencia no existe una referencia recuperable. |
+| Comparar el brillo de mapas normalizados por separado | Fijar y rotular una escala visual común, o conservar los vectores numéricos originales. |
+| Interpretar el color HSV como una magnitud física | Consultar el campo `(dx,dy)` en píxeles por pareja; HSV solo codifica el vector con una escala elegida para mostrarlo. |
+| Comparar métodos sin informar cobertura | Reportar máscara, píxeles o tracks evaluados y métricas bajo esa misma referencia. |
+| Aumentar la ventana para reducir el error sin revisar bordes | Inspeccionar objetos cercanos: una ventana grande puede promediar movimientos de capas diferentes. |
+
+**Resumen.** Farnebäck produce un vector en cada píxel, pero no confianza ni identidad de objeto. La escala de visualización debe mantenerse explícita; oclusiones deben excluirse de una evaluación con referencia. El flujo denso ofrece cobertura amplia y Lucas–Kanade puntos más escasos, por lo que su precisión media no se compara sin informar cobertura y máscara.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Flujo disperso](#72-flujo-optico-disperso-y-lucas-kanade) | Contrasta cobertura completa y puntos seleccionados. |
+| [Flujo disperso](#72-flujo-optico-disperso-y-lucas-kanade) | Contrasta el campo por píxel con tracks en esquinas y sus estados. |
 | [Fondo, movimiento y semántica](Scene-understanding-2-camara-fija-escena-dinamica#2-1-fondo-movimiento-y-semantica) | Combina movimiento con modelo de fondo y detecciones. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Dense Optical Flow](https://docs.opencv.org/4.x/d4/dee/tutorial_optical_flow.html) | Método Farnebäck y visualización del campo denso. |
-| [Farnebäck, Two-Frame Motion Estimation Based on Polynomial Expansion](https://doi.org/10.1007/3-540-45103-X_50) | Formulación del método de flujo denso. |
+| [OpenCV 4.13 — Optical Flow](https://docs.opencv.org/4.13.0/d4/dee/tutorial_optical_flow.html) | Uso de Farnebäck y codificación HSV del campo de flujo. |
+| [OpenCV 4.13 — Motion Analysis and Object Tracking](https://docs.opencv.org/4.13.0/dc/d6b/group__video__track.html) | Firma de `calcOpticalFlowFarneback` y significado de sus parámetros. |
+| [Farnebäck, Two-Frame Motion Estimation Based on Polynomial Expansion](https://doi.org/10.1007/3-540-45103-X_50) | Aproximación por expansión polinómica para estimar movimiento entre dos cuadros. |
 
 <a id="8-geometria-multivista-estereo-y-profundidad"></a>
 ## 8. Geometría multivista, estéreo y profundidad
