@@ -297,39 +297,88 @@ flowchart LR
 <a id="81-geometria-epipolar"></a>
 ### 8.1. Geometría epipolar
 
-El centro de cada cámara y un punto 3D definen un plano epipolar; su intersección con el plano de imagen forma una línea epipolar. Por ello, un punto en una imagen restringe su pareja a una línea en la otra, bajo el modelo de cámara y correspondencia.
+Cuando dos cámaras ven un mismo punto 3D, los dos centros de cámara y ese punto forman un **plano epipolar**. Cada plano de imagen corta ese plano en una **línea epipolar**. Por tanto, dado un punto de la primera imagen, su correspondencia geométrica en la segunda debe encontrarse sobre una línea, no en cualquier píxel.
 
-La matriz fundamental relaciona coordenadas de píxel sin requerir intrínsecos conocidos; la matriz esencial expresa la relación en coordenadas normalizadas para cámaras calibradas. Son modelos distintos y sus estimaciones pueden degenerar con escenas planas, movimiento pequeño o correspondencias mal distribuidas.
+![Esquema de dos centros de cámara, baseline, punto 3D, plano epipolar y líneas en ambas imágenes](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/18_geometria_epipolar/1_diagrama_geometria_epipolar.svg)
 
-**Resumen.** Geometría epipolar reduce búsqueda y permite comprobar consistencia; no resuelve la correspondencia por sí sola.
+El centro de una cámara proyectado en la otra imagen es su **epípolo**: el punto por el que pasan las líneas epipolares de esa vista. La línea que corresponde a un punto no identifica por sí sola el punto correcto; reduce la búsqueda y permite medir consistencia geométrica.
+
+#### La matriz fundamental y las líneas
+
+Representamos puntos de imagen en coordenadas homogéneas como `x₁` y `x₂`. La matriz fundamental `F` impone la restricción
+
+`x₂ᵀ F x₁ = 0`.
+
+La línea inducida en la segunda imagen es `l₂ = F x₁`; en la primera, `l₁ = Fᵀ x₂`. La matriz `F` tiene rango dos y se determina solo hasta un factor de escala. Relaciona píxeles de ambas vistas y no necesita que conozcamos los intrínsecos para formular la restricción, aunque la distorsión de lente debe corregirse o modelarse para que el modelo pinhole resulte adecuado.
+
+#### `F` y la matriz esencial `E`
+
+La matriz esencial describe la misma geometría cuando se usan coordenadas normalizadas de cámara y se conocen los intrínsecos. Para puntos ideales en píxeles, su relación es `E = K₂ᵀ F K₁`; de manera equivalente, `x₂nᵀ E x₁n = 0`, donde `x₁n = K₁⁻¹ x₁` y `x₂n = K₂⁻¹ x₂`. `E` tiene dos valores singulares iguales y uno nulo en el modelo ideal. Con distorsión, se trabaja con puntos corregidos o se pasan los coeficientes compatibles con la función de OpenCV.
+
+Conocer `E` puede servir para recuperar una rotación y la dirección de la traslación relativa, pero no la escala de esa traslación por sí sola. La pose estéreo, la calibración conjunta y la rectificación se desarrollan en [8.2](#82-calibracion-estereo-y-rectificacion); aquí usamos `F` y `E` para restringir y diagnosticar correspondencias.
+
+#### Estimación robusta y diagnóstico
+
+Las correspondencias candidatas pueden incluir puntos erróneos. `findFundamentalMat` estima `F`; con RANSAC devuelve también una máscara que separa inliers y outliers según un umbral de distancia a la línea epipolar. En OpenCV, el umbral de RANSAC para `F` se expresa en píxeles y depende de la precisión de localización, resolución y ruido. La máscara indica compatibilidad con el modelo y ese umbral, no que la correspondencia sea semánticamente verdadera. [OpenCV documenta `findFundamentalMat`, el umbral y la máscara](https://docs.opencv.org/4.13.0/d9/d0c/group__calib3d.html).
+
+`computeCorrespondEpilines` calcula la línea correspondiente en la otra vista: con `whichImage=1` usa `l₂ = F x₁`, y con `whichImage=2` usa `l₁ = Fᵀ x₂`. El residuo de Sampson aproxima el error geométrico de primer orden; ayuda a resumir errores, pero no sustituye la inspección de la distribución espacial ni de las correspondencias. OpenCV también ofrece [estimación de `E` con una matriz de cámara y el resto de estas funciones](https://docs.opencv.org/4.13.0/d9/d0c/group__calib3d.html).
+
+El umbral afecta el consenso: uno pequeño puede descartar correspondencias válidas con ruido; uno grande puede aceptar errores. Puntos agrupados en una zona reducen la evidencia geométrica fuera de esa región. Una escena dominada por un plano es degenerada para determinar `F` únicamente a partir de sus correspondencias: una homografía `H` del plano puede ser compatible con una familia de matrices `F = [e']×H`, al variar el epípolo candidato `e'`. Con movimiento casi nulo o rotación pura falta la traslación que aporta la restricción epipolar entre centros distintos.
 
 #### 🧪 Ejemplo integrado
 
-Tras emparejar puntos, se estima una matriz fundamental robusta y se dibuja la línea correspondiente en la otra vista. Una línea que queda lejos del punto emparejado revela error o modelo inadecuado.
+El ejercicio construye dos vistas sintéticas desde puntos 3D de varias profundidades, añade ruido y convierte el 22 % de las parejas en outliers. Estima `F` con RANSAC usando umbrales de 1, 2 y 4 px, estima `E` con los intrínsecos conocidos y dibuja líneas epipolares en los dos sentidos. Como las etiquetas se conocen, calcula precisión y recall de la máscara RANSAC además de residuos de Sampson. No repite la extracción de descriptores de [6.3](Vision-2D-geometria-y-caracteristicas#63-matching-y-criterios-de-correspondencia) ni convierte RANSAC en un tema separado.
 
-> **Código/figura — TODO:** estimar F en pares calibrados/no calibrados y visualizar líneas/residuales; mostrar un caso degenerado.
+![Dos vistas sintéticas con líneas epipolares; verde indica inliers verdaderos y rojo correspondencias falsas](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/18_geometria_epipolar/1_lineas_epipolares_ransac.png)
+
+En Python 3.12/OpenCV 4.14, el umbral de 2 px clasificó 140 de 180 parejas como inliers; en esta escena las 140 eran correspondencias verdaderas y recuperó todas las verdaderas. Al ampliar el umbral a 4 px, el consenso no aumentó. `E`, estimada con la matriz `K` conocida, también clasificó 140 inliers verdaderos. Estos valores describen solo esta escena sintética.
+
+| Modelo y umbral | Inliers / candidatos | Precisión / recall de inliers | Mediana / p90 de Sampson |
+|---|---:|---:|---:|
+| `F`, RANSAC 1 px | 131 / 180 | 100 % / 93,57 % | 0,0531 / 0,2403 px² |
+| `F`, RANSAC 2 px | 140 / 180 | 100 % / 100 % | 0,0603 / 0,3496 px² |
+| `F`, RANSAC 4 px | 140 / 180 | 100 % / 100 % | 0,0603 / 0,3496 px² |
+| `E`, RANSAC 1,5 px y `K` conocida | 140 / 180 | 100 % / 100 % | 0,0724 / 0,4200 px² |
+
+La segunda prueba usa puntos coplanares para entrenamiento y puntos 3D fuera del plano para validación. Construye tres matrices `F = [e']×H`: todas producen residuos pequeños sobre el plano, pero las matrices con epípolos arbitrarios aumentan el residuo en puntos fuera del plano.
+
+| Epípolo usado para construir `F` | Mediana de Sampson en el plano | Mediana en puntos 3D reservados |
+|---|---:|---:|
+| Real | 0,0137 px² | 0,0214 px² |
+| Centro de imagen | 0,0221 px² | 5,1909 px² |
+| Borde de imagen | 0,0127 px² | 1,0696 px² |
+
+Esto muestra la ambigüedad geométrica de los datos planares, no un fallo universal de RANSAC.
+
+Consulta el [README del ejemplo 8.1](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/18_geometria_epipolar/README_8_1.md), el [código Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/18_geometria_epipolar/python/1_geometria_epipolar.py), el [código C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/18_geometria_epipolar/cpp/1_geometria_epipolar.cpp) y los [CSV de métricas](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/assets/18_geometria_epipolar).
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Intercambiar puntos entre imágenes al estimar F | Mantener orden consistente y validar líneas epipolares. |
-| Mezclar F y E | Documentar coordenadas píxel o normalizadas y matriz usada. |
-| Creer que toda coincidencia sobre la línea es verdadera | Usar apariencia, unicidad y consistencia adicional. |
+| Intercambiar el orden de los puntos de las dos imágenes | Mantener `x₁` y `x₂` en el mismo orden al estimar `F`; para dibujar, elegir `whichImage` según la vista de entrada. |
+| Mezclar píxeles con coordenadas normalizadas | Usar `F` con puntos de imagen o `E` con puntos normalizados y sus intrínsecos; corregir distorsión cuando corresponda. |
+| Interpretar un inlier como correspondencia verdadera | Comprobar apariencia, unicidad y distribución; la máscara solo informa consistencia geométrica con el modelo y umbral. |
+| Suponer que RANSAC resuelve una configuración degenerada | Revisar planaridad, movimiento relativo y dispersión espacial; validar con puntos que no se usaron al estimar. |
+| Aumentar el umbral para conseguir más inliers sin medir el efecto | Comparar precisión/recall si hay referencia y residuos bajo el mismo criterio; informar el umbral en píxeles. |
+
+**Resumen.** La geometría epipolar reduce la búsqueda a una línea y permite revisar correspondencias entre vistas. `F` opera en píxeles; `E` usa coordenadas normalizadas con calibración. RANSAC filtra incompatibilidades, pero la línea no prueba identidad y los datos planares o mal distribuidos pueden dejar indeterminada la geometría.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [RANSAC y homografía](Vision-2D-geometria-y-caracteristicas#64-ransac-y-homografia-entre-imagenes) | Comparte correspondencias y verificación robusta con otro modelo. |
-| [Calibración estéreo](#82-calibracion-estereo-y-rectificacion) | Convierte restricciones en una disposición de imágenes rectificadas. |
+| [Matching y criterios de correspondencia](Vision-2D-geometria-y-caracteristicas#63-matching-y-criterios-de-correspondencia) | Proporciona los pares candidatos a los que se aplica la restricción geométrica. |
+| [RANSAC y homografía](Vision-2D-geometria-y-caracteristicas#64-ransac-y-homografia-entre-imagenes) | Contrasta consenso para una homografía con el consenso de la matriz fundamental. |
+| [Calibración estéreo y rectificación](#82-calibracion-estereo-y-rectificacion) | Usa geometría epipolar para calibrar/verificar el par y alinear sus líneas. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — calib3d](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html) | Matrices esencial/fundamental y funciones de estimación. |
-| [Hartley and Zisserman, Multiple View Geometry](https://www.robots.ox.ac.uk/~vgg/hzbook/) | Tratamiento geométrico de cámaras y vistas múltiples. |
+| [OpenCV 4.13 — Camera Calibration and 3D Reconstruction](https://docs.opencv.org/4.13.0/d9/d0c/group__calib3d.html) | API vigente de `findFundamentalMat`, RANSAC, máscara, umbral en píxeles, `findEssentialMat`, `computeCorrespondEpilines` y distancia de Sampson. |
+| [OpenCV — tutorial de geometría epipolar](https://docs.opencv.org/4.x/d9/db7/tutorial_py_table_of_contents_calib3d.html) | Ubicación y propósito del tutorial de geometría epipolar dentro de calibración y reconstrucción. |
+| [Hartley y Zisserman, *Multiple View Geometry in Computer Vision*, 2.ª edición](https://www.robots.ox.ac.uk/~vgg/hzbook/) | Geometría de dos vistas, matrices fundamental y esencial, planaridad y configuraciones degeneradas. |
 
 <a id="82-calibracion-estereo-y-rectificacion"></a>
 ### 8.2. Calibración estéreo y rectificación
