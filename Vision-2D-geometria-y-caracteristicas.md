@@ -635,39 +635,90 @@ Python genera las figuras y C++17 las dos imágenes de entrada y métricas equiv
 <a id="64-ransac-y-homografia-entre-imagenes"></a>
 ### 6.4. RANSAC y homografía entre imágenes
 
-RANSAC genera modelos a partir de subconjuntos y cuenta observaciones compatibles dentro de un umbral de error. Una homografía relaciona coordenadas entre planos proyectivos; resulta útil para una escena plana o una cámara que rota alrededor de su centro óptico. En escenas con profundidad y traslación, paralaje produce discrepancias y una sola homografía no explica todos los puntos.
+En [6.3](#63-matching-y-criterios-de-correspondencia), los descriptores producen correspondencias candidatas. Aunque el ratio test reduzca asociaciones ambiguas, todavía pueden quedar puntos que no siguen la misma geometría. Este subapartado estima una homografía con consenso robusto y estudia qué significa que una pareja sea *inlier* respecto a ese modelo.
 
-El umbral de reproyección depende de resolución, ruido y precisión deseada. Un gran número de inliers no basta si están concentrados en una zona o si el modelo no corresponde a la geometría. Es conveniente revisar la distribución y residuales.
+#### La homografía como modelo
 
-**Resumen.** RANSAC reduce influencia de outliers bajo un modelo; homografía no es un modelo universal de movimiento de cámara.
+Una homografía es una matriz `H` de `3×3`, definida hasta un factor de escala, que transforma coordenadas entre dos planos proyectivos. Con vectores homogéneos, `p' ~ H p`; se divide por la tercera componente para recuperar píxeles. La estimación mínima requiere cuatro pares de puntos en posición general (no colineales). Si se usan más parejas, una estimación ordinaria de mínimos cuadrados puede quedar sesgada por correspondencias incorrectas.
+
+El modelo es adecuado para puntos de una misma superficie plana observada desde dos posiciones. También existe una homografía entre imágenes para una rotación pura de cámara, sin traslación. En una escena 3D con traslación, los objetos a distintas profundidades sufren paralajes distintos: una única `H` puede alinear el plano dominante, pero dejar residuo en otros planos. Por eso RANSAC no puede convertir un modelo inadecuado en uno correcto.
+
+#### Consenso RANSAC y umbral
+
+RANSAC repite estos pasos hasta su límite de iteraciones o confianza:
+
+1. Selecciona una muestra mínima de correspondencias no degeneradas.
+2. Estima una homografía provisional.
+3. Proyecta los puntos y mide su error de transferencia en píxeles.
+4. Considera *inlier* una pareja cuyo error no supera el umbral; el resto es *outlier* para esa hipótesis.
+5. Conserva el consenso más fuerte y reestima el modelo con sus inliers.
+
+OpenCV expone este flujo con `findHomography`; la salida incluye la matriz y una máscara que marca las correspondencias aceptadas por el método robusto. En Python, la llamada esencial es:
+
+```python
+H, mascara = cv2.findHomography(puntos_A, puntos_B, cv2.RANSAC, 4.0)
+```
+
+El programa del ejemplo fija además `maxIters=5000` y `confidence=0.999`. El umbral es una distancia en píxeles: si es demasiado pequeño puede excluir puntos válidos por ruido; si es grande puede admitir asociaciones incorrectas. Debe ajustarse a la resolución y precisión de los puntos, no copiarse como una constante universal. El ejemplo usa `4 px` como valor de trabajo y compara también `2 px` y `8 px`.
+
+La máscara es evidencia de compatibilidad con el modelo y el umbral elegidos, no una etiqueta de verdad. Una correspondencia puede ser correcta para un objeto cercano y aun así quedar fuera del consenso que representa el fondo. También hay que inspeccionar la extensión espacial: un grupo numeroso concentrado en una región pequeña puede determinar mal el comportamiento de la homografía fuera de esa región.
+
+**Resumen.** RANSAC reduce la influencia de matches incompatibles con un modelo. La homografía describe una relación planar (o rotación pura), y un inlier significa “compatible con esta `H` y este umbral”, no “verdadero en toda la escena”.
 
 #### 🧪 Ejemplo integrado
 
-Una vista de una página impresa puede rectificarse con una homografía. Si además hay objetos sobresalientes, sus puntos no se alinearán con la misma transformación que el plano del papel.
+El ejemplo compara dos pares sintéticos. En el primero, toda la textura pertenece a un plano y la imagen B se obtiene con una transformación proyectiva conocida. En el segundo, un fondo y una tarjeta cercana se transforman con homografías distintas para representar paralaje y oclusión. Se detectan y describen puntos SIFT y ORB, se proponen candidatos con el mismo KNN/ratio del 6.3 y se estima `H` con RANSAC. La transformación generadora etiqueta, por separado, si cada match concuerda con su plano real; así se pueden reconocer matches válidos del primer plano que RANSAC rechaza al ajustar el fondo.
 
-> **Código/figura — TODO:** dibujar matches, inliers y plano rectificado en una escena plana y una no plana; permitirá ver el caso donde la homografía deja residuales sistemáticos.
+![Parejas de entrada para el caso planar y el caso con paralaje](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/16_matching_homografia/4_Parejas_Entrada.png)
+
+![Flujo de muestreo, estimación, residuos y consenso de RANSAC](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/16_matching_homografia/4_Flujo_RANSAC.svg)
+
+![Matches SIFT antes de RANSAC y clasificados como inliers/outliers para cada escena](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/16_matching_homografia/4_Matches_RANSAC_SIFT.png)
+
+![Matches ORB antes de RANSAC y clasificados como inliers/outliers para cada escena](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/16_matching_homografia/4_Matches_RANSAC_ORB.png)
+
+![Alineamiento de las imágenes con la homografía estimada: el plano se registra y el objeto cercano deja residuo por paralaje](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/16_matching_homografia/4_Rectificacion_Planar_Y_Paralaje.png)
+
+Con Python 3.12 y OpenCV 4.14, ratio produjo `649` candidatos SIFT y `415` ORB en el par plano; con `4 px`, RANSAC conservó `467` y `185`, respectivamente. En el par con paralaje, produjo `649` candidatos SIFT y `539` ORB; el modelo global conservó `436` y `234`. La evaluación sintética identifica `464` matches correctos para SIFT y `317` para ORB; RANSAC rechazó `29` y `83` de esos matches porque no siguen la homografía dominante del fondo. Son medidas de estas imágenes y parámetros, no resultados esperables para cualquier escena.
+
+Al pasar de `2 px` a `8 px`, aumentó el número de inliers en todos los casos; en el caso con paralaje también descendió la precisión sintética de los inliers. Por eso el código registra umbral, cobertura en una rejilla, fracción de área convexa y residuos, además del conteo. Las versiones Python/OpenCV 4.14 y C++/OpenCV 4.6 producen conteos cercanos, con pequeñas diferencias por versión y detección; no se presentan como igualdad exacta.
+
+Los programas Python y C++17 y el CSV se encuentran en [recursos del 6.4](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/16_matching_homografia). Para ejecutar desde la raíz del repositorio:
+
+```bash
+OpenCV/.venv/bin/python OpenCV/16_matching_homografia/python/4_ransac_homografia.py
+cmake -S OpenCV/16_matching_homografia/cpp -B /tmp/cv-6-4
+cmake --build /tmp/cv-6-4 --target opencv_16_ransac_homografia
+/tmp/cv-6-4/opencv_16_ransac_homografia /tmp/cv-6-4-cpp
+```
+
+Python genera las figuras y C++17 las entradas y métricas. Se usa una salida temporal para que el CSV de C++ no sobrescriba el producido por Python. El [README del ejemplo](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/16_matching_homografia/README.md) enumera archivos y parámetros.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Interpretar inlier como correspondencia verdadera | Verificar distribución, modelo y residuales. |
-| Ajustar umbral solo para aumentar inliers | Relacionarlo con ruido/resolución y validar fuera de muestra. |
-| Usar homografía en escena con paralaje significativo | Considerar geometría epipolar o modelos por planos. |
+| Interpretar todo inlier como correspondencia verdadera | Revisar el error, la distribución y la geometría; la máscara solo expresa compatibilidad con la hipótesis. |
+| Interpretar todo outlier como match falso | Comprobar si el punto está en otro plano o profundidad; una pareja válida puede no seguir la homografía dominante. |
+| Aumentar el umbral para conseguir más inliers | Comparar falsos aceptados y válidos rechazados, y justificarlo con la precisión/resolución del problema. |
+| Confiar en un gran consenso concentrado en una esquina | Medir cobertura espacial y revisar qué zonas quedan fuera del soporte de los puntos. |
+| Aplicar una homografía a una escena 3D con paralaje | Ajustar el modelo a la geometría (p. ej., homografías por plano) o usar geometría epipolar para vistas generales. |
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
 | [Transformaciones y homografía](#51-coordenadas-y-transformaciones-de-imagen) | Explica el modelo que se estima. |
+| [6.3 Matching y criterios de correspondencia](#63-matching-y-criterios-de-correspondencia) | Proporciona los pares de puntos candidatos que RANSAC evalúa. |
 | [Geometría epipolar](Vision-2D-movimiento-y-estereo#81-geometria-epipolar) | Modelo apropiado para correspondencias en vistas generales de una escena 3D. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Features2D + Homography](https://docs.opencv.org/4.x/d7/dff/tutorial_feature_homography.html) | Matching, `findHomography` y reproyección de puntos. |
-| [OpenCV — calib3d](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html) | Estimación robusta de homografía y otras funciones geométricas. |
+| [OpenCV 4.13 — Features2D + Homography](https://docs.opencv.org/4.13.0/d7/dff/tutorial_feature_homography.html) | Flujo de matches, estimación con `findHomography`, máscara robusta y transformación de puntos. |
+| [OpenCV 4.x — `findHomography`](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html) | Error de reproyección, umbral en píxeles, máscara de inliers y parámetros de iteraciones/confianza. |
+| [Hartley y Zisserman — Multiple View Geometry in Computer Vision](https://www.robots.ox.ac.uk/~vgg/hzbook/) | Geometría proyectiva, homografías inducidas por planos y relación con geometría multivista. |
 
 ---
 
