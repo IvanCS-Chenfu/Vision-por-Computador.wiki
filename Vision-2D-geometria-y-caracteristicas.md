@@ -209,17 +209,59 @@ La diferencia máxima entre el cálculo manual y OpenCV es menor que `1,2×10⁻
 <a id="53-calibracion-y-correccion-de-distorsion"></a>
 ### 5.3. Calibración y corrección de distorsión
 
-Calibrar estima parámetros a partir de observaciones 2D de puntos cuyo arreglo o coordenadas 3D se conocen. El método de Zhang usa varias vistas de un patrón plano con orientaciones diferentes y refina parámetros mediante optimización. Las vistas deben cubrir zona y orientación útiles; muchas imágenes casi idénticas aportan menos restricción.
+La calibración monocular estima los parámetros que relacionan puntos del espacio con píxeles. Se observan puntos de un patrón cuya geometría se conoce, se detectan sus posiciones en varias imágenes y se ajustan conjuntamente los parámetros de cámara y la pose del patrón en cada vista. Para un tablero plano, el método de Zhang obtiene restricciones a partir de distintas orientaciones del plano y después refina los parámetros minimizando el error de reproyección.
 
-La calibración produce intrínsecos, distorsión y poses del patrón por vista. El error de reproyección resume discrepancias entre puntos medidos y proyectados, pero un promedio bajo no garantiza buen comportamiento en todo el campo ni con otra resolución, enfoque o configuración. La corrección remapea píxeles y puede recortar bordes; los parámetros deben corresponder al modo de imagen usado.
+En el modelo pinhole, los parámetros intrínsecos se agrupan en la matriz `K` (distancias focales en píxeles y punto principal). La lente añade distorsión, que OpenCV expresa mediante coeficientes radiales y tangenciales, normalmente `k₁, k₂, p₁, p₂, k₃`. Para un punto del tablero `Xᵢ`, una vista `j` predice el píxel
 
-**Resumen.** Calibración es una estimación con datos y modelo; se evalúa con error, cobertura, residuales y condiciones de uso.
+`xᵢⱼ = π(K, D, Rⱼ, tⱼ, Xᵢ)`,
+
+donde `D` representa la distorsión y `Rⱼ, tⱼ` la pose de esa vista. La optimización busca reducir la suma de distancias entre las esquinas observadas `xᵢⱼ` y las proyectadas `x̂ᵢⱼ`. El resultado incluye `K`, `D` y una pose por imagen de calibración; no incluye la escala métrica del tablero si esa escala no se proporciona.
+
+#### Preparar y ajustar la calibración
+
+1. Define el patrón por **esquinas interiores** y especifica su geometría. Un patrón de 10×7 cuadrados, por ejemplo, tiene 9×6 esquinas interiores.
+2. Detecta las esquinas en varias imágenes y refínalas a subpíxel cuando la resolución y el contraste lo permitan.
+3. Usa vistas que varíen posición, inclinación y tamaño aparente. Procura observar distintas zonas del sensor, incluidas las periferias; repetir casi la misma vista aporta poca información nueva.
+4. Ajusta el modelo con `calibrateCamera` y conserva la resolución, el patrón, el tamaño de cuadrado, los parámetros y el conjunto de imágenes junto al resultado.
+5. Examina residuos por vista y por zona. Reserva imágenes para evaluación independiente si se quiere valorar el ajuste fuera de las vistas usadas para estimar `K` y `D`.
+
+El RMS de reproyección resume el tamaño de los residuos, pero no revela por sí solo si están agrupados en una zona, si hay una pose con detecciones malas o si el patrón de distorsión está mal modelado. Tampoco es una medida de exactitud física: depende de la precisión de las esquinas, del patrón, del modelo y de la cobertura de las capturas.
+
+#### Vistas reservadas y corrección de lente
+
+Para valorar imágenes que no participaron en el ajuste global, se mantienen fijos `K` y `D` y se estima la pose del patrón de cada imagen reservada. Se comparan entonces sus esquinas detectadas con las reproyectadas. Es una evaluación independiente de los parámetros intrínsecos y de distorsión, aunque la pose de cada vista reservada sí se estima a partir de sus propias observaciones; no equivale a conocer una pose verdadera externa.
+
+La corrección de distorsión remuestrea la imagen para que sus puntos se ajusten al modelo corregido. En OpenCV se puede obtener una nueva matriz de cámara y una región válida con `getOptimalNewCameraMatrix`, y aplicar el remapeo con `undistort` o mapas precalculados. El parámetro `alpha` controla el compromiso entre conservar píxeles de entrada y evitar bordes vacíos. Cambiar resolución, recortar, hacer zoom o enfocar puede invalidar o exigir adaptar los parámetros; documenta el modo de captura junto a la calibración.
+
+**Resumen.** Una calibración útil requiere patrón conocido, esquinas fiables y vistas variadas. Evalúa residuos espaciales y vistas reservadas, guarda el contexto de captura y revisa el recorte producido por la corrección.
 
 #### 🧪 Ejemplo integrado
 
-Al calibrar con un tablero visible solo en el centro, la distorsión periférica puede estimarse mal. Una prueba independiente en bordes y varias orientaciones ayuda a encontrar esa limitación.
+El ejemplo usa las imágenes de tablero `left01`–`left09` del conjunto de datos oficial de OpenCV para ajustar el modelo y reserva `left11`–`left14` para evaluación. Cada tablero tiene 9×6 esquinas interiores. Como el conjunto no especifica la longitud física de los cuadrados, se usa una unidad por cuadrado: se pueden estimar los intrínsecos y la distorsión, pero las traslaciones quedan en unidades del tablero, no en milímetros.
 
-> **Código — TODO:** calibrar con un conjunto etiquetado de imágenes, guardar parámetros por versión y graficar residuales por vista/posición; enseñará más que reportar un único RMS.
+![Imagen de tablero usada como entrada para la calibración](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/09_transformaciones_geometricas/3_left14.jpg)
+
+El método exige detección completa y detiene la ejecución si falta una imagen, cambia la resolución o no se detecta el tablero. Python genera cobertura de esquinas, RMS por vista, residuos agrupados en una cuadrícula 3×3 y la comparación antes/después de corregir una vista reservada. La pose de esa vista se estima con `solvePnP` manteniendo fijos los intrínsecos y la distorsión aprendidos en las nueve vistas de calibración.
+
+![Cobertura de esquinas en el sensor y RMS de reproyección por vista](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/09_transformaciones_geometricas/3_Cobertura_Y_Residuales.png)
+
+![La misma vista reservada antes y después de corregir la distorsión](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/09_transformaciones_geometricas/3_Correccion_Distorsion.png)
+
+![Comparación entre capturas con cobertura útil y capturas casi redundantes](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/09_transformaciones_geometricas/3_Cobertura_De_Capturas.svg)
+
+Con OpenCV Python 4.14 y C++ 4.6, el RMS de calibración es aproximadamente `0,4527 px`; el RMS ponderado por esquinas en las cuatro vistas reservadas es aproximadamente `0,2959 px`. El resultado sirve para examinar el procedimiento y sus residuos sobre estas imágenes; no certifica una cámara concreta ni demuestra exactitud física. Las 13 imágenes proceden de [`opencv/opencv/samples/data`](https://github.com/opencv/opencv/tree/4.x/samples/data), distribuido bajo [Apache-2.0](https://github.com/opencv/opencv/blob/4.x/LICENSE).
+
+Implementaciones: [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/09_transformaciones_geometricas/python/3_calibracion_camara.py) y [C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/09_transformaciones_geometricas/cpp/3_calibracion_camara.cpp). Ambos guardan la matriz `K`, los coeficientes y metadatos en [YAML](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/assets/09_transformaciones_geometricas/3_calibracion.yaml), además de [residuos por esquina](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/assets/09_transformaciones_geometricas/3_residuos_esquinas.csv), [resumen por vista](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/assets/09_transformaciones_geometricas/3_residuos_por_vista.csv) y [resumen por zona](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/assets/09_transformaciones_geometricas/3_residuos_por_zona.csv).
+
+Desde la raíz del repositorio, Python genera las figuras y los archivos de resultados. C++17 calcula los parámetros y los CSV/YAML:
+
+```bash
+python3 OpenCV/09_transformaciones_geometricas/python/3_calibracion_camara.py
+cmake --build build/09_transformaciones_geometricas --target calibracion_camara
+./build/09_transformaciones_geometricas/calibracion_camara
+```
+
+El [README del ejemplo](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/09_transformaciones_geometricas/README_5_3.md) detalla las salidas y las limitaciones. El diagrama de cobertura es una guía conceptual: no representa una trayectoria obligatoria ni un umbral de calidad universal.
 
 #### ⚠️ Errores frecuentes
 
@@ -228,6 +270,9 @@ Al calibrar con un tablero visible solo en el centro, la distorsión periférica
 | Calibrar una vez y reutilizar tras cambiar resolución/zoom | Recalibrar o transformar parámetros según el modo de cámara. |
 | Usar pocas poses similares | Capturar posiciones/ángulos que cubran campo y orientaciones relevantes. |
 | Tratar RMS global como garantía | Inspeccionar residuales, cobertura y evaluación independiente. |
+| Introducir el número de cuadrados como si fueran esquinas interiores | Configurar el patrón con el número de esquinas detectables por lado. |
+| Mezclar resoluciones, recortes o modos de cámara en una calibración | Mantener el modo consistente y registrar dimensiones y procesamiento aplicado. |
+| Interpretar una pose estimada en vistas reservadas como una referencia conocida | Aclarar que `solvePnP` usa los puntos detectados de esa misma vista para estimar su pose. |
 
 #### 🔗 Contenido relacionado
 
@@ -241,6 +286,7 @@ Al calibrar con un tablero visible solo en el centro, la distorsión periférica
 | Fuente | Concepto respaldado |
 |---|---|
 | [OpenCV — Camera Calibration](https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html) | Procedimiento de calibración y corrección de distorsión. |
+| [OpenCV — Camera Calibration and 3D Reconstruction](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html) | `calibrateCamera`, `solvePnP`, `projectPoints`, matriz de cámara y corrección. |
 | [Zhang (2000)](https://doi.org/10.1109/34.888718) | Patrón plano, múltiples poses y refinamiento de parámetros. |
 
 <a id="54-pose-desde-correspondencias-2d3d"></a>
