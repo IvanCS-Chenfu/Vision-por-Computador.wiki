@@ -121,43 +121,80 @@ El flujo óptico es movimiento aparente en coordenadas de imagen. La constancia 
 <a id="72-flujo-optico-disperso-y-lucas-kanade"></a>
 ### 7.2. Flujo óptico disperso y Lucas–Kanade
 
-Lucas–Kanade estima desplazamiento para puntos seleccionados suponiendo movimiento similar en una ventana pequeña. El ajuste por mínimos cuadrados usa los gradientes locales; pirámides permiten tratar desplazamientos mayores al resolver primero escalas reducidas. Shi–Tomasi o Harris pueden seleccionar puntos con estructura apropiada.
+El flujo disperso estima desplazamientos solo en puntos elegidos, en vez de calcular un vector para cada píxel. **Lucas–Kanade** busca el movimiento de cada punto dentro de una ventana local y supone que los píxeles de esa ventana tienen desplazamientos parecidos. La ventana reúne varias observaciones de la restricción de flujo de [7.1](#71-campo-de-movimiento-y-flujo-optico) y permite ajustar dos componentes por mínimos cuadrados.
 
-La función de OpenCV devuelve puntos, estado y a veces error asociado. El estado no es una identidad persistente: los puntos pueden perderse y no deben reciclarse como si fueran tracks semánticos largos sin gestión adicional.
+#### Ajuste local y calidad de los puntos
 
-**Resumen.** El método es disperso, eficiente y local; su salida debe filtrarse ante oclusión, cambios grandes y regiones mal condicionadas.
+Para los píxeles `q` de una ventana `Ω`, el ajuste idealiza el problema como:
+
+```text
+min(u,v) Σ(q∈Ω) [Ix(q)·u + Iy(q)·v + It(q)]²
+```
+
+La matriz normal que se resuelve contiene los gradientes espaciales:
+
+```text
+G = Σ(q∈Ω) [[Ix², Ix·Iy], [Ix·Iy, Iy²]]
+```
+
+Si ambos autovalores de `G` son grandes, la ventana tiene variación en dos direcciones y el desplazamiento puede quedar bien condicionado. Si ambos son pequeños, la región es casi uniforme; si uno domina y el otro es pequeño, se parece a un borde y conserva la ambigüedad del [problema de apertura](#71-campo-de-movimiento-y-flujo-optico). Esto conecta Lucas–Kanade con la calidad de esquinas de [Shi–Tomasi y Harris](Vision-2D-geometria-y-caracteristicas#61-detectores-de-esquinas-y-puntos-clave): las esquinas suelen aportar gradiente en dos direcciones.
+
+La hipótesis local puede fallar si la ventana cruza un borde entre objetos con movimientos distintos, si el punto se ocluye o si la apariencia cambia. Una ventana mayor suma evidencia, pero puede mezclar movimientos; una menor respeta mejor la localidad y puede quedar mal condicionada.
+
+#### Pirámides para desplazamientos mayores
+
+La versión piramidal resuelve primero el seguimiento en imágenes reducidas, donde un desplazamiento grande ocupa menos píxeles, y propaga/refina el resultado hacia las escalas más finas. En OpenCV, `maxLevel` es el índice máximo de nivel permitido: `0` significa trabajar sin niveles adicionales. La pirámide amplía el rango útil, pero no recupera textura ausente ni resuelve por sí sola oclusiones o cambios de apariencia.
+
+#### Salida y ciclo de vida de un track
+
+`goodFeaturesToTrack` puede proponer esquinas iniciales mediante el criterio de Shi–Tomasi. `calcOpticalFlowPyrLK` devuelve las posiciones nuevas y un vector `status`: un valor distinto de cero indica que el método encontró flujo para ese punto en esa pareja de imágenes. Si `status` es cero, el valor de `err` correspondiente no está definido; cuando sí existe, su significado depende de los flags usados. Ninguno de esos datos es una probabilidad calibrada ni una identidad persistente.
+
+Una comprobación **forward–backward** estima el punto de anterior a siguiente y luego lo vuelve a seguir hacia atrás. La distancia entre la posición original y la recuperada sirve para rechazar algunos seguimientos inconsistentes. El umbral es una decisión de la aplicación, no una garantía; puede fallar junto con el estimador.
+
+Al pasar de cuadro a cuadro, una aplicación debe conservar las correspondencias válidas, descartar las fallidas y, si necesita más cobertura, detectar nuevos puntos. Los identificadores que aparecen en una visualización de tracks pertenecen a esa gestión local. Tras una oclusión, una esquina redetectada no recupera automáticamente la identidad anterior; enlazar objetos a través de oclusiones requiere tracking semántico u otras pistas.
 
 #### 🧪 Ejemplo integrado
 
-```python
-p1, estado, error = cv2.calcOpticalFlowPyrLK(anterior, siguiente, p0, None)
-```
+El ejercicio genera una secuencia determinista con textura, movimiento suave, desplazamiento rápido y un ocultador temporal. Selecciona esquinas, sigue cada punto entre cuadros, filtra por estado, límites de imagen y consistencia forward–backward, y redetecta puntos cuando bajan los activos. Las trayectorias coloreadas muestran una muestra de los tracks; la tabla de eventos conserva el resultado por punto y cuadro.
 
-Se conservan los puntos cuyo estado indica seguimiento válido y se evalúan sus desplazamientos; no basta con dibujar todos los puntos devueltos.
+![Trayectorias de esquinas en movimiento suave, rápido, oclusión y recuperación](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/17_flujo_optico/2_trayectorias_lucas_kanade.png)
 
-> **Código/vídeo — TODO:** seguir esquinas en un clip con movimiento suave, rápido y oclusión; mostrar estado y pérdida de puntos.
+![Cantidad de puntos activos, nuevas detecciones y pérdidas acumuladas durante la secuencia](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/17_flujo_optico/2_estado_tracks.png)
+
+Los datos de esta ejecución ilustran el efecto de volver a detectar puntos: con Python 3.12/OpenCV 4.14 terminaron 104 tracks activos y se registraron 124 pérdidas a lo largo de los 36 cuadros; C++17/OpenCV 4.6 terminó con 104 activos y 123 pérdidas. Los recuentos dependen del build y de la discretización, no son una medida universal de calidad. La secuencia de entrada y sus parámetros están en [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/17_flujo_optico/python/2_seguimiento_lucas_kanade.py), [C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/17_flujo_optico/cpp/2_seguimiento_lucas_kanade.cpp) y el [README del ejercicio](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/17_flujo_optico/README_7_2.md).
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Reutilizar puntos perdidos | Filtrar por estado/residuo y volver a detectar cuando convenga. |
-| Usar ventana pequeña para gran desplazamiento | Ajustar pirámide y comprobar que la apariencia sigue siendo comparable. |
-| Llamar identidad estable al punto | Distinguir seguimiento local de identificación entre oclusiones o sesiones. |
+| Conservar un punto solo porque OpenCV devuelve una coordenada | Filtra el `status`, comprueba que la posición esté dentro de la imagen y usa una validación adicional si la tarea la requiere. |
+| Tratar `err` como confianza universal | Consulta los flags activos y no interpretes `err` cuando `status` indica fallo; el código usa consistencia forward–backward como diagnóstico adicional. |
+| Esperar que una pirámide resuelva cualquier salto | Revisa el desplazamiento entre cuadros y la textura; los niveles finitos no recuperan correspondencias destruidas. |
+| Ampliar la ventana sin considerar límites de objeto | Una ventana que cruza dos movimientos mezcla sus gradientes y puede seguir un desplazamiento que no representa ninguno de los dos. |
+| Reutilizar la posición de un punto perdido como si conservara identidad | Descártala, vuelve a detectar si hace falta y trata la identidad tras oclusión como un problema separado. |
+
+#### 💡 Resumen
+
+Lucas–Kanade ajusta el flujo en una ventana y la pirámide ayuda con desplazamientos mayores. El estado de la API solo informa si encontró flujo según sus criterios; la aplicación debe filtrar, gestionar pérdidas y detectar nuevos puntos. Un track local no equivale a la identidad persistente de un objeto.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Detectores de puntos clave](Vision-2D-geometria-y-caracteristicas#61-detectores-de-esquinas-y-puntos-clave) | Aporta puntos iniciales con textura en varias direcciones. |
-| [Identidad temporal en Scene understanding](Scene-understanding-2-camara-fija-escena-dinamica#2-2-identidad-y-estado-a-traves-del-video) | Gestiona tracks de objetos a nivel semántico. |
+| [Campo de movimiento, constancia de brillo y apertura](#71-campo-de-movimiento-y-flujo-optico) | Proporciona la ecuación local y explica por qué un borde aislado no fija dos componentes. |
+| [Detectores de puntos clave](Vision-2D-geometria-y-caracteristicas#61-detectores-de-esquinas-y-puntos-clave) | Shi–Tomasi/Harris seleccionan regiones con gradientes útiles para el ajuste local. |
+| [Flujo óptico denso](#73-flujo-optico-denso) | Contrasta el seguimiento de puntos con una estimación distribuida por píxel. |
+| [Identidad temporal en Scene understanding](Scene-understanding-2-camara-fija-escena-dinamica#2-2-identidad-y-estado-a-traves-del-video) | Gestiona identidad de objetos, una tarea distinta de propagar puntos locales. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Lucas–Kanade Optical Flow](https://docs.opencv.org/4.x/d4/dee/tutorial_optical_flow.html) | `calcOpticalFlowPyrLK`, selección de puntos y pirámide. |
-| [Lucas and Kanade (1981)](https://ijcai.org/proceedings/1981/127) | Método de alineamiento local. |
+| [OpenCV 4.13 — Optical Flow](https://docs.opencv.org/4.13.0/d4/dee/tutorial_optical_flow.html) | Ventana local de Lucas–Kanade, uso de Shi–Tomasi y seguimiento piramidal con `calcOpticalFlowPyrLK`. |
+| [OpenCV 4.13 — Motion Analysis and Object Tracking](https://docs.opencv.org/4.13.0/dc/d6b/group__video__track.html) | Parámetros de la pirámide, posición nueva, estado y significado condicional de `err`. |
+| [Lucas y Kanade (1981), “An Iterative Image Registration Technique with an Application to Stereo Vision”](https://ijcai.org/proceedings/1981/127) | Ajuste local por mínimos cuadrados para registro/seguimiento entre imágenes. |
+
+> **Vídeo pendiente de grabación por el usuario.** El [guion 7.2](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/17_flujo_optico/2_guion_video.md) propone mostrar la secuencia sintética y narrar la pérdida y redetección durante la oclusión.
 
 <a id="73-flujo-optico-denso"></a>
 ### 7.3. Flujo óptico denso
