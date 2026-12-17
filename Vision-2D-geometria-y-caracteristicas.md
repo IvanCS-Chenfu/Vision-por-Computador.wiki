@@ -292,17 +292,41 @@ El [README del ejemplo](https://github.com/IvanCS-Chenfu/Vision-por-Computador/b
 <a id="54-pose-desde-correspondencias-2d3d"></a>
 ### 5.4. Pose desde correspondencias 2D–3D
 
-El problema PnP estima una transformación de pose usando puntos 3D conocidos y sus proyecciones 2D, junto con parámetros de cámara. La pose depende de las convenciones de coordenadas y puede ser ambigua o inestable si puntos están mal distribuidos, son casi coplanares o contienen errores.
+El problema *Perspective-n-Point* (PnP) estima la pose de un objeto respecto a una cámara a partir de correspondencias entre puntos 3D del objeto y sus posiciones 2D en la imagen. Se necesitan los puntos en un marco 3D definido, sus píxeles observados y los intrínsecos de cámara; también se pasan los coeficientes de distorsión si las observaciones siguen distorsionadas. La calibración de [5.3](#53-calibracion-y-correccion-de-distorsion) proporciona `K` y `D`.
 
-RANSAC puede reducir el efecto de correspondencias erróneas al ajustar hipótesis sobre subconjuntos, pero no convierte puntos incorrectos en evidencia correcta. La pose de una vista respecto a un marco conocido es distinta de acumular movimiento entre cuadros; esa integración es odometría/SLAM.
+La pose devuelta por `solvePnP` transforma coordenadas del objeto al marco de cámara:
 
-**Resumen.** PnP estima pose respecto a geometría 3D conocida; no estima por sí solo trayectoria global ni mapa.
+`X_c = R X_o + t`,
+
+donde `R` es la rotación y `t` la traslación. OpenCV suele representar `R` mediante un vector de Rodrigues; al invertir esta transformación se obtiene la pose de la cámara expresada en el marco del objeto. Hay que declarar el marco y el sentido antes de interpretar signos o comparar poses. La función ajusta la transformación para que la proyección de los puntos 3D se acerque a las observaciones 2D. [La documentación de OpenCV detalla las entradas, métodos PnP y refinamiento](https://docs.opencv.org/4.13.0/d5/d1f/calib3d_solvePnP.html).
+
+Con más correspondencias que las mínimas requeridas por el método, el sistema queda sobredeterminado y se busca una solución que explique el conjunto. Una distribución geométrica pobre, medidas ruidosas o una calibración inadecuada pueden volver la pose imprecisa o ambigua. Las correspondencias falsas pueden arrastrar una solución ordinaria; `solvePnPRansac` propone y evalúa hipótesis con subconjuntos para identificar inliers, y después se puede refinar la pose usando esos inliers. El umbral de reproyección y los demás parámetros deben corresponder al ruido y a la escala de píxel del problema; no existe un único ajuste válido para todos los datos.
+
+RANSAC no descubre si el marco 3D, la calibración o el modelo de cámara son correctos, ni convierte puntos erróneos en evidencia válida: intenta separar asociaciones compatibles de las incompatibles bajo un umbral. La pose de una vista respecto a un marco conocido tampoco es una trayectoria. La odometría estima movimiento entre vistas y lo acumula; SLAM estima poses junto con una representación del entorno y puede reutilizar observaciones anteriores.
+
+**Resumen.** PnP estima la transformación objeto→cámara con correspondencias 3D–2D y calibración. Comprueba la pose con reproyección, declara sus marcos y unidades, y usa un método robusto si puede haber asociaciones falsas. Una pose aislada no es una trayectoria ni un mapa.
 
 #### 🧪 Ejemplo integrado
 
-Un patrón con esquinas y dimensiones conocidas aporta puntos 3D. Sus esquinas observadas en una imagen permiten estimar pose y reproyectarlas; residuales grandes pueden revelar correspondencias o calibración inadecuadas.
+El ejemplo crea una nube de 60 puntos 3D distribuidos en tres caras de un bloque, la proyecta con `K` y `D` guardados en el subapartado 5.3 y conoce la pose que generó la imagen. Añade ruido gaussiano de `0,45 px` y sustituye 12 de 60 píxeles por valores atípicos. Compara `solvePnP` sobre todos los pares con `solvePnPRansac` y un refinamiento sobre sus inliers. Como es una escena sintética, se puede comparar la rotación y traslación estimadas con la pose verdadera; las coordenadas del objeto usan unidades arbitrarias.
 
-> **Código — TODO:** estimar pose de un patrón y superponer ejes reproyectados; mostrará marcos, convenciones y error de reproyección.
+![Correspondencias sintéticas, ejes proyectados y comparación de PnP ordinario con PnP-RANSAC](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/09_transformaciones_geometricas/4_Pose_PnP_Resultados.png)
+
+![Diferencia entre pose de una vista, odometría y SLAM](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/09_transformaciones_geometricas/4_Pose_Odometria_SLAM.svg)
+
+En Python 3.12 con OpenCV 4.14, PnP ordinario obtuvo alrededor de `117,42°` de error de orientación y `3,89` unidades de error de traslación. PnP-RANSAC identificó 48 inliers y, tras refinarlos, quedó en torno a `0,22°` y `0,0048` unidades. El RMSE en las correspondencias correctas conocidas bajó de `113,59 px` a `0,597 px`. Son resultados de la escena y semilla de Python; C++ usa una secuencia determinista diferente, por lo que las cifras no se comparan punto por punto. La figura reporta las métricas generadas por Python.
+
+Implementaciones: [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/09_transformaciones_geometricas/python/4_pose_pnp.py) y [C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/09_transformaciones_geometricas/cpp/4_pose_pnp.cpp). Los [CSV de métricas](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/assets/09_transformaciones_geometricas/4_metricas_pose.csv), [poses](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/assets/09_transformaciones_geometricas/4_pose_estimada.csv) y [correspondencias/reproyecciones](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/assets/09_transformaciones_geometricas/4_correspondencias_y_reproyeccion.csv) permiten examinar los valores punto por punto.
+
+Desde la raíz del repositorio:
+
+```bash
+python3 OpenCV/09_transformaciones_geometricas/python/4_pose_pnp.py
+cmake --build build/09_transformaciones_geometricas --target pose_pnp
+./build/09_transformaciones_geometricas/pose_pnp
+```
+
+El [README del ejemplo](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/09_transformaciones_geometricas/README_5_4.md) describe la escena, los parámetros de RANSAC y las salidas.
 
 #### ⚠️ Errores frecuentes
 
@@ -311,6 +335,10 @@ Un patrón con esquinas y dimensiones conocidas aporta puntos 3D. Sus esquinas o
 | No indicar marco y sentido de la pose | Escribir explícitamente transformación de objeto a cámara o inversa. |
 | Usar intrínsecos de otra resolución | Vincular calibración con modo y escala de imagen. |
 | Llamar trayectoria a una pose aislada | Explicar qué marco la referencia y qué tiempo abarca. |
+| Usar PnP sin calibración adecuada | Comprobar que `K`, distorsión y resolución corresponden a las observaciones. |
+| Confiar en un ajuste con asociaciones falsas | Revisar inliers y residuos; ajustar umbral a la escala y al ruido de píxel. |
+| Confundir el marco de objeto con el de cámara | Anotar qué transformación se estima antes de invertirla o interpretar `t`. |
+| Presentar una prueba sintética como una medición real | Separar los datos simulados y la comparación con la pose generadora de una evaluación física. |
 
 #### 🔗 Contenido relacionado
 
@@ -323,7 +351,7 @@ Un patrón con esquinas y dimensiones conocidas aporta puntos 3D. Sus esquinas o
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — `solvePnP`](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html) | Estimación de pose desde puntos objeto/imagen y calibración. |
+| [OpenCV — Perspective-n-Point pose computation](https://docs.opencv.org/4.13.0/d5/d1f/calib3d_solvePnP.html) | Entradas 3D/2D, sentido de la transformación, métodos PnP, RANSAC y refinamiento. |
 
 <a id="6-caracteristicas-locales-y-correspondencias"></a>
 ## 6. Características locales y correspondencias
