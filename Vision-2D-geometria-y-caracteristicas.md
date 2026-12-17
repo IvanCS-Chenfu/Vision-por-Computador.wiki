@@ -54,23 +54,45 @@ flowchart LR
 <a id="51-coordenadas-y-transformaciones-de-imagen"></a>
 ### 5.1. Coordenadas y transformaciones de imagen
 
-Una traslación cambia origen; una rotación y escala cambian orientación y tamaño; una transformación afín añade cizallamiento y conserva paralelismo; una proyectiva/homografía puede representar relaciones entre planos y perspectiva. Las coordenadas homogéneas permiten expresar varias transformaciones como multiplicaciones matriciales. La división por la tercera coordenada recupera coordenadas cartesianas.
+Una transformación geométrica define cómo se corresponden puntos entre dos sistemas de coordenadas. En imágenes, normalmente se escribe un punto como `(x, y)`, con el origen en la esquina superior izquierda, `x` hacia la derecha y `y` hacia abajo. En una matriz NumPy/OpenCV, sin embargo, el acceso es `imagen[y, x]`: primero fila, luego columna. Mantener explícita esta diferencia evita intercambiar ejes.
 
-Aplicar una transformación a puntos no es lo mismo que remuestrear una imagen. En la imagen de salida hay que interpolar valores; vecinos cercanos, bilineal y otras opciones producen resultados distintos. Las coordenadas, las dimensiones y la convención de matriz deben ir juntas.
+Usaremos vectores columna homogéneos `p = [x, y, 1]ᵀ`. Una transformación afín tiene una matriz 2×3 (o su versión homogénea 3×3 con última fila `[0, 0, 1]`); conserva rectas y paralelismo, aunque puede cambiar longitudes y ángulos. Tres pares de puntos no colineales determinan una afín. Una homografía usa una matriz 3×3 y, tras multiplicar, divide por la tercera coordenada: `(x', y') = (u/w, v/w)`. Cuatro pares de puntos en posición general determinan una homografía. Esta conserva rectas, pero no necesariamente paralelismo.
 
-**Resumen.** La transformación describe correspondencias entre coordenadas; el remuestreo decide cómo se calculan intensidades de la nueva rejilla.
+El orden de composición importa. Si primero se aplica `H` y luego `T`, el punto columna transformado es `p' = T H p`; la matriz de la derecha actúa primero. Después de recortar una imagen desde `(x₀, y₀)`, sus puntos pasan a `(x−x₀, y−y₀)`. Al escalar por `s`, las coordenadas también se multiplican por `s` (la convención de centros de píxel puede añadir un desplazamiento de medio píxel en ciertos remuestreos). Por ello, un punto detectado en una imagen transformada no puede interpretarse directamente en el marco original sin aplicar la transformación inversa adecuada.
+
+Una homografía describe la relación proyectiva entre dos vistas de un mismo plano, o el efecto de una rotación pura de cámara sobre direcciones de visión. No corrige una escena 3D general cuando hay traslación y paralaje; para eso se necesita un modelo geométrico adicional.
+
+Transformar puntos y transformar una imagen son operaciones relacionadas, pero distintas. Los puntos se mapean directamente hacia delante. Para rellenar la rejilla de salida sin dejar huecos, las funciones de warping suelen recorrer cada píxel destino, proyectarlo hacia la imagen de origen y muestrear allí. Si la coordenada cae entre píxeles, se interpola. Vecino cercano conserva valores existentes y puede producir escalones; bilineal combina los cuatro vecinos más próximos y suaviza bordes. La elección depende del uso: etiquetas discretas suelen requerir vecino cercano, mientras que intensidades continuas admiten métodos interpolados.
+
+**Resumen.** Una matriz define el cambio de marco y su composición; el remuestreo define cómo se calculan los píxeles de salida. Hay que registrar el marco, el orden, la escala y la interpolación.
 
 #### 🧪 Ejemplo integrado
 
-Para rectificar un documento plano, se seleccionan cuatro esquinas y se calcula una homografía al rectángulo destino. El procedimiento funciona bajo el supuesto de planaridad; un libro curvado no queda corregido con una sola homografía.
+El ejemplo ejecutable transforma una cuadrícula y seis puntos marcados: estima una afín desde tres correspondencias y una homografía desde cuatro esquinas, y luego actualiza los puntos tras recortar y escalar. La segunda figura compara el remuestreo por vecino cercano y bilineal en una región ampliada.
 
-> **Código/figura — TODO:** aplicar transformaciones afín y proyectiva a una cuadrícula y a un plano, mostrando también interpolación y marco de salida.
+![Cuadrícula, transformaciones afín y proyectiva, recorte, escala y composición de matrices](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/09_transformaciones_geometricas/1_Transformaciones_Coordenadas.png)
+
+![Comparación visual entre interpolación por vecino cercano y bilineal](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/09_transformaciones_geometricas/1_Interpolacion_Y_Remuestreo.png)
+
+Implementaciones: [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/09_transformaciones_geometricas/python/1_transformaciones_coordenadas.py) y [C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/09_transformaciones_geometricas/cpp/1_transformaciones_coordenadas.cpp). El [CSV de seis puntos](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/assets/09_transformaciones_geometricas/1_mapeo_coordenadas.csv) registra el paso por cada marco y el error de composición.
+
+Desde la raíz del repositorio, Python genera las dos figuras y el CSV; C++17 genera el CSV:
+
+```bash
+python3 OpenCV/09_transformaciones_geometricas/python/1_transformaciones_coordenadas.py
+cmake -S OpenCV/09_transformaciones_geometricas/cpp -B /tmp/cv-5-1
+cmake --build /tmp/cv-5-1 --target transformaciones_coordenadas
+/tmp/cv-5-1/transformaciones_coordenadas
+```
+
+En esta escena sintética, ambas implementaciones producen las mismas 6 filas y 11 columnas del CSV. La diferencia máxima entre columnas numéricas es `0`; la composición matricial directa coincide con la aplicación por etapas con error máximo de `1,3×10⁻¹³ px` antes del redondeo del CSV. Estos valores comprueban consistencia interna, no precisión de una cámara real.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Componer transformaciones en orden incorrecto | Especificar si los vectores son columnas o filas y verificar con un punto conocido. |
+| Intercambiar `(x,y)` con `[fila,columna]` | Nombrar `x=columna` e `y=fila`; indexar matrices como `imagen[y,x]`. |
+| Componer transformaciones en orden incorrecto o invertir el mapeo | Especificar vectores columna/fila y origen/destino; verificar un punto conocido y distinguir el mapeo de puntos del remapeo para muestrear píxeles. |
 | Usar homografía para escena con paralaje | Comprobar planaridad o rotación alrededor del centro óptico. |
 | Ignorar interpolación en warping | Revisar bordes y valores sintetizados entre píxeles. |
 
@@ -85,8 +107,8 @@ Para rectificar un documento plano, se seleccionan cuatro esquinas y se calcula 
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Geometric Transformations](https://docs.opencv.org/4.x/da/d6e/tutorial_py_geometric_transformations.html) | Reescalado, rotación, afinidad y perspectiva. |
-| [OpenCV — `imgproc` transforms](https://docs.opencv.org/4.x/da/d54/group__imgproc__transform.html) | APIs de warping, remapeo e interpolación. |
+| [OpenCV 4.13 — Geometric Transformations](https://docs.opencv.org/4.13.0/da/d6e/tutorial_py_geometric_transformations.html) | Reescalado, rotación, afinidad y perspectiva. |
+| [OpenCV 4.13 — `imgproc` transforms](https://docs.opencv.org/4.13.0/da/d54/group__imgproc__transform.html) | APIs de warping, remapeo inverso e interpolación. |
 
 <a id="52-formacion-de-imagen-y-modelo-de-camara"></a>
 ### 5.2. Formación de imagen y modelo de cámara
