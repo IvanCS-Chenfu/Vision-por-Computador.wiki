@@ -113,39 +113,98 @@ En esta escena sintética, ambas implementaciones producen las mismas 6 filas y 
 <a id="52-formacion-de-imagen-y-modelo-de-camara"></a>
 ### 5.2. Formación de imagen y modelo de cámara
 
-El modelo pinhole aproxima una cámara como un centro de proyección y un plano de imagen. Un punto 3D se transforma primero al marco de cámara y luego se proyecta en coordenadas normalizadas; la matriz intrínseca convierte esas coordenadas en píxeles. La proyección pierde profundidad: un píxel aislado determina un rayo, no un punto único.
+Una cámara forma una imagen al recoger luz de la escena a través de su óptica y medirla en un sensor. Para razonar sobre la geometría se suele comenzar con el modelo **pinhole**: toda la luz se representa como si pasara por un centro de proyección. Es una aproximación geométrica útil; una lente real añade enfoque, desenfoque y distorsión.
 
-Los parámetros extrínsecos expresan la pose de la cámara respecto a un marco; intrínsecos describen escala focal en píxeles, centro principal y otros parámetros del modelo. Las lentes introducen distorsión; el modelo radial/tangencial habitual es una aproximación cuya adecuación depende de la óptica y el campo de visión.
+En la convención usada por OpenCV, el marco de cámara tiene `+X` hacia la derecha, `+Y` hacia abajo y `+Z` hacia delante. Un punto del mundo `P_w` se expresa en coordenadas de cámara como
 
-**Resumen.** El modelo geométrico relaciona marcos y píxeles; una cámara monocular no recupera escala/profundidad métrica de una imagen por sí sola.
+$$P_c = R P_w + t,$$
+
+donde `R` y `t` son los parámetros **extrínsecos** mundo→cámara. No describen propiedades internas de la lente. La posición del centro de cámara expresada en el mundo es `C_w = −Rᵀt`, si `R` es una rotación ortonormal.
+
+#### Proyección perspectiva e intrínsecos
+
+Para un punto `P_c=(X_c,Y_c,Z_c)` situado delante de la cámara (`Z_c>0`), la proyección ideal primero divide por la profundidad:
+
+$$x_n = X_c/Z_c, \qquad y_n = Y_c/Z_c.$$
+
+Las coordenadas normalizadas se convierten en píxeles mediante la matriz **intrínseca** `K`:
+
+$$\begin{bmatrix}u\\v\\1\end{bmatrix} \sim
+K\begin{bmatrix}x_n\\y_n\\1\end{bmatrix}, \qquad
+K=\begin{bmatrix}f_x&0&c_x\\0&f_y&c_y\\0&0&1\end{bmatrix}.$$
+
+Así, `u=f_x x_n+c_x` y `v=f_y y_n+c_y`. `f_x` y `f_y` se expresan en **píxeles**; la focal física de una lente suele expresarse en milímetros. El punto principal `(c_x,c_y)` suele estar cerca del centro de la imagen, pero no se debe asumir que coincide exactamente. La matriz mostrada omite el sesgo entre ejes, que en muchas cámaras convencionales se modela como cero.
+
+El plano imagen virtual se dibuja delante del centro óptico para evitar la inversión de la imagen en el esquema geométrico. El sensor físico está detrás de la lente y recibe la imagen formada por ella; las convenciones algebraicas son equivalentes si se mantienen los signos de forma coherente.
+
+#### Óptica real: distorsión y profundidad de campo
+
+La proyección pinhole describe la geometría ideal. Una lente puede desplazar los puntos respecto a esa proyección, sobre todo lejos del centro; los modelos radial y tangencial aproximan esos desplazamientos. Sus parámetros y la corrección se estudian en [5.3 Calibración y corrección de distorsión](#53-calibracion-y-correccion-de-distorsion). Si se retroproyecta un píxel distorsionado, primero hay que deshacer el modelo de distorsión.
+
+La **profundidad de campo** describe el intervalo que se percibe suficientemente enfocado para una apertura, enfoque y criterio de nitidez determinados. El desenfoque puede dar pistas visuales de profundidad, pero no convierte por sí solo un píxel en una distancia métrica conocida. No debe confundirse con `Z_c`, que es una coordenada geométrica del modelo.
+
+#### Retroproyección: un píxel determina un rayo
+
+Si se conoce `K` y se ignora o corrige la distorsión, un píxel define una dirección en el marco de cámara:
+
+$$d_c = K^{-1}\begin{bmatrix}u\\v\\1\end{bmatrix}, \qquad
+P_c(\lambda)=\lambda d_c, \quad \lambda>0.$$
+
+El parámetro `λ` representa la profundidad sobre ese rayo. Por eso una imagen monocular aislada no determina en general la profundidad métrica de cada píxel: puntos distintos sobre el mismo rayo producen la misma posición ideal en la imagen. Conocimiento de tamaño, varias vistas, sensores de profundidad o priors aprendidos pueden añadir información, pero cada uno incorpora supuestos o datos adicionales.
+
+**Resumen.** Los extrínsecos llevan un punto del mundo al marco de cámara; los intrínsecos lo llevan de coordenadas normalizadas a píxeles. La proyección pierde una dimensión y la retroproyección recupera un rayo, no una distancia única.
 
 #### 🧪 Ejemplo integrado
 
-Con focal y pose conocidas se proyecta un punto 3D a un píxel. Para invertirlo se obtiene un rayo desde el centro óptico; cualquier punto de ese rayo se proyecta al mismo píxel antes de considerar restricciones adicionales.
+El ejemplo usa `f_x=700 px`, `f_y=720 px`, punto principal `(320,240) px`, una rotación de 15° alrededor de Y y traslación `t=(0.1, −0.05, 0.2) m`. El punto del mundo `P_w=(0.5, 0.5, 4) m` pasa a `P_c=(1.61824, 0.45, 3.93429) m` y se proyecta aproximadamente en `(607.92, 322.35) px`. Otro punto, construido al doble de profundidad sobre ese mismo rayo, llega al mismo píxel ideal.
 
-> **Diagrama — TODO:** ilustrar mundo→cámara→píxel y el rayo inverso; mostrará la ambigüedad de profundidad de una sola vista.
+![Diagrama del cambio mundo→cámara→píxel y del rayo de retroproyección](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/09_transformaciones_geometricas/2_Proyeccion_Camara.svg)
+
+![Dos puntos a distinta profundidad que se proyectan al mismo píxel](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/09_transformaciones_geometricas/2_Ambiguedad_Profundidad.png)
+
+Los programas comparan la fórmula pinhole con `projectPoints` de OpenCV, sin añadir distorsión. Python genera las figuras y ambos programas escriben el [CSV de coordenadas y errores](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/assets/09_transformaciones_geometricas/2_proyeccion_puntos.csv):
+
+```bash
+python3 OpenCV/09_transformaciones_geometricas/python/2_modelo_camara.py
+cmake -S OpenCV/09_transformaciones_geometricas/cpp -B /tmp/cv-5-2
+cmake --build /tmp/cv-5-2 --target modelo_camara
+/tmp/cv-5-2/modelo_camara
+```
+
+Implementaciones: [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/09_transformaciones_geometricas/python/2_modelo_camara.py) y [C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/09_transformaciones_geometricas/cpp/2_modelo_camara.cpp). La tabla resume el resultado:
+
+| Punto | Profundidad `Z_c` | Píxel ideal `(u,v)` |
+|---|---:|---:|
+| `P` | `3.93429 m` | `(607.92140, 322.35277)` |
+| segundo punto del mismo rayo | `7.86859 m` | `(607.92140, 322.35277)` |
+
+La diferencia máxima entre el cálculo manual y OpenCV es menor que `1,2×10⁻¹³ px`; entre las dos proyecciones también es menor que ese valor. Las ejecuciones Python/C++ coinciden con diferencia numérica menor que `1,2×10⁻¹³`. Es una comprobación del modelo sintético, no una medición de cámara real.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Confundir focal en milímetros y píxeles | Convertir con tamaño/paso del sensor y usar el sistema esperado por la API. |
-| Mezclar transformación mundo→cámara con cámara→mundo | Nombrar origen/destino en cada matriz y comprobar inversión. |
-| Tratar el punto principal como centro exacto sin validar | Usar calibración y sus parámetros estimados. |
+| Usar `t` como posición de la cámara en el mundo | OpenCV aplica mundo→cámara; para recuperar el centro en el mundo se calcula `−Rᵀt`. |
+| Confundir focal en milímetros con `f_x,f_y` en píxeles | Verificar las unidades; usar intrínsecos estimados para la resolución y configuración de captura. |
+| Proyectar un punto con `Z_c≤0` como si fuera visible | Comprobar que está delante del plano de cámara antes de interpretar el píxel. |
+| Tratar el punto principal como centro exacto o ignorar distorsión | Usar parámetros calibrados y corregir distorsión cuando el modelo la incluya. |
+| Inferir distancia métrica de un píxel monocular | Interpretar el píxel como un rayo; hace falta una restricción o información adicional para hallar profundidad. |
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Calibración](#53-calibracion-y-correccion-de-distorsion) | Estima parámetros para interpretar píxeles geométricamente. |
-| [Triangulación estéreo](Vision-2D-movimiento-y-estereo#84-triangulacion-profundidad-e-incertidumbre) | Combina rayos de vistas distintas para limitar la profundidad. |
+| [5.1 Coordenadas y transformaciones](#51-coordenadas-y-transformaciones-de-imagen) | Aporta composición e interpretación de cambios de marco 2D. |
+| [5.3 Calibración y corrección de distorsión](#53-calibracion-y-correccion-de-distorsion) | Estima intrínsecos y distorsión a partir de observaciones. |
+| [Triangulación estéreo](Vision-2D-movimiento-y-estereo#84-triangulacion-profundidad-e-incertidumbre) | Combina observaciones/rayos de cámaras distintas para restringir la profundidad. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — calib3d](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html) | Proyección, matrices de cámara, distorsión y funciones geométricas. |
-| [Zhang (2000)](https://doi.org/10.1109/34.888718) | Modelo de cámara y estimación mediante patrón plano. |
+| [OpenCV 4.13 — Camera Calibration and 3D Reconstruction](https://docs.opencv.org/4.13.0/d9/d0c/group__calib3d.html) | Modelo pinhole, convención mundo→cámara, matriz intrínseca y proyección perspectiva. |
+| [OpenCV 4.13 — Perspective-n-Point](https://docs.opencv.org/4.13.0/d5/d1f/calib3d_solvePnP.html) | Convención del marco de cámara (`+X` derecha, `+Y` abajo, `+Z` delante) y uso de intrínsecos/distorsión con las funciones de proyección. |
+| [Szeliski — Computer Vision: Algorithms and Applications, 2.ª ed.](https://szeliski.org/Book/) | Contexto de formación de imagen y geometría de cámara en visión por computador. |
 
 <a id="53-calibracion-y-correccion-de-distorsion"></a>
 ### 5.3. Calibración y corrección de distorsión
