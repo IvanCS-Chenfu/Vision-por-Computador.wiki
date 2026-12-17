@@ -382,17 +382,60 @@ flowchart LR
 <a id="61-detectores-de-esquinas-y-puntos-clave"></a>
 ### 6.1. Detectores de esquinas y puntos clave
 
-Una esquina suele producir cambios de intensidad en más de una dirección y puede localizarse con cierta repetibilidad. Harris y Shi–Tomasi evalúan estructura local; FAST usa comparaciones alrededor de un círculo para detectar esquinas eficientemente. Detectores distintos responden a escalas, ruido, bordes y parámetros de forma diferente.
+Un detector busca posiciones de imagen cuya apariencia local permita volver a localizarlas. Una región plana cambia poco al desplazar una ventana; sobre un borde el cambio es fuerte en una dirección y débil en la otra; alrededor de una esquina cambia en varias direcciones. Esta diferencia se formaliza con el **tensor de estructura** (o matriz de segundo momento):
 
-Un keypoint puede incluir posición, escala y orientación. Detectarlo no produce todavía un descriptor ni una correspondencia. Para seguimiento local, esquinas con estructura en dos direcciones tienden a estar mejor condicionadas que puntos sobre un borde recto.
+`E(u,v) ≈ [u v] M [u v]ᵀ`,
 
-**Resumen.** El detector elige ubicaciones candidatas; se evalúan repetibilidad, densidad y distribución, no solo el número de puntos.
+`M = Σ w(x,y) [[Iₓ², IₓIᵧ], [IₓIᵧ, Iᵧ²]]`.
+
+Los autovalores `λ₁, λ₂` describen la variación local: ambos pequeños sugieren una zona plana; uno grande y otro pequeño, un borde; ambos grandes, una esquina. La forma alargada de la respuesta en el espacio de autovalores también explica por qué la localización sobre un borde es ambigua en la dirección tangencial.
+
+#### Harris, Shi–Tomasi y FAST
+
+**Harris** combina determinante y traza del tensor en una puntuación:
+
+`R = det(M) − k · trace(M)²`.
+
+Un valor positivo alto favorece regiones con variación en dos direcciones. `k` y el umbral relativo modifican qué respuestas sobreviven; la respuesta se calcula en cada posición y suele requerir supresión de máximos para no devolver muchos píxeles de la misma esquina.
+
+**Shi–Tomasi** usa `min(λ₁, λ₂)` como puntuación: una respuesta alta requiere variación suficiente en ambos ejes. En OpenCV, `goodFeaturesToTrack` selecciona candidatos según la fracción de calidad respecto a la mejor respuesta y la distancia mínima entre esquinas, con un máximo opcional de puntos. El parámetro `qualityLevel` no tiene la misma escala que el umbral de Harris.
+
+**FAST** compara intensidades en un círculo de 16 posiciones alrededor de un píxel candidato. En la variante 9/16, busca una secuencia contigua de posiciones suficientemente más claras o más oscuras que el centro. El umbral controla esa diferencia y la supresión de no máximos reduce candidatos vecinos. FAST no calcula el mismo mapa denso de respuesta que Harris ni crea un descriptor; el criterio y los parámetros son distintos. [La documentación de OpenCV describe los tres métodos y sus interfaces](https://docs.opencv.org/4.13.0/d5/d51/group__features2d__main.html).
+
+Una localización puede representarse como *keypoint* y acompañarse de puntuación y otros metadatos; la escala y orientación dependen del detector o del sistema que construye el keypoint. Detectar puntos no produce por sí solo el descriptor que permite compararlos ni una correspondencia entre imágenes; esos pasos se tratan en [6.2](#62-descriptores-locales) y [6.3](#63-matching-y-criterios-de-correspondencia). Para seguimiento local, esquinas con estructura en dos direcciones tienden a estar mejor condicionadas que puntos sobre un borde recto.
+
+La respuesta depende de escala, desenfoque, textura, ruido y parámetros. Supresión de no máximos, distancia mínima, límite de puntos y selección por celdas también afectan al conjunto final. Por eso se evalúan la distribución y la estabilidad bajo cambios, no solo cuántos puntos devuelve una ejecución.
+
+**Resumen.** Harris puntúa con determinante/traza; Shi–Tomasi exige dos autovalores grandes; FAST aplica un test de intensidades sobre un círculo. Sus umbrales no son directamente comparables y ninguno garantiza por sí solo que un punto sea único o repetible en otra imagen.
 
 #### 🧪 Ejemplo integrado
 
-Al detectar esquinas en una pared lisa y una escena texturada, el segundo caso produce más candidatos. Si todos se concentran en una esquina del cuadro, una transformación global puede quedar mal condicionada.
+El ejemplo genera una entrada reproducible con seis regiones: una plana, un borde recto, una esquina, un tablero, el tablero desenfocado y una zona ruidosa. La máscara excluye rótulos y separadores gráficos. Se comparan mapas de respuesta Harris y Shi–Tomasi con sus localizaciones; FAST muestra puntos sobre la escena porque su test no produce el mismo mapa denso.
 
-> **Código/figura — TODO:** comparar Harris, Shi–Tomasi y FAST sobre escenas con bordes, esquinas y textura; visualizar distribución y efecto del umbral.
+![Imagen sintética usada para comparar los detectores en seis regiones controladas](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/13_esquinas/1_Escena_Controlada.png)
+
+![Mapas de respuesta Harris y Shi–Tomasi, junto a las localizaciones Harris, Shi–Tomasi y FAST](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/13_esquinas/1_Respuestas_Y_Localizaciones.png)
+
+![Cantidad de puntos y cobertura espacial al variar umbral o calidad](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/13_esquinas/1_Parametros_Cantidad_Cobertura.png)
+
+![Interpretación de autovalores del tensor de estructura en regiones planas, bordes y esquinas](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/13_esquinas/1_Tensor_Estructura_Autovalores.svg)
+
+![Esquema de las 16 posiciones y el arco contiguo del test FAST 9/16](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/13_esquinas/1_FAST_16_Circulo.svg)
+
+Con Python 3.12 y OpenCV 4.14, la configuración ilustrada usa `qualityLevel=0,01` para Shi–Tomasi y umbral FAST `10`; Harris usa nivel relativo `0,01`. En esta escena Harris seleccionó 301 puntos, Shi–Tomasi 480 y FAST 4 277. De estos últimos, 4 081 cayeron en la región de ruido. Esto ejemplifica que los puntos detectados dependen de la señal y del criterio: no establece un ranking de calidad. C++17 con OpenCV 4.6 también ejecuta el análisis; las implementaciones usan generadores aleatorios distintos y sus conteos no son idénticos.
+
+Implementaciones: [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/13_esquinas/python/1_detectores_puntos.py) y [C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/13_esquinas/cpp/1_detectores_puntos.cpp). El [CSV de parámetros y cobertura](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/assets/13_esquinas/1_metricas_detectores.csv) guarda recuentos en seis regiones y celdas 4×4.
+
+Desde la raíz del repositorio:
+
+```bash
+python3 OpenCV/13_esquinas/python/1_detectores_puntos.py
+cmake -S OpenCV/13_esquinas/cpp -B build/13_esquinas
+cmake --build build/13_esquinas
+./build/13_esquinas/opencv_13_esquinas
+```
+
+El [README del ejemplo](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/13_esquinas/README_6_1.md) documenta cada salida y los parámetros. No se prevé vídeo: las figuras y el CSV muestran las diferencias relevantes sin añadir una secuencia temporal.
 
 #### ⚠️ Errores frecuentes
 
@@ -401,6 +444,9 @@ Al detectar esquinas en una pared lisa y una escena texturada, el segundo caso p
 | Suponer que cada keypoint es único | Medir repetibilidad y ambigüedad en otra vista. |
 | Maximizar cantidad de puntos sin distribución | Revisar cobertura espacial y parches repetidos. |
 | Confundir esquina con descriptor | Separar localización, orientación y representación. |
+| Comparar directamente umbrales de detectores distintos | Interpretar cada parámetro según su definición y comparar resultados bajo una prueba común. |
+| Tratar ruido o textura repetida como evidencia geométrica útil | Inspeccionar qué regiones originan los puntos y validar su repetibilidad en otras vistas. |
+| Suponer que FAST genera una respuesta Harris o min-eigenvalores | Distinguir su test de intensidad por círculo de los mapas densos de respuesta. |
 
 #### 🔗 Contenido relacionado
 
@@ -413,9 +459,10 @@ Al detectar esquinas en una pared lisa y una escena texturada, el segundo caso p
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Harris corner detector](https://docs.opencv.org/4.x/d4/d7d/tutorial_harris_detector.html) | Función de respuesta y detección Harris. |
-| [OpenCV — Shi–Tomasi](https://docs.opencv.org/4.x/d8/dd8/tutorial_good_features_to_track.html) | Selección de esquinas con `goodFeaturesToTrack`. |
-| [OpenCV — FAST](https://docs.opencv.org/4.x/df/d0c/tutorial_py_fast.html) | Criterio FAST y parámetros de detección. |
+| [OpenCV 4.13 — Harris corner detector](https://docs.opencv.org/4.13.0/dc/d0d/tutorial_py_features_harris.html) | Tensor local, autovalores y función de respuesta `cornerHarris`. |
+| [OpenCV 4.13 — Shi–Tomasi](https://docs.opencv.org/4.13.0/d8/dd8/tutorial_good_features_to_track.html) | `goodFeaturesToTrack`, `qualityLevel`, distancia mínima y máximo de esquinas. |
+| [OpenCV 4.13 — FAST](https://docs.opencv.org/4.13.0/df/d0c/tutorial_py_fast.html) | Círculo de intensidades, umbral, vecindario y supresión de no máximos. |
+| [OpenCV 4.13 — Feature Detection and Description](https://docs.opencv.org/4.13.0/d5/d51/group__features2d__main.html) | Interfaz de detectores de características y distinción frente a descripción. |
 
 <a id="62-descriptores-locales"></a>
 ### 6.2. Descriptores locales
