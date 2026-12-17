@@ -467,17 +467,49 @@ El [README del ejemplo](https://github.com/IvanCS-Chenfu/Vision-por-Computador/b
 <a id="62-descriptores-locales"></a>
 ### 6.2. Descriptores locales
 
-Un descriptor codifica el entorno de un keypoint. SIFT resume distribuciones locales de gradiente; BRIEF compara intensidades en pares de posiciones; ORB combina FAST orientado con BRIEF rotado y añade mecanismos para comparar descriptores binarios. SURF usa otra representación de gradientes y puede requerir módulo contrib según la versión/distribución de OpenCV.
+Un **keypoint** indica dónde se detectó una estructura y puede llevar posición, escala, orientación y respuesta. Un **descriptor** codifica intensidades o gradientes alrededor de esa posición en un vector que luego se puede comparar. Detector y descriptor son funciones conceptualmente distintas, aunque una clase como SIFT u ORB pueda ofrecer ambas.
 
-La elección depende de escala, rotación, desenfoque, coste y compatibilidad. Ninguno es invariante a toda transformación. Las comparaciones de rendimiento requieren datos, medidas y configuración identificables; no basta con repetir una afirmación antigua de que un método siempre es más rápido o preciso.
+La invariancia es aproximada y depende de que la escala y orientación del keypoint se estimen de forma útil. El descriptor no corrige por sí solo oclusiones, perspectiva intensa, cambios de iluminación arbitrarios ni errores de localización. El tipo y la longitud de su representación también determinan qué distancia tiene sentido usar.
 
-**Resumen.** Descriptor, detector y distancia forman una combinación; elegirlos según escena y restricciones.
+#### Familias clásicas
+
+| Familia | Representación | Salida y distancia habitual | Cambios y límites relevantes |
+|---|---|---|---|
+| SIFT | Histogramas locales de orientación del gradiente en una región alineada con el keypoint. | Por defecto, 128 valores `float32`; distancia L2. | El espacio de escalas y la orientación asignada ayudan ante cambios de escala/rotación moderados; aumenta memoria y coste frente a un descriptor binario. |
+| SURF | Resúmenes de respuestas de gradiente tipo Haar alrededor del keypoint. | 64 valores por defecto o 128 en modo extendido; normalmente L2. | Diseñado para tolerar escala y rotación moderadas. En OpenCV 4.13 está en `xfeatures2d/nonfree` y requiere compilar con `OPENCV_ENABLE_NONFREE=ON`; el ejemplo no depende de esta opción. |
+| BRIEF | Comparaciones binarias de intensidad entre pares de posiciones del parche. | Cadena binaria de 32 bytes por defecto (OpenCV permite 16, 32 o 64 bytes); distancia Hamming. | Compacto y directo; BRIEF básico no estima orientación ni escala, por lo que su respuesta depende del marco y tamaño del keypoint que reciba. |
+| ORB | FAST para localizar puntos, orientación por centroide de intensidad y patrón BRIEF rotado en una pirámide. | 32 bytes (256 bits) por defecto con `WTA_K=2`; Hamming. Para `WTA_K=3` o `4`, OpenCV requiere Hamming2. | Eficiente y compacto, con tratamiento aproximado de orientación y escala; no es invariante a toda perspectiva ni a cambios fuertes de apariencia. |
+
+La tabla describe configuraciones habituales, no contratos universales de calidad. La longitud, tipo y distancia pueden variar con parámetros o implementación. En OpenCV, SIFT está en el módulo principal `features2d`; SURF sigue en el módulo opcional `xfeatures2d/nonfree`. Aunque el texto histórico de algunas páginas de API conserva avisos de patentes, OpenCV anunció el traslado de SIFT al módulo principal tras expirar su patente en 2020. La disponibilidad de SURF aquí se describe como una condición de compilación del proyecto, no como una conclusión legal.
+
+**Resumen.** SIFT resume gradientes en valores flotantes; BRIEF y ORB codifican pruebas binarias. Detector, orientación/escala del keypoint, descriptor y métrica forman una combinación, y sus distancias no deben compararse sin atender a sus unidades.
 
 #### 🧪 Ejemplo integrado
 
-Una rotación moderada puede conservar puntos de SIFT u ORB mejor que una comparación binaria sin orientación. En una imagen sin textura, ambos producirán pocos candidatos útiles.
+El ejemplo usa seis posiciones conocidas en una escena sintética de patrones distintos. A cada posición se le calcula SIFT y ORB en la imagen original y en versiones rotada 30°, escalada 1,25×, con brillo/contraste modificados y desenfoque gaussiano `σ=1,4`. Las correspondencias y los keypoints se propagan con la transformación conocida; así se mide el cambio del descriptor suponiendo correcta la localización, sin introducir aún un algoritmo de matching.
 
-> **Tabla — TODO:** comparar Harris/FAST, SIFT, ORB y SURF por detector/descriptor, tipo de dato, distancia, dependencias y límites en la versión elegida.
+![Imagen sintética utilizada como entrada: seis patrones locales con textura distinta](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/14_sift/2_Escena_Descriptores.png)
+
+![Seis keypoints conocidos y el tamaño y orientación usados para describir cada región](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/14_sift/2_Keypoints_Y_Regiones.png)
+
+![Mediana y rango de distancia descriptor a descriptor para las transformaciones controladas](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/14_sift/2_Distancia_Bajo_Transformaciones.png)
+
+![Esquema de la región del keypoint y de las representaciones locales SIFT y BRIEF/ORB](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/14_sift/2_Keypoint_Region_Descriptor.svg)
+
+Con Python 3.12 y OpenCV 4.14, las medianas de distancia para los seis puntos fueron, en el orden de las transformaciones anteriores: SIFT `0`, `12,5`, `21,3`, `2,1` y `43,3` unidades L2; ORB `0`, `16`, `45`, `0` y `11` bits Hamming. Cada familia usa su propia escala: estas cifras no permiten declarar que una sea globalmente más robusta. Solo describen estos patrones, keypoints y transformaciones. C++17 con OpenCV 4.6 produce tendencias semejantes, con valores algo distintos.
+
+Implementaciones: [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/14_sift/python/2_descriptores_locales.py) y [C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/14_sift/cpp/2_descriptores_locales.cpp). El [CSV](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/assets/14_sift/2_metricas_descriptores.csv) guarda tipo/dimensión y estadísticas por condición; el [README del ejemplo](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/14_sift/README_6_2.md) explica su ejecución y los límites.
+
+Desde la raíz del repositorio, con un entorno Python que tenga los bindings de OpenCV 4.x:
+
+```bash
+python3 OpenCV/14_sift/python/2_descriptores_locales.py
+cmake -S OpenCV/14_sift/cpp -B build/14_sift
+cmake --build build/14_sift
+./build/14_sift/opencv_14_sift /tmp/cv-6-2-cpp
+```
+
+El ejemplo no incluye matching; la comparación de vecinos y los filtros se desarrollan en [6.3](#63-matching-y-criterios-de-correspondencia).
 
 #### ⚠️ Errores frecuentes
 
@@ -485,12 +517,15 @@ Una rotación moderada puede conservar puntos de SIFT u ORB mejor que una compar
 |---|---|
 | Emparejar descriptor binario con distancia L2 sin justificación | Usar Hamming para binarios y la métrica adecuada al tipo. |
 | Comparar SIFT/SURF/ORB sin datos controlados | Fijar imágenes, versión, parámetros y criterio de calidad. |
-| Presuponer disponibilidad de SURF | Revisar módulos, licencia y build concretos antes de codificar. |
+| Llamar invariante a cualquier descriptor | Precisar transformación, detector, escala/orientación y rango probado. |
+| Interpretar distancias entre SIFT y ORB como la misma magnitud | Comparar dentro de cada representación: L2 y Hamming tienen unidades diferentes. |
+| Presuponer disponibilidad de SURF | Verificar el módulo y las opciones de compilación de la versión elegida. |
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
+| [Detectores de esquinas y puntos clave](#61-detectores-de-esquinas-y-puntos-clave) | Proporcionan localizaciones a las que se asocia el descriptor. |
 | [Matching](#63-matching-y-criterios-de-correspondencia) | Usa distancia de descriptor para proponer parejas. |
 | [ORB-SLAM3](SLAM-visual-con-ORB-SLAM3) | Reutiliza ORB para tracking y mapa. |
 
@@ -498,9 +533,14 @@ Una rotación moderada puede conservar puntos de SIFT u ORB mejor que una compar
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Feature Description](https://docs.opencv.org/4.x/d5/dde/tutorial_feature_description.html) | Detector/descriptor y flujo de correspondencias. |
-| [OpenCV — Feature Matching with FLANN](https://docs.opencv.org/4.x/d5/d6f/tutorial_feature_flann_matcher.html) | Métricas y estructuras para matching. |
-| [Rublee et al. (2011)](https://doi.org/10.1109/ICCV.2011.6126544) | Construcción y objetivos de ORB. |
+| [Lowe (2004), SIFT](https://www.cs.ubc.ca/~lowe/papers/ijcv04.pdf) | Espacio de escalas, orientación y descriptor de histogramas de gradiente. |
+| [OpenCV 4.13 — SIFT](https://docs.opencv.org/4.13.0/d7/d60/classcv_1_1SIFT.html) | API actual y descriptor SIFT en `features2d`. |
+| [OpenCV 4.13 — ORB](https://docs.opencv.org/4.13.0/db/d95/classcv_1_1ORB.html) | Detector/descriptor, parámetros, dimensión y norma predeterminada. |
+| [Rublee et al. (2011), ORB](https://doi.org/10.1109/ICCV.2011.6126544) | Orientación FAST, BRIEF rotado y objetivos de ORB. |
+| [Calonder et al. (2012), BRIEF](https://doi.org/10.1109/TPAMI.2011.222) | Tests de diferencias de intensidad y descriptor binario. |
+| [OpenCV 4.13 — BRIEF](https://docs.opencv.org/4.13.0/d1/d93/classcv_1_1xfeatures2d_1_1BriefDescriptorExtractor.html) | Longitudes admitidas del descriptor BRIEF y opción de orientar el patrón. |
+| [OpenCV 4.13 — SURF](https://docs.opencv.org/4.13.0/d5/df7/classcv_1_1xfeatures2d_1_1SURF.html) | Parámetros de SURF, descriptor extendido y módulo `xfeatures2d`. |
+| [OpenCV 4.4 changelog](https://github.com/opencv/opencv/wiki/ChangeLog/1fbc4414210217372cfd0d7ecdfd2ae5dafcc626) | Traslado de SIFT al repositorio principal tras expirar su patente. |
 
 <a id="63-matching-y-criterios-de-correspondencia"></a>
 ### 6.3. Matching y criterios de correspondencia
