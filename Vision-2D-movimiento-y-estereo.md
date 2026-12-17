@@ -194,8 +194,6 @@ Lucas–Kanade ajusta el flujo en una ventana y la pirámide ayuda con desplazam
 | [OpenCV 4.13 — Motion Analysis and Object Tracking](https://docs.opencv.org/4.13.0/dc/d6b/group__video__track.html) | Parámetros de la pirámide, posición nueva, estado y significado condicional de `err`. |
 | [Lucas y Kanade (1981), “An Iterative Image Registration Technique with an Application to Stereo Vision”](https://ijcai.org/proceedings/1981/127) | Ajuste local por mínimos cuadrados para registro/seguimiento entre imágenes. |
 
-> **Vídeo pendiente de grabación por el usuario.** El [guion 7.2](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/17_flujo_optico/2_guion_video.md) propone mostrar la secuencia sintética y narrar la pérdida y redetección durante la oclusión.
-
 <a id="73-flujo-optico-denso"></a>
 ### 7.3. Flujo óptico denso
 
