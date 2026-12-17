@@ -50,39 +50,73 @@ flowchart LR
 <a id="71-campo-de-movimiento-y-flujo-optico"></a>
 ### 7.1. Campo de movimiento y flujo óptico
 
-El flujo óptico es un campo de vectores 2D que resume desplazamiento aparente de patrones de imagen entre cuadros. La constancia de brillo supone que un punto visible conserva intensidad durante su movimiento; la restricción local limita variaciones y permite estimar componentes del desplazamiento. La ecuación local por sí sola no determina dos componentes: se necesitan más observaciones o regularización.
+El objetivo de este subapartado es interpretar qué representa un vector de movimiento en la imagen y reconocer cuándo los píxeles no permiten determinarlo de forma única. Dada una secuencia, el **flujo óptico** describe el desplazamiento aparente de los patrones de intensidad entre cuadros. En cambio, el **campo de movimiento** es la velocidad 2D que resulta de proyectar en la imagen el movimiento real de los puntos 3D visibles. Pueden coincidir, pero el flujo se infiere de la apariencia y puede diferir si cambia la iluminación, aparece una sombra, hay reflejos o falla el seguimiento.
 
-El campo puede deberse al movimiento de cámara, de objetos, a cambios de iluminación o a errores de textura. Una pared uniforme tiene poco detalle para seguir; una oclusión hace que el punto desaparezca. Por eso el flujo no es automáticamente una velocidad 3D ni una etiqueta de objeto móvil.
+Para un punto de imagen `(x, y)`, escribimos su desplazamiento entre dos cuadros como `(Δx, Δy)` píxeles. Si el intervalo temporal es `Δt`, la velocidad de imagen es `(u, v) = (Δx/Δt, Δy/Δt)` píxeles por segundo. Sin el intervalo temporal conocido, solo debemos hablar de desplazamiento entre cuadros. El vector es bidimensional y está en coordenadas de imagen; no es por sí mismo una velocidad en metros por segundo.
 
-**Resumen.** El flujo mide desplazamiento aparente en coordenadas de imagen bajo supuestos; la interpretación requiere contexto y geometría.
+#### Constancia de brillo y restricción local
+
+Una hipótesis habitual es que un punto visible conserva aproximadamente su intensidad mientras se mueve. Para una intensidad `I(x, y, t)`, se expresa como:
+
+```text
+I(x, y, t) ≈ I(x + u·Δt, y + v·Δt, t + Δt)
+```
+
+Si el movimiento y el cambio entre cuadros son pequeños, una expansión de primer orden da la **restricción de flujo**:
+
+```text
+Ix·u + Iy·v + It = 0
+```
+
+`Ix` e `Iy` son gradientes espaciales de intensidad y `It` su variación temporal. Es una ecuación para dos incógnitas (`u`, `v`): un píxel aislado no basta para resolver el vector completo. Lucas–Kanade añade la hipótesis de que los píxeles cercanos comparten un movimiento parecido; otros métodos incorporan suavidad u otras restricciones. Esas hipótesis ayudan a completar la información, pero no convierten una zona sin señal u ocluida en una observación fiable.
+
+#### Ambigüedades y fallos de apariencia
+
+![Casos sintéticos de traslación, expansión, oclusión, falta de textura, apertura y variación de iluminación](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/17_flujo_optico/1_Escenarios_Flujo_Optico.png)
+
+![Pareja de cuadros sintéticos de entrada con una traslación horizontal conocida de 12 píxeles](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/17_flujo_optico/1_pareja_traslacion.png)
+
+La figura sintetiza seis situaciones. La expansión produce vectores distintos según la posición; conocerlos no indica por sí solo la profundidad ni la velocidad 3D. Si un objeto se mueve sobre un fondo fijo, el campo contiene movimientos distintos por región; una oclusión crea píxeles sin pareja visible. En una superficie uniforme los gradientes son casi nulos y la imagen no restringe el movimiento. El desenfoque y los cambios grandes entre cuadros también debilitan la aproximación local.
+
+En el **problema de apertura**, una ventana pequeña sobre un borde recto revela el movimiento perpendicular al borde, pero no el componente paralelo: ese desplazamiento cambia poco o nada el patrón local observado. Una esquina o más contexto puede aportar gradientes en otra dirección. La tabla del [ejercicio reproducible 7.1](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/17_flujo_optico) recoge la interpretación de cada caso; los valores cualitativos no son medidas de un estimador.
+
+La constancia de brillo falla cuando cambia la exposición o la iluminación, aunque la escena esté quieta. Por ello, un cambio de intensidad no debe confundirse automáticamente con movimiento. Además, el flujo no asigna identidad ni significado a los píxeles: separar cámara y objeto, mantener tracks semánticos o estimar movimiento 3D requiere contexto, geometría y métodos adicionales.
 
 #### 🧪 Ejemplo integrado
 
-Al desplazar lateralmente una cámara, puntos de fondo se mueven en direcciones distintas según profundidad. Un objeto que se mueve puede compartir parte de ese flujo aparente; separar ambas causas requiere modelar movimiento de cámara.
-
-> **Figura — TODO:** comparar vectores bajo traslación de cámara, objeto móvil, oclusión y pared sin textura; servirá para mostrar ambigüedades.
+Los programas generan patrones sintéticos con traslación conocida y los contrastan con expansión, objeto móvil, borde, zona uniforme y cambio de brillo. El ejercicio permite clasificar qué componente está respaldada por la imagen y qué casos quedan ambiguos, sin ejecutar un estimador de flujo. La implementación está disponible en [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/17_flujo_optico/python/1_campo_movimiento_flujo.py), [C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/OpenCV/17_flujo_optico/cpp) y [README del ejercicio](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/17_flujo_optico/README_7_1.md).
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Equiparar flujo con velocidad métrica | Convertir con calibración, profundidad y tiempo si se necesita escala física. |
-| Suponer constancia de brillo absoluta | Revisar exposición automática, iluminación y reflejos. |
-| Interpretar campo débil como ausencia de movimiento | Comprobar textura, oclusión y umbral del método. |
+| Llamar «velocidad» a cualquier vector entre cuadros | El desplazamiento está en píxeles por pareja; divide por `Δt` para obtener píxeles por segundo y usa geometría/profundidad para unidades métricas. |
+| Confundir flujo óptico con campo de movimiento real | El primero describe apariencia; el segundo, proyección del movimiento 3D. Cambios fotométricos pueden separarlos. |
+| Asignar confianza alta a una pared uniforme u oclusión | La primera carece de gradientes y la segunda de correspondencia visible; marca incertidumbre o descarta esa región. |
+| Esperar dos componentes a partir de un borde aislado | El borde restringe principalmente la componente normal; hace falta otra orientación o más contexto para completar la solución. |
+| Tratar un cambio de brillo como prueba de movimiento | Comprueba exposición, iluminación, sombras y reflejos antes de atribuirlo a desplazamiento. |
+
+#### 💡 Resumen
+
+El flujo óptico es movimiento aparente en coordenadas de imagen. La constancia de brillo y la linealización local permiten formular una restricción, pero un solo gradiente no determina dos componentes. Textura, visibilidad, iluminación, intervalo temporal y geometría condicionan lo que puede concluirse.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
+| [Detectores de puntos clave](Vision-2D-geometria-y-caracteristicas#61-detectores-de-esquinas-y-puntos-clave) | Las esquinas aportan gradientes en varias direcciones y son puntos útiles para el flujo disperso. |
+| [Flujo disperso y Lucas–Kanade](#72-flujo-optico-disperso-y-lucas-kanade) | Introduce una solución local para seguir puntos y trata la condición de apertura con una ventana. |
+| [Flujo óptico denso](#73-flujo-optico-denso) | Extiende la estimación a una rejilla por píxel y mantiene limitaciones en regiones ambiguas. |
 | [Separar ego-motion y movimiento](Scene-understanding-4-camara-movil-escena-dinamica#4-1-separar-ego-motion-y-movimiento-de-objetos) | Usa geometría y pistas semánticas para explicar el flujo. |
-| [Geometría epipolar](#81-geometria-epipolar) | Relaciona posiciones en vistas separadas por movimiento de cámara. |
+| [Geometría epipolar](#81-geometria-epipolar) | Añade restricciones geométricas entre vistas de cámaras diferentes. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Optical Flow](https://docs.opencv.org/4.x/d4/dee/tutorial_optical_flow.html) | Definición y supuestos de estimación implementados. |
-| [Lucas and Kanade (1981)](https://ijcai.org/proceedings/1981/127) | Estimación local de correspondencia/flujo. |
+| [MIT Vision Book — Optical Flow](https://visionbook.mit.edu/optical_flow.html) | Diferencia entre flujo observado y movimiento proyectado, constancia de brillo y restricción diferencial. |
+| [Stanford CS231A — Optical Flow (PDF)](https://web.stanford.edu/class/cs231a/course_notes/09-optical-flow.pdf) | Definición del campo de movimiento y derivación de la restricción bajo la hipótesis local. |
+| [Horn y Schunck (1981), “Determining optical flow”](https://www.sciencedirect.com/science/article/pii/0004370281900242) | Ambigüedad de la restricción local y necesidad de restricciones adicionales para estimar el campo. |
 
 <a id="72-flujo-optico-disperso-y-lucas-kanade"></a>
 ### 7.2. Flujo óptico disperso y Lucas–Kanade
