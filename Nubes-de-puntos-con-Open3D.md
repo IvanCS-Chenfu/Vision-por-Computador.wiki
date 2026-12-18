@@ -86,17 +86,32 @@ flowchart LR
 
 Una nube se puede modelar como puntos $p_i=(x_i,y_i,z_i)$ y, opcionalmente, atributos asociados: color, intensidad, normales, etiquetas u origen de cada punto. Las coordenadas pueden estar en metros, milímetros u otra unidad; el archivo puede no guardarla. Debe conocerse mediante el sensor, el proceso de captura o metadatos externos.
 
-Una nube no define por sí misma una superficie continua. Dos capturas de la misma pared pueden tener distinta densidad por distancia, ángulo, resolución o reflectividad. Los puntos pueden tener o no orden significativo. Una **malla** agrega caras/conectividad entre vértices; un mapa RGB-D relaciona imagen de color y profundidad por píxel. Estas representaciones no son intercambiables sin conversión y supuestos.
+Una nube no define por sí misma una superficie continua. Dos capturas de la misma pared pueden tener distinta densidad por distancia, ángulo, resolución o reflectividad. Los puntos pueden tener o no orden significativo. Una **malla** agrega caras/conectividad entre vértices; un mapa RGB-D relaciona imagen de color y profundidad por píxel. Para convertir una imagen RGB-D en puntos 3D hacen falta la profundidad válida, la calibración y la correspondencia espacial entre color y profundidad. Estas representaciones no son intercambiables sin conversión y supuestos.
 
-Open3D permite leer, escribir, visualizar, filtrar y transformar geometría. Una nube visualizada puede parecer correcta aunque sus unidades estén mal: una pared de 3 mm y una pared de 3 m pueden aparecer en pantalla si el visor reajusta la cámara. Conviene inspeccionar límites, número de puntos, atributos y escala numérica antes de operar.
+Open3D permite leer, escribir, visualizar, filtrar y transformar geometría. Una nube visualizada puede parecer correcta aunque sus unidades estén mal: una pared de 3 mm y una pared de 3 m pueden aparecer en pantalla si el visor reajusta la cámara. Conviene inspeccionar límites, número de puntos, atributos y escala numérica antes de operar. En la API geométrica clásica de Open3D, las posiciones se guardan en `points`; colores y normales son atributos opcionales asociados punto a punto y, cuando están presentes, deben tener la misma cantidad de elementos.
+
+Los formatos no guardan necesariamente los mismos campos. Open3D admite, entre otros, PLY, PCD, XYZ, XYZN y XYZRGB. En esta práctica, PLY guarda coordenadas, colores y normales; XYZ guarda únicamente las coordenadas. La tabla describe el uso de estos formatos en el lector/escritor probado, no una garantía de que cualquier software implemente todas las variantes de sus especificaciones.
+
+| Formato de ejemplo | Información escrita | Uso en la práctica |
+|---|---|---|
+| PLY | Posiciones 3D, colores y normales | Intercambiar la nube con los atributos que se inspeccionan aquí. |
+| XYZ | Posiciones `x y z`, una fila por punto | Contrastar una representación que no conserva los atributos del ejemplo. |
+
+Las unidades, el marco de coordenadas, el sensor y el significado de cada atributo siguen necesitando documentación fiable. Que un archivo se lea correctamente no demuestra que esas convenciones sean conocidas.
 
 **Resumen.** La estructura más básica es una lista de posiciones; atributos, unidades, origen y representación deben documentarse para interpretar el resultado.
 
-> **Imagen principal — TODO:** comparar nube, RGB-D y malla de una escena, destacando atributos y ausencia/presencia de conectividad.
->
-> **Vídeo — TODO:** cargar una nube y activar color, normales y ejes; mostrará qué información existe en los datos.
->
-> **Código principal — TODO:** ejemplos Python/C++ de lectura, inspección de atributos, caja envolvente, visualización y guardado, con validación de ruta.
+![Esquema conceptual de una imagen RGB-D, una nube sin conectividad y una malla triangular](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/nubes-de-puntos-con-open3d/figuras/01-representacion-y-operaciones-basicas/1_Comparacion_RGBD_Nube_Malla.svg)
+
+*El esquema compara qué estructura aporta cada representación: una rejilla de píxeles con color y profundidad, muestras 3D con atributos opcionales y vértices conectados por caras. En una captura real, los datos de color y profundidad deben estar espacialmente registrados.*
+
+#### 🧪 Ejemplo integrado
+
+Los programas [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/01-representacion-y-operaciones-basicas/1_inspeccionar_nube.py) y [C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/01-representacion-y-operaciones-basicas/1_inspeccionar_nube.cpp) generan la misma esfera unitaria como conjunto determinista de muestras. Asignan a cada muestra una normal radial conocida y un color derivado de su posición; luego escriben archivos PLY y XYZ, los vuelven a leer e inspeccionan cantidad de puntos, colores, normales y límites numéricos. El programa comprueba que PLY conserva los atributos de esta nube y que XYZ conserva las posiciones, pero no los colores ni las normales. También compara los valores antes y después de guardar para detectar conversiones o pérdida de precisión.
+
+Ejecuta cada versión desde la carpeta del apartado siguiendo el [README de los recursos](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/01-representacion-y-operaciones-basicas/README.md). Añade `--visualizar` para abrir la nube coloreada y mostrar sus normales en el visor. No hace falta descargar un dataset.
+
+La esfera es una geometría sintética, no una captura de sensor. Sus normales se conocen por construcción y el resultado no representa el ruido, los huecos ni las incertidumbres de una adquisición real.
 
 #### ⚠️ Errores frecuentes
 
@@ -118,8 +133,9 @@ Open3D permite leer, escribir, visualizar, filtrar y transformar geometría. Una
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [Open3D: Point Cloud](https://www.open3d.org/docs/latest/tutorial/geometry/pointcloud.html) | Representación, atributos y operaciones de nubes. |
-| [Open3D: File IO](https://www.open3d.org/docs/latest/tutorial/geometry/file_io.html) | Lectura y escritura de geometría. |
+| [Open3D 0.19 — API `PointCloud`](https://www.open3d.org/docs/0.19.0/python_api/open3d.geometry.PointCloud.html) | Campos y dimensiones de las posiciones, colores y normales de la nube geométrica. |
+| [Open3D 0.19 — File IO](https://www.open3d.org/docs/0.19.0/tutorial/geometry/file_io.html) | Formatos de nube admitidos y organización de XYZ, XYZN, XYZRGB, PLY y PCD. |
+| [Open3D 0.19 — API `write_point_cloud`](https://www.open3d.org/docs/0.19.0/python_api/open3d.io.write_point_cloud.html) | Parámetros de escritura ASCII/binaria y selección automática del formato por extensión. |
 
 <a id="1-2-sistemas-de-coordenadas-y-transformaciones"></a>
 ### 1.2. Sistemas de coordenadas y transformaciones
@@ -399,6 +415,8 @@ Dada una nube fuente $P$ y destino $Q$, el registro busca $R,t$ que minimicen di
 
 ICP (Iterative Closest Point) alterna asociación de vecinos cercanos y actualización de transformación. Es **local**: necesita una inicialización razonable y puede converger a un mínimo incorrecto en geometrías repetidas, poca superposición o gran desplazamiento. Point-to-point minimiza distancias entre puntos; point-to-plane usa normales destino y suele comportarse mejor cerca de la solución en superficies apropiadas.
 
+Cuando ambas nubes conservan color comparable, **Colored ICP** combina el término geométrico con uno fotométrico. El color puede restringir desplazamientos tangenciales que una pared geométricamente plana deja poco determinados. Requiere color registrado y suficientemente consistente entre capturas; sigue siendo un refinamiento local y no reemplaza la inicialización global ni la verificación de correspondencias.
+
 La secuencia típica es reducir nubes, estimar normales/descriptores, obtener una inicialización global y refinar con ICP a resoluciones sucesivamente menores. La transformación resultante lleva fuente al marco destino (revisar convención de API). Un RMSE bajo puede ocultar poco solapamiento; analizar fitness, error, correspondencias y visualización juntos.
 
 ```python
@@ -437,6 +455,8 @@ La firma exacta y parámetros pueden variar con interfaz/versiones; este ejemplo
 |---|---|
 | [Open3D: Global Registration](https://www.open3d.org/docs/latest/tutorial/pipelines/global_registration.html) | FPFH y RANSAC para alineación global. |
 | [Open3D: ICP Registration](https://www.open3d.org/docs/latest/tutorial/pipelines/icp_registration.html) | Refinamiento ICP, point-to-point y point-to-plane. |
+| [Open3D: Colored ICP](https://www.open3d.org/docs/latest/tutorial/pipelines/colored_pointcloud_registration.html) | Combina evidencia geométrica y de color en un refinamiento local. |
+| [Park, Zhou y Koltun (2017)](https://openaccess.thecvf.com/content_ICCV_2017/papers/Park_Colored_Point_Cloud_ICCV_2017_paper.pdf) | Formulación de registro de nubes coloreadas. |
 
 <a id="5-reconstruccion-y-evaluacion"></a>
 ## 5. Reconstrucción y evaluación
@@ -457,7 +477,27 @@ flowchart LR
 
 Una vez alineada cada captura en un marco común, se pueden concatenar puntos o integrar medidas en una representación volumétrica. La concatenación conserva ruido y puntos duplicados; la fusión puede requerir voxelización, color consistente y poses confiables. Una malla conecta vértices; una nube no. La reconstrucción de superficie estima una superficie posible a partir de muestras dispersas, pero puede cerrar huecos o introducir artefactos.
 
-TSDF (Truncated Signed Distance Function) integra profundidades en una rejilla truncada y facilita reconstrucción RGB-D densa. Necesita poses y escala; errores de trayectoria producen superficies borrosas o dobles. Es una extensión del tema, no una condición para completar el registro de dos capturas.
+#### Registro de varias capturas
+
+Al encadenar registros solo entre capturas consecutivas, pequeños errores de pose se acumulan como **deriva**. El registro multiway representa cada fragmento como un nodo con una pose global; las aristas guardan transformaciones relativas estimadas entre pares que se solapan. Las conexiones entre fragmentos vecinos suelen tener una inicialización más fiable; una revisita puede añadir una arista de cierre de bucle que vuelve a relacionar fragmentos alejados en el tiempo.
+
+La optimización del *pose graph* ajusta conjuntamente las poses para hacer compatibles esas restricciones. Así reparte la inconsistencia acumulada por la cadena, pero no garantiza una solución correcta: una correspondencia falsa de cierre también puede deformar el mapa. Por eso se conserva la incertidumbre de las aristas, se verifican cierres y se examinan las poses antes de fusionar la geometría.
+
+#### De RGB-D a volumen y superficie
+
+Una secuencia RGB-D aporta color y profundidad por píxel. Para integrar sus cuadros, color y profundidad deben estar registrados en el mismo marco y resolución; también hacen falta intrínsecos, escala/unidades de profundidad y una pose por cuadro. Las profundidades válidas se proyectan al espacio y se llevan al marco global con esas poses.
+
+TSDF (*Truncated Signed Distance Function*) acumula observaciones de distancia firmada cerca de las superficies dentro de voxels. La integración ponderada puede reducir ruido entre vistas; no recupera lo que ninguna cámara observó, y una trayectoria/calibración errónea deja superficies dobles o borrosas. El tamaño del voxel controla resolución y coste, mientras que el truncamiento limita qué vecindad de la superficie aporta cada medida.
+
+La conversión de nube a malla exige elegir qué supuestos convienen:
+
+| Método | Idea y condición útil | Límite que conviene vigilar |
+|---|---|---|
+| Alpha shapes | Controla el nivel de concavidad mediante un parámetro de escala. | Cambios pequeños del parámetro pueden cerrar huecos o separar componentes; la escala debe corresponder a la densidad. |
+| Ball pivoting (BPA) | Forma triángulos localmente al hacer pivotar bolas de radios elegidos; necesita normales. | Depende de radios y muestreo; zonas con huecos o densidad desigual pueden quedar abiertas. |
+| Poisson | Ajusta una superficie suave a partir del campo de normales; requiere normales coherentes. | Puede extrapolar y generar caras en zonas de poca evidencia; inspeccionar densidad y recortar regiones poco soportadas. |
+
+Ningún método demuestra que la malla sea la superficie real. La salida depende de cobertura, ruido, normales, escala y parámetro; hay que visualizarla junto a los puntos que la sustentan.
 
 **Resumen.** Fusionar agrega datos en una representación común. Una superficie reconstruida es una estimación con supuestos, no observación directa.
 
@@ -486,8 +526,9 @@ TSDF (Truncated Signed Distance Function) integra profundidades en una rejilla t
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [Open3D: RGB-D Integration](https://www.open3d.org/docs/latest/tutorial/pipelines/rgbd_integration.html) | Integración RGB-D en TSDF. |
-| [Open3D: Surface Reconstruction](https://www.open3d.org/docs/latest/tutorial/geometry/surface_reconstruction.html) | Métodos para producir superficies desde geometría. |
+| [Open3D: RGB-D Integration](https://www.open3d.org/docs/latest/tutorial/pipelines/rgbd_integration.html) | Requisitos de entradas y parámetros de integración TSDF. |
+| [Open3D: Multiway Registration](https://www.open3d.org/docs/latest/tutorial/pipelines/multiway_registration.html) | Nodos, aristas vecinas/cierres y optimización de pose graph. |
+| [Open3D: Surface Reconstruction](https://www.open3d.org/docs/latest/tutorial/geometry/surface_reconstruction.html) | Alpha shapes, ball pivoting, Poisson y sus entradas requeridas. |
 
 <a id="5-2-validacion-y-diagnostico-del-registro"></a>
 ### 5.2. Validación y diagnóstico del registro
@@ -517,7 +558,7 @@ La evaluación debe declarar qué nube se transforma, umbral, resolución, unida
 | Contenido | Relación |
 |---|---|
 | [Registro global e ICP](#4-2-registro-global-ransac-e-icp) | Produce métricas a interpretar. |
-| [Evaluación de trayectoria ORB-SLAM3](SLAM-visual-con-ORB-SLAM3#41-trayectorias-mapas-y-metricas) | Comparte el principio de documentar marco y referencia. |
+| [Evaluación de trayectoria ORB-SLAM3](SLAM-visual-con-ORB-SLAM3#4-1-trayectorias-mapas-y-metricas) | Comparte el principio de documentar marco y referencia. |
 
 #### 📚 Fuentes
 
