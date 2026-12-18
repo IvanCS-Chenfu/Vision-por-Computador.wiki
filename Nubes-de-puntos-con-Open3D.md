@@ -140,19 +140,21 @@ La esfera es una geometría sintética, no una captura de sensor. Sus normales s
 <a id="1-2-sistemas-de-coordenadas-y-transformaciones"></a>
 ### 1.2. Sistemas de coordenadas y transformaciones
 
-Una posición numérica solo tiene significado respecto de un marco: cámara, sensor, robot, mapa o mundo. Una transformación rígida conserva distancias y ángulos; combina rotación $R$ y traslación $t$. En coordenadas homogéneas se escribe $T=[R\ t; 0\ 1]$ y un punto se transforma como $p'=Rp+t$.
+Una posición numérica solo tiene significado respecto de un marco: cámara, sensor, robot, mapa o mundo. El punto $(0.2, 0.1, 0.3)$ no describe una ubicación completa hasta saber en qué marco y unidad se midió. Una transformación rígida conserva distancias y ángulos; combina rotación $R$ y traslación $t$. Con vectores columna, un punto cambia de coordenadas según $p_A=R_{AB}p_B+t_{AB}$, donde $T_{AB}$ expresa coordenadas del marco B en el marco A. En coordenadas homogéneas, $\tilde p_A=T_{AB}\tilde p_B$ y $T_{AB}=\begin{bmatrix}R_{AB}&t_{AB}\\0&1\end{bmatrix}$.
 
-Si $T_{AB}$ convierte coordenadas de marco B a A y $T_{BC}$ convierte C a B, entonces $T_{AC}=T_{AB}T_{BC}$. El orden importa. La inversa convierte de A a B; no se obtiene cambiando solo el signo de la traslación si hay rotación: $T^{-1}=[R^T,-R^Tt]$.
+Si $T_{AB}$ convierte coordenadas de marco B a A y $T_{BC}$ convierte C a B, entonces $T_{AC}=T_{AB}T_{BC}$. El orden importa porque cada matriz opera sobre las coordenadas del marco que nombra como origen. La inversa convierte de A a B; no se obtiene cambiando solo el signo de la traslación si hay rotación: $T_{AB}^{-1}=\begin{bmatrix}R_{AB}^T&-R_{AB}^Tt_{AB}\\0&1\end{bmatrix}$.
 
-En Open3D se puede aplicar una transformación a una geometría. Se debe registrar convención de ejes, unidades y dirección de cada transformación, sobre todo al mezclar nubes de diferentes sensores. Una transformación aplicada dos veces puede producir una nube visualmente plausible pero situada en un marco incorrecto.
+El ejemplo fija una convención de mano derecha, metros y vectores columna. Es una elección explícita para el ejercicio, no una propiedad que pueda deducirse de cualquier archivo. En Open3D 0.19, `PointCloud.transform` en Python y `PointCloud::Transform` en C++ aplican una matriz 4 × 4 a la geometría. Se debe registrar la dirección de cada transformación y la unidad de cada nube, sobre todo al mezclar sensores. Una transformación aplicada dos veces puede producir una nube visualmente plausible pero situada en un marco incorrecto. En esta explicación la matriz se interpreta como conversión de coordenadas entre marcos; describir el mismo cálculo como movimiento activo de la nube exige declarar desde qué marco se observa.
 
-**Resumen.** Antes de fusionar nubes, expresa todas en el mismo marco y comprueba composición, sentido y unidades.
+**Resumen.** Antes de fusionar nubes, expresa todas en el mismo marco y comprueba composición, sentido, convención de ejes y unidades.
 
-> **Imagen principal — TODO:** ilustrar marcos de cámara y mundo, ejes y transformación de una nube; mostrará cómo rota y traslada un punto.
->
-> **Vídeo — TODO:** aplicar transformación y su inversa a una nube en el visor; comprobará que vuelve a la pose de partida.
->
-> **Código principal — TODO:** ejemplos Python/C++ de composición, transformación e inversión, imprimiendo un punto de prueba antes/después.
+![Tres marcos locales enlazados por transformaciones rígidas y composición de matrices](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/nubes-de-puntos-con-open3d/figuras/01-representacion-y-operaciones-basicas/2_Transformacion_Marcos.svg)
+
+*El esquema sigue un punto desde el sensor C hasta el mundo A a través del marco B. Los ejes están dibujados de forma conceptual; no representan una captura medida.*
+
+#### 🧪 Ejemplo integrado
+
+Las implementaciones [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/01-representacion-y-operaciones-basicas/2_transformaciones_marcos.py) y [C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/01-representacion-y-operaciones-basicas/2_transformaciones_marcos.cpp) construyen una nube sintética asimétrica y aplican `T_BC` y `T_AB`. Verifican que la composición coincide con la aplicación secuencial, que la inversa recupera los puntos y que invertir el orden cambia el resultado. El [README de ejecución](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/01-representacion-y-operaciones-basicas/README.md) contiene los comandos y la visualización opcional.
 
 #### ⚠️ Errores frecuentes
 
@@ -174,7 +176,8 @@ En Open3D se puede aplicar una transformación a una geometría. Se debe registr
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [Open3D: Transformation](https://www.open3d.org/docs/latest/tutorial/geometry/transformation.html) | Transformaciones geométricas de Open3D. |
+| [Open3D 0.19 — `Geometry3D.transform` (Python)](https://www.open3d.org/docs/0.19.0/python_api/open3d.geometry.Geometry3D.html) | Aplicación de una matriz 4 × 4 a una geometría. |
+| [Open3D 0.19 — `PointCloud::Transform` (C++)](https://www.open3d.org/docs/0.19.0/cpp_api/classopen3d_1_1geometry_1_1_point_cloud.html) | API C++ para transformar coordenadas de una nube. |
 
 <a id="2-limpieza-y-reduccion-de-datos"></a>
 ## 2. Limpieza y reducción de datos
