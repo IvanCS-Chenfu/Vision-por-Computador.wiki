@@ -518,30 +518,69 @@ El ejemplo es sintético y emplea una escena de fondo mayoritariamente texturado
 <a id="84-triangulacion-profundidad-e-incertidumbre"></a>
 ### 8.4. Triangulación, profundidad e incertidumbre
 
-Con cámaras rectificadas, una relación ideal de estéreo aproxima profundidad como (Z=fB/d): focal (f) y baseline (B) deben estar en unidades consistentes, y (d) es disparidad corregida. La fórmula evidencia que pequeños errores de disparidad tienen mayor efecto cuando (d) es pequeño, es decir, para puntos lejanos. En geometría general, la triangulación usa proyecciones y correspondencias en varios marcos.
+La triangulación combina observaciones de un mismo punto en varias cámaras con sus matrices de proyección para estimar una posición 3D. En estéreo rectificado, la geometría se simplifica porque las correspondencias quedan en la misma fila. Con el par ordenado izquierda/derecha y disparidad positiva `d = x_izquierda - x_derecha`, la profundidad ideal cumple
 
-La reproyección de disparidad con la matriz (Q) de rectificación produce coordenadas 3D. Se valida mediante reproyección a imágenes, unidades, límites de profundidad y una referencia si existe. Oclusiones, calibración, baseline y correspondencias aportan incertidumbre. Una nube estéreo inicial suele ser dispersa o contener huecos; el procesamiento de nube queda en Open3D.
+`Z = fB/d`.
+
+Aquí `f` es la focal horizontal en píxeles; `B` es la baseline en una unidad física; `d` es disparidad en píxeles; y `Z` queda en la misma unidad física que `B`. Para un píxel `(u,v)` y punto principal `(c_x,c_y)`, `X=(u-c_x)Z/f_x` e `Y=(v-c_y)Z/f_y`. En el ejemplo se expresa la baseline y la nube en metros, y los puntos quedan en el marco de la cámara izquierda.
+
+#### Triangulación dispersa
+
+Para un punto observado como `x₁` y `x₂`, la triangulación general usa las matrices de proyección `P₁` y `P₂`. `cv2.triangulatePoints` entrega coordenadas homogéneas; se divide por la cuarta componente para obtener `(X,Y,Z)`. Con ruido, los rayos observados pueden no cruzarse exactamente, así que el resultado es una solución geométrica aproximada, no una intersección exacta. La matriz `F` restringe los pares a líneas epipolares, mientras que las proyecciones calibradas aportan escala y permiten recuperar 3D.
+
+#### Reproyección densa con `Q`
+
+Tras rectificar un par calibrado, `stereoRectify` proporciona `Q`, una transformación que lleva `(u,v,d)` a coordenadas 3D. `reprojectImageTo3D` aplica esa transformación al mapa denso. La máscara de disparidades válidas sigue siendo necesaria: cero, valores negativos, oclusiones y píxeles fuera de la región válida no deben convertirse en puntos de la nube. Si el matcher de 8.3 devuelve `CV_16S`, se convierte su salida a píxeles dividiendo por 16 antes de reproyectar; el ejemplo de este apartado entrega disparidad flotante en píxeles.
+
+La proyección inversa ofrece una comprobación: proyectar los puntos 3D recuperados con `P₁/P₂` debe reproducir las coordenadas observadas. Un error de reproyección bajo muestra coherencia entre puntos y cámaras usados, pero no prueba por sí solo que la calibración real o las correspondencias sean correctas.
+
+#### Incertidumbre de profundidad
+
+Al diferenciar `Z=fB/d`, para perturbaciones pequeñas se obtiene aproximadamente `δZ/Z ≈ δf/f + δB/B − δd/d`. Si solo cambia la disparidad, `|δZ|/Z ≈ |δd|/d`: con el mismo error en píxeles, el error relativo aumenta cuando el punto está lejos y `d` es pequeña. Los errores de focal y baseline también cambian la escala; sus efectos pueden sumarse o compensarse parcialmente.
+
+La incertidumbre no proviene solo de esta fórmula: calibración, sincronización, rectificación, matching y oclusiones afectan la geometría recuperada. La máscara y las unidades deben acompañar la nube para que sus puntos no parezcan mediciones válidas cuando son indefinidos o no fiables.
 
 **Resumen.** La profundidad depende de disparidad y calibración; reportar máscara de validez, marco, unidad y error importa tanto como producir una nube.
 
 #### 🧪 Ejemplo integrado
 
-Si dos puntos tienen errores de disparidad similares, el más lejano tendrá mayor error relativo de profundidad. Una prueba con medidas conocidas permite cuantificar si la precisión sirve para la tarea.
+Los programas generan una cámara estéreo ideal rectificada con `f=320 px` y `B=0,12 m`. Una escena de 400×240 píxeles contiene superficies a distintas profundidades y 77 724 disparidades válidas. Se reproyecta el mapa completo con `Q` y seis correspondencias aisladas con `P₁/P₂`; ambas reconstrucciones se comparan con los puntos 3D de referencia. Después se introducen perturbaciones deterministas de hasta 0,25, 0,5 y 1 px en disparidad, o errores de 1 % en focal y baseline.
 
-> **Gráfica/código — TODO:** propagar un error de disparidad a profundidad y reproyectar un mapa con puntos inválidos excluidos; mostrará incertidumbre creciente con distancia.
+![Profundidad en función de la disparidad y bandas causadas por errores de ±0,5 y ±1 px](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/19_estereo/4_sensibilidad_profundidad.png)
+
+![Rayos de dos cámaras con incertidumbre de correspondencia y mayor extensión de profundidad para puntos lejanos](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/19_estereo/4_rayos_incertidumbre.svg)
+
+| Caso | MAE de profundidad | Error relativo medio |
+|---|---:|---:|
+| Disparidad perturbada hasta ±0,25 px | 0,0453 m | 1,052 % |
+| Disparidad perturbada hasta ±0,5 px | 0,0905 m | 2,104 % |
+| Disparidad perturbada hasta ±1 px | 0,1814 m | 4,218 % |
+| Focal +1 %; baseline correcta | 0,0402 m | 1,000 % |
+| Baseline −1 %; focal correcta | 0,0402 m | 1,000 % |
+| Focal y baseline +1 % | 0,0808 m | 2,010 % |
+
+Con la escena ideal y sin perturbaciones, `Q` recupera `Z` con MAE inferior a `3×10⁻⁸ m`. Los seis puntos dispersos se triangulan con error 3D máximo inferior a `2×10⁻¹⁴ m`; el error RMS máximo de reproyección fue menor que `5×10⁻¹⁴ px` en ambos builds. Esos residuos casi nulos reflejan datos sintéticos sin ruido, no el rendimiento esperado en una cámara real. La nube PLY contiene 19 431 puntos válidos, decimada cada dos píxeles.
+
+Consulta el [README del ejemplo 8.4](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/19_estereo/README_8_4.md), los [programas Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/19_estereo/python/4_triangulacion_y_profundidad.py) y [C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/19_estereo/cpp/4_triangulacion_y_profundidad.cpp), las métricas [densas de Python](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/19_estereo/4_metricas_profundidad.csv) y [C++17](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/19_estereo/4_metricas_profundidad_cpp.csv), y los CSV de puntos [Python](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/19_estereo/4_puntos_triangulados.csv) y [C++17](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/19_estereo/4_puntos_triangulados_cpp.csv). Las nubes descargables son [PLY de Python](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/19_estereo/4_nube_inicial_python.ply) y [PLY de C++17](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/19_estereo/4_nube_inicial_cpp.ply).
+
+La demostración usa una disparidad de referencia construida a partir de profundidades conocidas; no estima correspondencias. Las perturbaciones son escenarios controlados con una función espacial determinista, no una distribución estadística de ruido ni una garantía de precisión física.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
 | Mezclar milímetros y metros en baseline/focal | Declarar unidades y comprobar unidad final. |
-| Usar disparidad cero como profundidad válida | Marcarla como inválida antes de dividir/reproyectar. |
-| Presentar nube como medición sin error | Validar escala, reproyección y referencia; informar límites. |
+| Usar disparidad cero, negativa u ocluida como profundidad válida | Aplicar la máscara y excluir las correspondencias que no existen antes de dividir o reproyectar. |
+| Comparar coordenadas de cámaras distintas como si compartieran marco | Indicar el marco de salida de `Q` o de `P₁/P₂` y transformarlo explícitamente si hace falta otro. |
+| Tomar bajo error de reproyección como prueba de exactitud física | Contrastar también escala, calibración, correspondencias y puntos de referencia; un sistema coherente puede estar mal calibrado. |
+| Informar solo el error en metros sin considerar distancia | Añadir error relativo o agrupar por profundidad; el mismo error absoluto puede tener distinta relevancia. |
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
+| [Correspondencia estéreo y disparidad](#83-correspondencia-estereo-y-mapas-de-disparidad) | Proporciona disparidad y máscara de validez para reconstruir puntos. |
+| [Calibración estéreo y rectificación](#82-calibracion-estereo-y-rectificacion) | Proporciona baseline, proyecciones rectificadas y matriz `Q`. |
 | [Nubes de puntos con Open3D](Nubes-de-puntos-con-Open3D) | Continúa limpieza, filtrado y representación de la nube. |
 | [Geometría 3D en Scene understanding](Scene-understanding-1-imagen-aislada#1-2-geometria-de-una-observacion) | Usa profundidad y marco de cámara para localizar objetos observados. |
 
@@ -549,8 +588,8 @@ Si dos puntos tienen errores de disparidad similares, el más lejano tendrá may
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — `reprojectImageTo3D`](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html) | Conversión de disparidad en coordenadas 3D mediante (Q). |
-| [OpenCV — calib3d](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html) | Triangulación y operaciones estéreo. |
+| [OpenCV 4.13 — Camera Calibration and 3D Reconstruction](https://docs.opencv.org/4.13.0/d9/d0c/group__calib3d.html) | `stereoRectify`, matriz `Q`, `reprojectImageTo3D` y `triangulatePoints`. |
+| [Hartley y Zisserman, *Multiple View Geometry in Computer Vision*](https://www.robots.ox.ac.uk/~vgg/hzbook/) | Triangulación por dos vistas, geometría de proyección y sensibilidad geométrica. |
 
 ---
 
