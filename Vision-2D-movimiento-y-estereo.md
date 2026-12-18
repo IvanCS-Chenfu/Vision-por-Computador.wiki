@@ -453,25 +453,52 @@ La demostración usa cámaras ideales y bloquea los coeficientes de distorsión 
 <a id="83-correspondencia-estereo-y-mapas-de-disparidad"></a>
 ### 8.3. Correspondencia estéreo y mapas de disparidad
 
-La disparidad es el desplazamiento horizontal entre proyecciones correspondientes en imágenes rectificadas. Métodos locales comparan ventanas; block matching y SGBM son opciones clásicas de OpenCV con costes y parámetros distintos. Correlación normalizada es una medida local posible, sensible a ventana y apariencia.
+Una vez rectificadas las imágenes, la correspondencia de un píxel se busca principalmente en su misma fila. Con la convención habitual para el par ordenado izquierda/derecha, la disparidad es `d = x_izquierda - x_derecha`; en el ejemplo es positiva y pertenece al rango de búsqueda `[0, 31] px`. No es profundidad: es el desplazamiento horizontal asociado a una pareja de píxeles. La relación con la profundidad y su incertidumbre se trata en [8.4](#84-triangulacion-profundidad-e-incertidumbre).
 
-La búsqueda falla en superficies sin textura, patrones repetidos, oclusiones, reflejos y bordes; los filtros de unicidad y consistencia ayudan, pero marcan regiones inválidas o pueden descartar datos buenos. El mapa debe conservar escala y convención de disparidad de la API. SGBM puede devolver enteros escalados, por lo que la conversión a unidades de píxel se verifica según el formato usado.
+#### Ventanas de comparación y métodos
+
+Un método local compara una región de una imagen con ventanas candidatas de la otra. La correlación normalizada (NCC) es una posible medida de similitud entre ventanas, pero la puntuación no elimina la ambigüedad cuando el parche es uniforme o periódico. Block matching (BM) evalúa candidatos en el rango horizontal configurado; el tamaño de bloque y los filtros de textura y unicidad afectan qué resultados se aceptan. StereoSGBM también compara bloques, pero agrega costes a lo largo de varias direcciones para favorecer una disparidad coherente en zonas próximas. Sus penalizaciones `P1` y `P2` controlan cuánto se penalizan cambios pequeños y grandes entre disparidades vecinas. Por eso las ventanas del mismo tamaño no hacen que BM y SGBM sean algoritmos equivalentes; en este ejemplo se mantienen iguales el par, rango y tamaños de ventana para comparar su comportamiento bajo una configuración concreta. [La documentación de OpenCV describe los parámetros de BM](https://docs.opencv.org/4.13.0/d9/dba/classcv_1_1StereoBM.html) y [la variante SGBM y sus penalizaciones](https://docs.opencv.org/4.13.0/d2/d85/classcv_1_1StereoSGBM.html).
+
+Una ventana grande estabiliza regiones con ruido, pero mezcla superficies a ambos lados de un borde de profundidad y puede borrar detalles finos. Una ventana pequeña conserva mejor los bordes, aunque tiene menos evidencia para distinguir candidatos. Las superficies uniformes no aportan un patrón local distintivo; una textura repetida puede ofrecer varias coincidencias parecidas. En una oclusión, el píxel puede no tener pareja visible en la otra imagen. Los filtros de unicidad o consistencia izquierda-derecha ayudan a rechazar ciertos candidatos, pero no recuperan información que no está presente.
+
+#### Salida y validez
+
+El resultado es un mapa de disparidad, junto con píxeles descartados o inválidos. En OpenCV, `StereoBM` y `StereoSGBM` devuelven normalmente disparidad entera de punto fijo con cuatro bits fraccionarios: se divide por 16 para expresarla en píxeles. Además se debe aplicar la convención de inválidos y el intervalo configurado; no basta con colorear todos los números de la matriz. [OpenCV documenta el formato de `StereoMatcher`](https://docs.opencv.org/4.13.0/d9/d07/classcv_1_1stereo_1_1StereoMatcher.html).
 
 **Resumen.** Disparidad es correspondencia convertida a desplazamiento; los valores inválidos deben identificarse antes de calcular 3D.
 
 #### 🧪 Ejemplo integrado
 
-Al aumentar tamaño de ventana, se suavizan errores aislados, pero se mezclan superficies en bordes. Un objeto fino puede desaparecer en disparidad aunque sea visible en ambas imágenes.
+El ejemplo crea una pareja rectificada sintética con disparidades verdaderas de 8 px para el fondo, 16 px para un objeto delante y 14 px para un objeto fino. La vista derecha se construye proyectando los píxeles de la izquierda, con el objeto cercano delante del fondo; así aparecen regiones ocluidas conocidas. También hay una zona uniforme y otra con franjas repetidas. La referencia de evaluación excluye oclusiones y márgenes de imagen, mientras que los mapas generados conservan los píxeles inválidos en negro.
 
-> **Código/figura — TODO:** comparar BM y SGBM sobre el mismo par, indicar unidades/valores inválidos y mostrar límites en oclusiones y baja textura.
+![Par estéreo sintético, disparidad verdadera, máscara de evaluación, salidas de StereoBM y StereoSGBM con ventanas de 5 y 11 píxeles y errores absolutos](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/19_estereo/3_comparacion_disparidad.png)
+
+Los cuatro mapas usan la misma escala de disparidad, `0–32 px`; los mapas de error usan `0–8 px`. Los puntos negros en los mapas de salida son inválidos o no puntuables. Las métricas se calculan sobre las 82 744 correspondencias visibles de referencia: cobertura respecto de ese conjunto, MAE y p90 entre predicciones válidas, y porcentaje de referencias con error de hasta 1 px.
+
+La búsqueda usa `minDisparity=0` y `numDisparities=32`. En BM se fijan el filtro de textura a 0 y la unicidad a 10; en SGBM se usan `P1=8b²` y `P2=32b²` para cada ventana `b`, y unicidad 10. El filtrado de speckles se desactiva en ambos para mantener visible el efecto de sus salidas y máscaras.
+
+| Método | Ventana | Cobertura | MAE entre válidos | p90 entre válidos |
+|---|---:|---:|---:|---:|
+| StereoBM | 5 px | 83,91 % | 0,082 px | 0,125 px |
+| StereoSGBM | 5 px | 98,65 % | 0,029 px | 0,000 px |
+| StereoBM | 11 px | 83,03 % | 0,053 px | 0,063 px |
+| StereoSGBM | 11 px | 98,58 % | 0,039 px | 0,000 px |
+
+En esta escena SGBM retuvo más referencias y sus predicciones válidas tuvieron menor error medio. Ese resultado describe esta textura, oclusión, rango y configuración: no establece un ganador universal. El error se calcula solo cuando la referencia tiene correspondencia visible; una oclusión no se cuenta como una predicción incorrecta. El CSV también incluye el porcentaje de referencias con error de hasta 1 px.
+
+Consulta el [README del ejemplo 8.3](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/19_estereo/README_8_3.md), el [código Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/19_estereo/python/3_correspondencia_estereo.py), el [código C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/19_estereo/cpp/3_correspondencia_estereo.cpp), y los [CSV de Python](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/19_estereo/3_metricas_disparidad.csv) y [C++17](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/19_estereo/3_metricas_disparidad_cpp.csv).
+
+El ejemplo es sintético y emplea una escena de fondo mayoritariamente texturado con regiones difíciles insertadas. Evalúa cobertura y error bajo condiciones controladas; no modela todos los cambios fotométricos, reflejos ni artefactos de cámaras reales.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
 | Interpretar todo valor de disparidad como válido | Aplicar máscara de validez y rango de búsqueda. |
-| Usar parámetros sin considerar baseline/profundidad esperada | Definir rango de disparidad según escena y calibración. |
-| Olvidar escala fija del resultado entero | Revisar documentación del algoritmo y normalizar antes de reproyectar. |
+| Comparar métodos con rangos distintos o normalizar cada mapa por separado | Mantener el par, el rango y la escala de visualización; documentar qué parámetros sí cambian. |
+| Puntuar una oclusión como si existiera una correspondencia visible | Excluirla de la comparación contra referencia e informar qué parte del mapa es evaluable. |
+| Olvidar la escala fija del resultado entero | Convertir `CV_16S` dividiendo por 16 y después aplicar el rango y la máscara de inválidos. |
+| Concluir que una ventana grande siempre mejora el mapa | Revisar por separado regiones uniformes, bordes y objetos finos: suavizar puede borrar discontinuidades. |
 
 #### 🔗 Contenido relacionado
 
@@ -484,8 +511,9 @@ Al aumentar tamaño de ventana, se suavizan errores aislados, pero se mezclan su
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — StereoSGBM](https://docs.opencv.org/4.x/d2/d85/classcv_1_1StereoSGBM.html) | Parámetros y escala de salida del algoritmo SGBM. |
-| [OpenCV — calib3d](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html) | `StereoBM`, `StereoSGBM` y reproyección de disparidad. |
+| [OpenCV 4.13 — StereoBM](https://docs.opencv.org/4.13.0/d9/dba/classcv_1_1StereoBM.html) | Búsqueda en el rango configurado, tamaño de bloque y filtros de textura y unicidad. |
+| [OpenCV 4.13 — StereoSGBM](https://docs.opencv.org/4.13.0/d2/d85/classcv_1_1StereoSGBM.html) | Agregación semi-global, tamaño de bloque, rango de disparidad y penalizaciones `P1/P2`. |
+| [OpenCV 4.13 — StereoMatcher](https://docs.opencv.org/4.13.0/d9/d07/classcv_1_1stereo_1_1StereoMatcher.html) | Formato de disparidad de punto fijo y fracción de cuatro bits en BM/SGBM. |
 
 <a id="84-triangulacion-profundidad-e-incertidumbre"></a>
 ### 8.4. Triangulación, profundidad e incertidumbre
