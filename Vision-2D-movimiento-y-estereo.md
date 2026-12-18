@@ -383,39 +383,72 @@ Consulta el [README del ejemplo 8.1](https://github.com/IvanCS-Chenfu/Vision-por
 <a id="82-calibracion-estereo-y-rectificacion"></a>
 ### 8.2. Calibración estéreo y rectificación
 
-La calibración estéreo combina intrínsecos de cada cámara con la transformación rígida entre sus marcos. La baseline es la separación geométrica entre centros ópticos. Si las cámaras capturan en momentos distintos una escena dinámica, sus imágenes no representan el mismo estado y las correspondencias se deterioran.
+La calibración estéreo obtiene una descripción común de dos cámaras: sus parámetros intrínsecos, la distorsión modelada y la transformación rígida entre sus marcos. La rectificación reproyecta las imágenes para que las epipolares correspondientes queden en filas comunes. Con ello, el matching estéreo posterior puede concentrarse en una búsqueda horizontal; la disparidad y la profundidad se desarrollan en [8.3](#83-correspondencia-estereo-y-mapas-de-disparidad) y [8.4](#84-triangulacion-profundidad-e-incertidumbre).
 
-La rectificación transforma imágenes para alinear epipolares, idealmente en filas comunes. Tras rectificar, la búsqueda estéreo se reduce a una dimensión horizontal. Se valida con puntos/líneas epipolares y se revisa el recorte, la resolución y la cámara de proyección nueva.
+#### De las cámaras individuales al par estéreo
 
-**Resumen.** La rectificación facilita la búsqueda solo si calibración, correspondencia temporal y geometría se sostienen.
+Un tablero aporta puntos 3D cuyas posiciones se conocen y esquinas 2D detectadas en cada cámara. Su tamaño de cuadrícula fija las unidades de las coordenadas del tablero: si los cuadrados se expresan en milímetros, la traslación y la baseline resultantes también quedan en milímetros. Para cada pose se necesitan observaciones del mismo tablero en ambas imágenes, con el mismo orden de esquinas.
+
+Primero se estiman los intrínsecos y la distorsión de cada cámara con sus observaciones. Después, `stereoCalibrate` estima la rotación y la traslación relativas; cuando las calibraciones individuales son fiables, OpenCV recomienda fijarlas (`CALIB_FIX_INTRINSIC`) durante ese ajuste. Si la transformación es `X₂ = R₂₁ X₁ + T₂₁`, la baseline es la norma `‖T₂₁‖`. El signo y la dirección de `T₂₁` dependen del orden elegido para las cámaras.
+
+Las cámaras deben conservar foco, zoom, resolución y montaje. Una escena dinámica requiere capturas sincronizadas: una misma esquina del tablero que se movió entre exposiciones ya no representa la misma observación geométrica simultánea.
+
+#### Rectificar y revisar las regiones válidas
+
+`stereoRectify` calcula rotaciones de rectificación, matrices de proyección y regiones rectangulares válidas (`validPixROI1/2`). `initUndistortRectifyMap` construye los mapas y `remap` los aplica a cada imagen. La transformación es virtual: no mueve las cámaras; genera nuevas rejillas de píxeles, interpola intensidades y puede dejar zonas sin datos originales.
+
+El parámetro `alpha` controla el encuadre. Con `alpha=0`, se ajusta el zoom para mostrar solo píxeles válidos; con `alpha=1`, se conserva el campo original y pueden aparecer bordes negros, que deben excluirse mediante las ROI. En el ejemplo se elige `alpha=1` para que ese recorte sea visible. La matriz `Q` también sale de `stereoRectify`, pero su uso para reproyectar disparidad pertenece al subapartado de profundidad.
+
+La comprobación relevante después de rectificar es que los puntos simultáneos queden en la misma fila. Antes, las líneas epipolares pueden estar inclinadas, así que `|y₁-y₂|` sin rectificar es solo una descripción del desplazamiento vertical, no por sí sola un error geométrico. Después de rectificar, el residuo vertical en esquinas correspondientes sí sirve para verificar la alineación.
 
 #### 🧪 Ejemplo integrado
 
-Un tablero observado por ambas cámaras en varias posiciones permite estimar su relación. Tras rectificar, las esquinas de una misma fila deben quedar aproximadamente alineadas; residuales verticales grandes señalan problemas.
+El programa genera una pareja pinhole sintética con baseline conocida y 18 poses sincronizadas de un tablero de 7×6 esquinas interiores. Detecta y refina 756 pares de esquinas, calibra cada cámara, fija la distorsión a cero —la escena generada no incorpora distorsión de lente—, estima la pose relativa y rectifica una pareja. Un caso separado empareja deliberadamente la cámara izquierda de una pose con la derecha de la siguiente para mostrar qué puede ocurrir con un objeto móvil y una captura desfasada. Ese desplazamiento de una pose es una demostración controlada, no una tolerancia temporal general.
 
-> **Código/figura — TODO:** calibrar y rectificar un par con datos identificados; mostrar líneas horizontales, ROI válida y error vertical residual.
+![Par estéreo sintético antes y después de rectificar, con correspondencias, regiones válidas y distribución del residuo vertical](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/19_estereo/2_calibracion_rectificacion.png)
+
+Las líneas naranjas conectan esquinas homólogas. Tras rectificar, esas correspondencias quedan casi horizontales; el borde verde delimita la ROI válida de cada vista. La gráfica compara mediana y p90 del residuo vertical síncrono. También muestra el p90 alto del caso desfasado, separado de esa comparación.
+
+| Implementación | RMS monocular C1/C2; estéreo | Baseline real / estimada | ROI común | Residuo vertical p90: antes / después | Desfase de una pose, p90 |
+|---|---:|---:|---:|---:|---:|
+| Python, OpenCV 4.14 | 0,1702 / 0,1727; 0,1755 px | 120,08 / 119,80 mm | 70,22 % | 3,20 / 0,30 px | 86,50 px |
+| C++17, OpenCV 4.6 | 0,1702 / 0,1727; 0,1755 px | 120,08 / 119,80 mm | 70,53 % | 3,20 / 0,30 px | 86,50 px |
+
+El valor «antes» describe cuánto difieren las coordenadas verticales de estas esquinas en las imágenes originales; no es una métrica de fallo de calibración. La medición posterior pasa de 756 correspondencias por pares y se realiza ya en coordenadas rectificadas. La estimación de la baseline queda a unos 0,29 mm de los 120,08 mm definidos por la escena. El desfase empareja poses distintas de un tablero móvil y sirve para ilustrar pérdida de sincronía, no para cuantificar un sistema real.
+
+Consulta el [README del ejemplo 8.2](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/19_estereo/README_8_2.md), el [código Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/19_estereo/python/2_calibracion_estereo.py), el [código C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/OpenCV/19_estereo/cpp/2_calibracion_estereo.cpp), y los [CSV de Python](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/19_estereo/2_metricas_calibracion_estereo.csv) y [C++17](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/OpenCV/assets/19_estereo/2_metricas_calibracion_estereo_cpp.csv).
+
+La demostración usa cámaras ideales y bloquea los coeficientes de distorsión en cero para aislar la calibración del par y la rectificación. En una cámara real hay que modelar y comprobar la distorsión con imágenes que cubran el campo; las cifras sintéticas no son una garantía de precisión física.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Usar parámetros de cámaras con zoom/foco cambiados | Mantener configuración fija o recalibrar. |
-| Ignorar sincronización | Registrar captura y comprobar escena dinámica. |
-| Asumir rectificación correcta por aspecto visual | Medir residuales epipolares y revisar puntos en todo el campo. |
+| Usar imágenes con resolución, foco o zoom distintos de los de la calibración | Repetir la calibración si cambian los parámetros que definen la proyección; comprobar tamaño y configuración antes de rectificar. |
+| Cambiar el orden de cámaras, tablero o esquinas | Mantener la misma convención en las dos listas de puntos y documentar la dirección de `R,T`; invertir el par cambia esa transformación. |
+| Tomar la baseline en unidades físicas sin conocer el tamaño del cuadrado | Expresar las coordenadas del tablero con una medida conocida; de lo contrario, la escala de `T` hereda unidades arbitrarias. |
+| Interpretar el residuo vertical anterior como error de calibración | Verificar antes con la restricción epipolar; medir `|y₁-y₂|` como criterio de alineación después de rectificar. |
+| Usar píxeles fuera de las ROI tras elegir `alpha=1` | Aplicar la intersección de las ROI o una máscara válida al evaluar puntos y al calcular disparidad. |
+| Emparejar cuadros asíncronos de una escena móvil | Sincronizar la adquisición y registrar marcas temporales; una rectificación no corrige el movimiento ocurrido entre exposiciones. |
+| Confiar solo en el RMS global | Revisar puntos y error por vista, cobertura del tablero, baseline, alineación rectificada y bordes válidos. |
+
+**Resumen.** La calibración individual aporta intrínsecos; la calibración estéreo relaciona los marcos y fija la escala según las unidades del patrón. La rectificación alinea epipolares, pero genera nuevas coordenadas y ROI. Las parejas sincronizadas y los residuos posteriores permiten validar esa alineación antes de estimar disparidad.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Calibración monocular](Vision-2D-geometria-y-caracteristicas#53-calibracion-y-correccion-de-distorsion) | Aporta intrínsecos y distorsión para cada cámara. |
-| [Disparidad](#83-correspondencia-estereo-y-mapas-de-disparidad) | Requiere imágenes rectificadas para búsqueda horizontal simplificada. |
+| [Calibración monocular](Vision-2D-geometria-y-caracteristicas#53-calibracion-y-correccion-de-distorsion) | Proporciona intrínsecos y distorsión para calibrar cada vista antes de fijarlos en el ajuste estéreo. |
+| [Geometría epipolar](#81-geometria-epipolar) | Explica las líneas que la rectificación transforma en filas comunes. |
+| [Correspondencia estéreo y mapas de disparidad](#83-correspondencia-estereo-y-mapas-de-disparidad) | Usa el par rectificado y sus ROI para restringir la búsqueda horizontal. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [OpenCV — Stereo calibration and rectification](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html) | `stereoCalibrate`, `stereoRectify` y mapas de rectificación. |
-| [Zhang (2000)](https://doi.org/10.1109/34.888718) | Calibración de cada cámara mediante patrón plano. |
+| [OpenCV 4.13 — Camera Calibration and 3D Reconstruction](https://docs.opencv.org/4.13.0/d9/d0c/group__calib3d.html) | Convenciones de cámara, `stereoCalibrate`, recomendación de fijar intrínsecos fiables, `stereoRectify`, `alpha`, ROI, mapas y remapeo. |
+| [OpenCV 4.13 — Camera Calibration tutorial](https://docs.opencv.org/4.13.0/dc/dbb/tutorial_py_calibration.html) | Detección/refinamiento de esquinas y correspondencia entre puntos del patrón y puntos de imagen para calibrar. |
+| [OpenCV 4.13 — Depth Map from Stereo Images](https://docs.opencv.org/4.13.0/dd/d53/tutorial_py_depthmap.html) | Continuidad del flujo hacia correspondencias y disparidad a partir de imágenes estéreo. |
 
 <a id="83-correspondencia-estereo-y-mapas-de-disparidad"></a>
 ### 8.3. Correspondencia estéreo y mapas de disparidad
