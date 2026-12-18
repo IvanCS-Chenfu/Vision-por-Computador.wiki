@@ -152,9 +152,13 @@ El ejemplo fija una convención de mano derecha, metros y vectores columna. Es u
 
 *El esquema sigue un punto desde el sensor C hasta el mundo A a través del marco B. Los ejes están dibujados de forma conceptual; no representan una captura medida.*
 
+![Render Open3D de la misma nube expresada en los marcos C, B y A](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/nubes-de-puntos-con-open3d/figuras/01-representacion-y-operaciones-basicas/2_Transformacion_Visualizacion.png)
+
+*Cada panel muestra los mismos cinco puntos tras expresarlos en otro marco. En A aparecen tanto sus ejes como los ejes C transformados. El PNG se genera con `OffscreenRenderer`, por lo que puede producirse sin abrir una ventana interactiva.*
+
 #### 🧪 Ejemplo integrado
 
-Las implementaciones [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/01-representacion-y-operaciones-basicas/2_transformaciones_marcos.py) y [C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/01-representacion-y-operaciones-basicas/2_transformaciones_marcos.cpp) construyen una nube sintética asimétrica y aplican `T_BC` y `T_AB`. Verifican que la composición coincide con la aplicación secuencial, que la inversa recupera los puntos y que invertir el orden cambia el resultado. El [README de ejecución](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/01-representacion-y-operaciones-basicas/README.md) contiene los comandos y la visualización opcional.
+Las implementaciones [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/01-representacion-y-operaciones-basicas/2_transformaciones_marcos.py) y [C++](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/01-representacion-y-operaciones-basicas/2_transformaciones_marcos.cpp) construyen una nube sintética asimétrica y aplican `T_BC` y `T_AB`. Verifican que la composición coincide con la aplicación secuencial, que la inversa recupera los puntos y que invertir el orden cambia el resultado. El [generador de la figura renderizada](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/01-representacion-y-operaciones-basicas/2_renderizar_transformaciones.py) usa `OffscreenRenderer` sin abrir una ventana. El [README de ejecución](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/01-representacion-y-operaciones-basicas/README.md) contiene los comandos.
 
 #### ⚠️ Errores frecuentes
 
@@ -178,6 +182,7 @@ Las implementaciones [Python](https://github.com/IvanCS-Chenfu/Vision-por-Comput
 |---|---|
 | [Open3D 0.19 — `Geometry3D.transform` (Python)](https://www.open3d.org/docs/0.19.0/python_api/open3d.geometry.Geometry3D.html) | Aplicación de una matriz 4 × 4 a una geometría. |
 | [Open3D 0.19 — `PointCloud::Transform` (C++)](https://www.open3d.org/docs/0.19.0/cpp_api/classopen3d_1_1geometry_1_1_point_cloud.html) | API C++ para transformar coordenadas de una nube. |
+| [Open3D 0.19 — `OffscreenRenderer`](https://www.open3d.org/docs/0.19.0/python_api/open3d.visualization.rendering.OffscreenRenderer.html) | Renderizado de la escena a una imagen, sin depender de un visor interactivo. |
 
 <a id="2-limpieza-y-reduccion-de-datos"></a>
 ## 2. Limpieza y reducción de datos
