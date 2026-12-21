@@ -367,19 +367,50 @@ Los programas [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/bl
 <a id="3-2-ajuste-de-modelos-y-ransac"></a>
 ### 3.2. Ajuste de modelos y RANSAC
 
-El ajuste de un plano busca parámetros de una superficie que minimicen la distancia de puntos. Los mínimos cuadrados son sensibles a outliers: unos pocos puntos alejados pueden inclinar el plano. RANSAC (Random Sample Consensus) toma muestras pequeñas, construye hipótesis, cuenta **inliers** dentro de una distancia umbral y conserva/refina la hipótesis con mayor consenso.
+Una nube puede contener varias superficies y puntos que no pertenecen a ninguna de ellas. Ajustar un plano con mínimos cuadrados sobre todos los puntos puede sesgar la solución si hay outliers. RANSAC (*Random Sample Consensus*) afronta el problema generando modelos candidatos a partir de muestras pequeñas y buscando el modelo que recibe mayor apoyo de los datos.
 
-La probabilidad de hallar una muestra libre de outliers depende de la proporción de inliers, el tamaño mínimo de muestra y el número de iteraciones. El umbral debe concordar con unidades y ruido. Si es demasiado estrecho, puntos válidos quedan fuera; si es amplio, diferentes superficies se mezclan.
+#### Cómo se forma el consenso
 
-Separar un plano dominante puede ayudar a encontrar suelo o mesa, pero no identifica semánticamente esas superficies. Además, RANSAC para ajustar un plano no es lo mismo que RANSAC para registro: el primero consensúa parámetros de un modelo sobre puntos; el segundo consensúa correspondencias entre dos nubes.
+Un plano se representa como $ax+by+cz+d=0$. Para cada punto se calcula su distancia perpendicular al plano. Con un umbral $\tau$, un punto es **inlier** si su distancia no supera $\tau$; los demás son **outliers** para esa hipótesis. RANSAC conserva el modelo con mayor consenso y Open3D devuelve sus coeficientes y los índices de los inliers. Esos índices identifican qué puntos cumplen el criterio geométrico, no por qué pertenecen a una categoría de objeto.
 
-**Resumen.** RANSAC busca un modelo que explique un subconjunto consistente, no una garantía de que el modelo sea el correcto para la tarea.
+![Esquema de muestreo, hipótesis de plano, clasificación por distancia y selección del consenso](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/nubes-de-puntos-con-open3d/figuras/03-geometria-local-y-segmentacion/2_RANSAC_Plano.svg)
 
-> **Imagen principal — TODO:** animar selección de muestras, plano candidato, inliers y outliers; mostrará cómo resiste observaciones erróneas.
->
-> **Vídeo — TODO:** variar umbral e iteraciones en una escena con plano y objetos, observando cambios del consenso.
->
-> **Código principal — TODO:** segmentar un plano con RANSAC en Python/C++ y visualizar consenso, parámetros y limitaciones.
+Para un plano hacen falta tres puntos no colineales para crear una hipótesis. Si $w$ es la fracción de inliers, $s$ el tamaño de muestra y $p$ la probabilidad deseada de obtener al menos una muestra formada solo por inliers, la estimación habitual del número de iteraciones es $N=\lceil\log(1-p)/\log(1-w^s)\rceil$. La fracción $w$ no se conoce de antemano y puede cambiar mientras se encuentran mejores consensos. Por eso, más iteraciones mejoran la oportunidad de encontrar una hipótesis adecuada, pero no garantizan por sí solas que el modelo responda al objetivo de la aplicación.
+
+#### Elegir los parámetros
+
+| Parámetro | Efecto práctico | Si se elige mal |
+|---|---|---|
+| `distance_threshold` ($\tau$) | Define el grosor de la banda que se considera compatible con el plano. Debe expresarse en las mismas unidades que la nube y reflejar el ruido esperado. | Un valor pequeño descarta puntos válidos; uno grande mezcla superficies cercanas. |
+| `ransac_n` ($s$) | Número de puntos de cada muestra con la que se propone una hipótesis. Para un plano, tres puntos no colineales son suficientes. | Una muestra más grande necesita que más puntos aleatorios sean inliers a la vez; una muestra degenerada no define bien un plano. |
+| `num_iterations` | Máximo de intentos para proponer y comparar hipótesis. | Un presupuesto bajo puede no muestrear una combinación que represente la superficie dominante. |
+| `probability` | Probabilidad de éxito que Open3D usa como criterio para ajustar cuántos intentos realiza, hasta el máximo indicado. | No sustituye una revisión del consenso ni corrige un umbral, una escala o una escena mal planteados. |
+
+#### Experimento: umbral y presupuesto de muestreo
+
+La escena sintética contiene 800 puntos de un plano objetivo ruidoso, 100 puntos de un escalón cercano, 220 de una pared perpendicular y 700 puntos dispersos. Las etiquetas permiten medir el resultado frente a la construcción conocida. La tabla resume el total de inliers y las métricas respecto al plano objetivo; precisión es la proporción de inliers que sí pertenecen a ese plano, y recall la proporción de puntos objetivo recuperados.
+
+| Variación | Inliers / 1820 | Precisión | Recall | Lectura del resultado |
+|---|---:|---:|---:|---|
+| Umbral 0,003 m, 500 iteraciones | 694 | 1,000 | 0,868 | No incorpora otras clases, pero excluye 106 puntos válidos del plano ruidoso. |
+| Umbral 0,015 m, 500 iteraciones | 800 | 1,000 | 1,000 | En esta escena acepta el plano objetivo completo y excluye las otras superficies. |
+| Umbral 0,040 m, 500 iteraciones | 920 | 0,870 | 1,000 | Añade los 100 puntos del escalón y 20 de la pared secundaria. |
+| Muestra de 4 puntos, umbral 0,015 m, 500 iteraciones | 800 | 1,000 | 1,000 | En esta escena obtiene el mismo consenso que la muestra mínima de tres puntos. |
+| 1 iteración, umbral 0,015 m, muestra de 3 | 87 | 0,460 | 0,050 | El primer modelo aleatorio no representa el plano objetivo. |
+| 5 iteraciones, umbral 0,015 m, muestra de 3 | 126 | 0,659 | 0,104 | El mejor modelo sigue siendo pobre con este presupuesto. |
+| 500 iteraciones, umbral 0,015 m, muestra de 3 | 800 | 1,000 | 1,000 | Hay más oportunidades de muestrear el plano y encontrar su consenso. |
+
+El resultado intermedio depende de la semilla y del conjunto de puntos. No debe interpretarse el valor `0,015 m` como umbral universal: funciona aquí porque el ruido y la distancia al escalón se diseñaron para hacer visible el compromiso entre omisión y mezcla. La selección de un plano es geométrica, no semántica; el consenso mayor de otra escena podría representar una pared u otra superficie.
+
+#### Implementación y resultados
+
+Los programas [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/03-geometria-local-y-segmentacion/2_segmentar_plano_ransac.py) y [C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/03-geometria-local-y-segmentacion/2_segmentar_plano_ransac.cpp) llaman a `segment_plane`/`SegmentPlane` y escriben una nube PLY por configuración: verde marca inliers y rojo, outliers. También generan un CSV con conteos por clase, precisión, recall y coeficientes del plano. El [README de ejecución](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/03-geometria-local-y-segmentacion/README.md) incluye comandos para Python y C++ y explica cómo regenerar la figura sin abrir una ventana.
+
+![Comparación renderizada del consenso con umbral de 0,003 m y de 0,040 m; verde son inliers y rojo outliers](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/nubes-de-puntos-con-open3d/figuras/03-geometria-local-y-segmentacion/2_Comparativa_Umbral_RANSAC.png)
+
+Las dos implementaciones generaron los mismos conteos, métricas y coeficientes en Open3D 0.19. Con 0,003 m obtuvieron 694 inliers; con 0,015 m, 800; y con 0,040 m, 920. Al aumentar el umbral, el recall subió hasta 1, pero el escalón y parte de la pared entraron en el consenso. La comparación de iteraciones también coincide: 1 y 5 intentos hallaron solo 87 y 126 inliers; 500 intentos encontraron los 800 puntos del plano objetivo. Estos son resultados de la escena controlada, no una garantía de rendimiento en datos reales.
+
+**Resumen.** RANSAC compara hipótesis por consenso geométrico. El umbral fija qué distancia es compatible con el modelo; el tamaño de muestra y el presupuesto de iteraciones condicionan qué hipótesis pueden encontrarse. El resultado debe verificarse frente a las unidades, la escala, el ruido y el objetivo de la tarea.
 
 #### ⚠️ Errores frecuentes
 
@@ -387,6 +418,7 @@ Separar un plano dominante puede ayudar a encontrar suelo o mesa, pero no identi
 |---|---|
 | Creer que RANSAC siempre encuentra la verdad | Revisar modelo, consenso y geometría degenerada. |
 | Elegir distancia sin considerar unidad | Ajustar umbral al ruido y escala de la nube. |
+| Aumentar iteraciones para corregir un umbral inadecuado | Ajustar primero la tolerancia geométrica; más hipótesis no evita mezclar superficies dentro de la banda. |
 | Confundir segmentación de plano con registro | Distinguir modelo de superficie y pares de correspondencias. |
 
 #### 🔗 Contenido relacionado
@@ -400,7 +432,8 @@ Separar un plano dominante puede ayudar a encontrar suelo o mesa, pero no identi
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [Open3D: Point Cloud](https://www.open3d.org/docs/latest/tutorial/geometry/pointcloud.html) | Segmentación de plano mediante `segment_plane`. |
+| [Open3D 0.19: Point Cloud](https://www.open3d.org/docs/0.19.0/tutorial/geometry/pointcloud.html) | Parámetros de `segment_plane` y retorno de los coeficientes del modelo y los índices inlier. |
+| [Open3D 0.19: API C++ de PointCloud](https://www.open3d.org/docs/0.19.0/cpp_api/classopen3d_1_1geometry_1_1_point_cloud.html) | Firma de `SegmentPlane` y parámetros de segmentación en C++. |
 
 <a id="4-descriptores-y-registro"></a>
 ## 4. Descriptores y registro
