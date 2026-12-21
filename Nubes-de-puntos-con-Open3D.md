@@ -452,25 +452,49 @@ flowchart LR
 <a id="4-1-caracteristicas-locales-y-correspondencias-3d"></a>
 ### 4.1. Características locales y correspondencias 3D
 
-FPFH (Fast Point Feature Histograms) resume relaciones geométricas en un vecindario usando posiciones y normales. Cada descriptor es un vector asociado a un punto; buscar vecinos cercanos entre descriptores de dos nubes produce correspondencias candidatas. La calidad depende de normales, escala, ruido, densidad y solapamiento.
+Para alinear dos capturas se necesitan pares de puntos que probablemente describan la misma zona. Un **descriptor local** codifica la geometría alrededor de un punto para poder compararlo con puntos de otra nube, aunque las capturas estén en marcos distintos. FPFH (*Fast Point Feature Histograms*) es un descriptor geométrico local que Open3D calcula a partir de puntos y sus normales. En la implementación clásica de Open3D, cada punto queda asociado a un vector de 33 componentes.
 
-Una correspondencia de descriptor no garantiza que los puntos representen la misma zona. Simetría, superficies lisas y poco solapamiento generan ambigüedad. Se aplican filtros de distancia, pruebas de consistencia geométrica y estimadores robustos. Voxel, radio de normales y radio FPFH deben elegirse como una escala coherente, no como constantes independientes sin unidades.
+![Diagrama desde vecindario y normales hasta descriptor FPFH, búsqueda de vecinos y filtrado de correspondencias](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/nubes-de-puntos-con-open3d/figuras/04-descriptores-y-registro-de-nubes/1_FPFH_y_Correspondencias.svg)
 
-**Resumen.** Los descriptores convierten geometría local en una representación comparable; las correspondencias requieren verificación antes de estimar una pose.
+#### De los puntos al descriptor
 
-> **Imagen principal — TODO:** ilustrar superficie, vecindario, normal, histograma FPFH y match candidato; conectará datos 3D con vector de características.
->
-> **Vídeo — TODO:** inspeccionar matches candidatos en nubes con solapamiento alto y bajo, mostrando ambiguos.
->
-> **Código principal — TODO:** calcular normales/FPFH y correspondencias en Python/C++, con radios dependientes del voxel.
+La secuencia básica es reducir o muestrear la nube, estimar normales y calcular FPFH para cada punto de interés. El radio de normales determina la superficie local de la que se estima orientación; el radio FPFH recoge un vecindario más amplio para resumir relaciones entre puntos y normales. Estos radios deben entenderse respecto a la resolución de la nube. El tutorial de Open3D 0.19, por ejemplo, reduce con un voxel de 0,05 m y usa radios de 0,10 m para normales y 0,25 m para FPFH; son valores de ese ejemplo, no una receta universal.
+
+Los vectores FPFH de ambas nubes se comparan por distancia en el espacio de características. Para cada descriptor origen se puede proponer el descriptor destino más cercano. En el ejemplo se comparan dos filtros:
+
+| Criterio | Qué conserva | Límite |
+|---|---|---|
+| Vecino más cercano | El destino con menor distancia de descriptor para cada punto origen. | Cada origen obtiene un candidato, aunque el destino esté lejos o el match sea ambiguo. Varios orígenes pueden elegir el mismo destino. |
+| Correspondencia mutua | Pares en que origen y destino se eligen mutuamente como vecinos más cercanos. | Reduce asociaciones unidireccionales, pero no descarta toda ambigüedad. |
+| Prueba de razón | Compara la distancia al primer y segundo vecino; se retiene el match si $d_1/d_2 < 0,8$. | El umbral es heurístico: un valor más estricto elimina más candidatos, incluidos algunos correctos. |
+
+Una correspondencia aceptada por estos filtros sigue siendo una **candidata**. El patrón local puede repetirse en otra zona, las superficies lisas ofrecen poca información y una nube con poco solapamiento contiene puntos sin pareja. El 4.2 usa métodos robustos para evaluar consistencia geométrica y estimar una transformación; aquí todavía no se calcula ni se aplica una pose.
+
+#### Experimento: correspondencias en dos capturas parciales
+
+La escena sintética tiene 884 puntos en el origen y 790 en el destino. Ambas capturas comparten 720 identificadores; el destino contiene además 70 puntos distractores. Se aplica al destino una rotación, traslación y ruido pequeño conocidos. Esa pose se utiliza únicamente para generar la escena y etiquetar los matches correctos, no para calcular los descriptores ni las correspondencias.
+
+| Método de correspondencia | Candidatas | Correctas | Precisión | Recall |
+|---|---:|---:|---:|---:|
+| Vecino más cercano | 884 | 450 | 0,509 | 0,625 |
+| Mutua y razón $d_1/d_2 < 0,8$ | 468 | 418 | 0,893 | 0,581 |
+
+Precisión es la fracción de candidatos que corresponden al mismo identificador compartido; recall es la fracción de los 720 puntos compartidos recuperada como match correcto. En esta escena el filtro elimina muchos pares falsos y mejora la precisión, pero también descarta algunos matches verdaderos y reduce el recall. El equilibrio cambia con la geometría, los radios, el ruido y el solapamiento.
+
+![Comparación renderizada de los vecinos FPFH y los candidatos tras aplicar correspondencia mutua y prueba de razón](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/nubes-de-puntos-con-open3d/figuras/04-descriptores-y-registro-de-nubes/1_Comparativa_Correspondencias_FPFH.png)
+
+Los programas [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/04-descriptores-y-registro-de-nubes/1_calcular_fpfh_correspondencias.py) y [C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/04-descriptores-y-registro-de-nubes/1_calcular_fpfh_correspondencias.cpp) generan las dos nubes, normales y FPFH, y escriben CSV con los matches y las métricas. Los PLY de origen, destino y decisiones permiten inspeccionar los puntos; verde indica una correspondencia filtrada correcta, rojo una filtrada falsa y gris un punto cuyo match se rechazó. El [README de ejecución](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/04-descriptores-y-registro-de-nubes/README.md) explica los comandos y la escala elegida. Ambas implementaciones producen los mismos resultados en Open3D 0.19. El color de acierto se añade después del filtrado para evaluar la escena sintética; no está disponible en una captura real.
+
+**Resumen.** FPFH convierte la geometría de un vecindario en un descriptor comparable. Sus vecinos cercanos ofrecen correspondencias candidatas, no una alineación confirmada. La mutualidad y la prueba de razón pueden reducir falsos pares; el registro robusto del 4.2 comprobará si un conjunto de correspondencias sostiene una transformación coherente.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Usar FPFH sin normales válidas | Comprobar orientación y escala de normales. |
-| Tomar todo match descriptivo como verdadero | Estimar modelo robusto y revisar consenso. |
-| Ignorar solapamiento | Identificar regiones compartidas y descartar pares sin evidencia suficiente. |
+| Usar FPFH sin normales válidas | Comprobar que existan normales y que el radio corresponda a la densidad local. |
+| Tomar todo match descriptivo como verdadero | Considerar los pares como candidatos y comprobar su consistencia geométrica. |
+| Tratar el umbral de razón como garantía | Medir su efecto sobre falsos y verdaderos matches; no es una verificación geométrica completa. |
+| Ignorar solapamiento | Identificar regiones compartidas; los puntos fuera de ellas pueden no tener pareja real. |
 
 #### 🔗 Contenido relacionado
 
@@ -483,7 +507,8 @@ Una correspondencia de descriptor no garantiza que los puntos representen la mis
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [Open3D: Global Registration](https://www.open3d.org/docs/latest/tutorial/pipelines/global_registration.html) | Preprocesamiento, normales, FPFH y registro global. |
+| [Open3D 0.19: Global Registration](https://www.open3d.org/docs/0.19.0/tutorial/pipelines/global_registration.html) | Escalas de voxel, normales y FPFH; descriptores de 33 dimensiones y búsqueda de correspondencias. |
+| [Open3D 0.19: `compute_fpfh_feature`](https://www.open3d.org/docs/0.19.0/python_api/open3d.pipelines.registration.compute_fpfh_feature.html) | Entrada y parámetros de búsqueda usados para calcular FPFH. |
 
 <a id="4-2-registro-global-ransac-e-icp"></a>
 ### 4.2. Registro global, RANSAC e ICP
