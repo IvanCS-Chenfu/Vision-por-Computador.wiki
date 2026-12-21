@@ -213,11 +213,17 @@ La llamada produce una aproximación más ligera, no una copia exacta. La agrega
 
 **Resumen.** Voxelizar limita densidad y coste a cambio de perder detalle por debajo de la resolución elegida.
 
-> **Imagen principal — TODO:** mostrar cuadrícula voxel, puntos originales y representantes con tres tamaños; hará visible el compromiso resolución/coste.
->
-> **Vídeo — TODO:** alternar nubes voxelizadas en el mismo visor e indicar recuento y detalles que desaparecen.
->
-> **Código principal — TODO:** comparar voxelización Python/C++ con recuento, tamaño y visualización reproducible.
+![Esquema de puntos agrupados en celdas voxel y promediados en un representante por celda ocupada](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/nubes-de-puntos-con-open3d/figuras/02-limpieza-y-reduccion-de-datos/1_Concepto_Voxel.svg)
+
+*Las celdas vacías no producen puntos. El representante de una celda ocupada es el promedio de sus mediciones y puede no coincidir con ninguna de ellas.*
+
+![Comparación visual de la nube original y tres tamaños de voxel](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/nubes-de-puntos-con-open3d/figuras/02-limpieza-y-reduccion-de-datos/1_Comparativa_Voxelizacion.png)
+
+*En este ejemplo sintético, la nube pasa de 3108 puntos a 1954 con `s = 0,02 m`, 332 con `s = 0,05 m` y 87 con `s = 0,10 m`. Son resultados de esta geometría y estos parámetros, no una regla universal. El último tamaño deja de representar con claridad algunos rasgos estrechos.*
+
+#### 🧪 Ejemplo integrado
+
+Los programas [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/02-limpieza-y-reduccion-de-datos/1_voxelizar_nube.py) y [C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/02-limpieza-y-reduccion-de-datos/1_voxelizar_nube.cpp) generan la misma escena sintética y aplican tres tamaños de voxel. Escriben las nubes PLY y un CSV con cantidad, retención y reducción; el script Python también genera la comparativa con `OffscreenRenderer`, sin abrir una ventana. Las instrucciones para ejecutar y regenerar la figura están en el [README de recursos](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/02-limpieza-y-reduccion-de-datos/README.md).
 
 #### ⚠️ Errores frecuentes
 
@@ -238,7 +244,7 @@ La llamada produce una aproximación más ligera, no una copia exacta. La agrega
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [Open3D: Point Cloud downsampling](https://www.open3d.org/docs/latest/tutorial/geometry/pointcloud.html) | Voxel downsampling y otros métodos de muestreo. |
+| [Open3D 0.19: Point Cloud downsampling](https://www.open3d.org/docs/0.19.0/tutorial/geometry/pointcloud.html) | Voxel downsampling y otros métodos de muestreo. |
 
 <a id="2-2-filtros-de-ruido-y-outliers"></a>
 ### 2.2. Filtros de ruido y outliers
