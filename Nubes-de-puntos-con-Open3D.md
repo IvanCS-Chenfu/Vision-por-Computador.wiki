@@ -604,7 +604,7 @@ flowchart LR
 <a id="5-1-fusion-de-capturas-y-superficies"></a>
 ### 5.1. Fusión de capturas y superficies
 
-Una vez alineada cada captura en un marco común, se pueden concatenar puntos o integrar medidas en una representación volumétrica. La concatenación conserva ruido y puntos duplicados; la fusión puede requerir voxelización, color consistente y poses confiables. Una malla conecta vértices; una nube no. La reconstrucción de superficie estima una superficie posible a partir de muestras dispersas, pero puede cerrar huecos o introducir artefactos.
+Una vez alineada cada captura en un marco común, se pueden acumular sus puntos o integrar medidas en una representación volumétrica. La acumulación conserva ruido y puntos duplicados; el *voxel downsampling* reduce densidad, pero no sustituye al registro. Una malla conecta vértices; una nube no. La reconstrucción de superficie estima una superficie posible a partir de muestras dispersas, pero puede cerrar huecos o introducir artefactos.
 
 #### Registro de varias capturas
 
@@ -630,11 +630,19 @@ Ningún método demuestra que la malla sea la superficie real. La salida depende
 
 **Resumen.** Fusionar agrega datos en una representación común. Una superficie reconstruida es una estimación con supuestos, no observación directa.
 
-> **Imagen principal — TODO:** comparar dos capturas alineadas, nube fusionada, malla y volumen TSDF; indicará qué estructura agrega cada representación.
->
-> **Vídeo — TODO:** girar una escena fusionada y resaltar duplicados o huecos que quedan por pose incompleta.
->
-> **Código principal — TODO:** fusionar dos capturas registradas; explorar superficie/TSDF solo con datos y versión compatibles, en Python/C++.
+![Capturas en marcos distintos y comunes, acumulación de puntos y malla BPA](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/nubes-de-puntos-con-open3d/figuras/05-reconstruccion-y-evaluacion/3_Comparativa_Fusion_Superficie.png)
+
+*La comparación usa azul para la captura A, naranja para la captura B y verde para los triángulos BPA. Al llevar B al marco de A las capturas se superponen; la acumulación mantiene ambas muestras y la malla añade conectividad estimada. Los puntos fuera del parche principal son distractores de la escena sintética.*
+
+#### 🧪 Ejemplo integrado
+
+Los programas [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/05-reconstruccion-y-evaluacion/3_fusionar_capturas_y_reconstruir_superficie.py) y [C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/05-reconstruccion-y-evaluacion/3_fusionar_capturas_y_reconstruir_superficie.cpp) aplican una transformación conocida a la segunda captura para centrar el ejemplo en la fusión. Guardan capturas, nube acumulada, reducción por vóxeles, malla BPA y recuentos en CSV. El [README del ejemplo](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/05-reconstruccion-y-evaluacion/README.md) contiene los comandos de ejecución y explica sus parámetros; Python también genera la figura comparativa sin abrir una ventana.
+
+En Open3D 0.19 se acumulan 1.674 puntos (884 de A y 790 de B); el voxel de 0,035 m deja 679. BPA crea una malla con 679 vértices y 1.239 triángulos en esta escena. Los recuentos coinciden en Python y C++; el CSV informa del tamaño de cada representación, no de la exactitud de la superficie. La pose es conocida y sintética, por lo que este ejemplo no evalúa el registro. TSDF permanece como extensión conceptual: no se integra aquí una secuencia RGB-D.
+
+![Esquema de la transformación al marco común, acumulación, reconstrucción BPA y extensión TSDF](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/nubes-de-puntos-con-open3d/figuras/05-reconstruccion-y-evaluacion/3_Flujo_Fusion_Superficie.svg)
+
+*TSDF sigue una ruta de entrada distinta: integra observaciones RGB-D junto con parámetros intrínsecos y poses para extraer una superficie.*
 
 #### ⚠️ Errores frecuentes
 
@@ -655,9 +663,9 @@ Ningún método demuestra que la malla sea la superficie real. La salida depende
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [Open3D: RGB-D Integration](https://www.open3d.org/docs/latest/tutorial/pipelines/rgbd_integration.html) | Requisitos de entradas y parámetros de integración TSDF. |
-| [Open3D: Multiway Registration](https://www.open3d.org/docs/latest/tutorial/pipelines/multiway_registration.html) | Nodos, aristas vecinas/cierres y optimización de pose graph. |
-| [Open3D: Surface Reconstruction](https://www.open3d.org/docs/latest/tutorial/geometry/surface_reconstruction.html) | Alpha shapes, ball pivoting, Poisson y sus entradas requeridas. |
+| [Open3D 0.19: RGB-D Integration](https://www.open3d.org/docs/release/tutorial/pipelines/rgbd_integration.html) | Integración RGB-D en TSDF, resolución de vóxel y extracción de malla. |
+| [Open3D 0.19: Multiway Registration](https://www.open3d.org/docs/release/tutorial/pipelines/multiway_registration.html) | Nodos, aristas vecinas/cierres y optimización de pose graph. |
+| [Open3D 0.19: Surface Reconstruction](https://www.open3d.org/docs/release/tutorial/geometry/surface_reconstruction.html) | Alpha shapes, ball pivoting, Poisson y sus entradas requeridas. |
 
 <a id="5-2-validacion-y-diagnostico-del-registro"></a>
 ### 5.2. Validación y diagnóstico del registro
