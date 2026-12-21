@@ -513,27 +513,52 @@ Los programas [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/bl
 <a id="4-2-registro-global-ransac-e-icp"></a>
 ### 4.2. Registro global, RANSAC e ICP
 
-Dada una nube fuente $P$ y destino $Q$, el registro busca $R,t$ que minimicen discrepancia entre puntos emparejados. RANSAC global toma pares candidatos, estima transformaciones rígidas y comprueba su consistencia. Open3D combina características FPFH con pruebas de distancia y longitud de aristas para descartar correspondencias incompatibles.
+El registro busca una transformación rígida $T$ que lleve la nube **fuente** al marco de la nube **destino**. El proceso de este apartado separa dos problemas: encontrar una pose inicial aunque las nubes estén lejos y refinarla cuando ya existe un solapamiento aproximado.
 
-ICP (Iterative Closest Point) alterna asociación de vecinos cercanos y actualización de transformación. Es **local**: necesita una inicialización razonable y puede converger a un mínimo incorrecto en geometrías repetidas, poca superposición o gran desplazamiento. Point-to-point minimiza distancias entre puntos; point-to-plane usa normales destino y suele comportarse mejor cerca de la solución en superficies apropiadas.
+![Esquema de correspondencias, consenso RANSAC global y refinamiento ICP local](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/nubes-de-puntos-con-open3d/figuras/04-descriptores-y-registro-de-nubes/2_RANSAC_ICP.svg)
 
-Cuando ambas nubes conservan color comparable, **Colored ICP** combina el término geométrico con uno fotométrico. El color puede restringir desplazamientos tangenciales que una pared geométricamente plana deja poco determinados. Requiere color registrado y suficientemente consistente entre capturas; sigue siendo un refinamiento local y no reemplaza la inicialización global ni la verificación de correspondencias.
+#### Inicialización global con RANSAC
 
-La secuencia típica es reducir nubes, estimar normales/descriptores, obtener una inicialización global y refinar con ICP a resoluciones sucesivamente menores. La transformación resultante lleva fuente al marco destino (revisar convención de API). Un RMSE bajo puede ocultar poco solapamiento; analizar fitness, error, correspondencias y visualización juntos.
+El registro global basado en FPFH parte de las correspondencias candidatas del [subapartado 4.1](#4-1-caracteristicas-locales-y-correspondencias-3d). RANSAC selecciona grupos pequeños de pares, estima una transformación y comprueba si otros pares son compatibles. En Open3D se pueden descartar hipótesis mediante chequeos de longitud de aristas y de distancia tras aplicar la pose. La hipótesis se valida con el conjunto de datos y se conserva la de mayor apoyo. En el ejemplo se fija un máximo de 10 000 iteraciones y `confidence=1.0`, valor que evita la parada temprana por confianza. Más iteraciones y chequeos no garantizan la pose correcta si los descriptores no distinguen la geometría, el solapamiento es insuficiente o la escena tiene simetrías.
 
-```python
-resultado = o3d.pipelines.registration.registration_icp(fuente, destino, umbral, inicial)
-```
+#### Refinamiento local con ICP
 
-La firma exacta y parámetros pueden variar con interfaz/versiones; este ejemplo es orientativo y no se debe presentar como validado en un entorno concreto.
+ICP (*Iterative Closest Point*) alterna dos operaciones: busca correspondencias geométricas bajo la transformación actual y actualiza la pose para reducir un residuo. Necesita una inicialización suficientemente cercana: no suele resolver por sí mismo una rotación o traslación grande, y puede converger a otra alineación compatible con la geometría local.
 
-**Resumen.** RANSAC aporta una inicialización global robusta; ICP refina si la inicialización, geometría y solapamiento permiten converger.
+| Variante | Residuo que minimiza | Cuándo resulta útil | Dependencia importante |
+|---|---|---|---|
+| Point-to-point | Distancia euclídea entre cada par de puntos asociados. | Refinamiento geométrico general cuando las asociaciones son razonables. | La calidad y estabilidad de las asociaciones más cercanas. |
+| Point-to-plane | Distancia del punto transformado al plano local descrito por la normal destino. | Puede converger deprisa cerca de la solución en superficies con normales útiles. | Normales fiables; en geometría plana puede quedar poco restringido el movimiento tangencial. |
 
-> **Imagen principal — TODO:** mostrar nubes fuente/destino antes, tras RANSAC y tras ICP, con regiones solapadas; distinguirá alineamiento aparente de refinamiento.
->
-> **Vídeo — TODO:** visualizar progresión coarse-to-fine y comparar un buen inicio con otro que cae en mínimo local.
->
-> **Código principal — TODO:** preparar registro Python/C++ con transformaciones, métricas y visualización por etapa; validar APIs/versiones al implementar.
+El ejercicio aplica ambos métodos en dos escalas: ICP sobre nubes reducidas con una distancia de correspondencia más amplia y después sobre nubes completas con un umbral más estricto. `ICPConvergenceCriteria` permite limitar iteraciones y declarar convergencia por cambios relativos de fitness y RMSE; llegar al máximo de iteraciones no demuestra que la solución sea correcta.
+
+#### Medir la alineación
+
+`evaluate_registration` evalúa una transformación con una distancia máxima fija. `fitness` resume el soporte de correspondencias dentro de esa tolerancia; `inlier_rmse` mide el error cuadrático medio entre los inliers. Para comparar etapas hay que conservar el mismo umbral de evaluación y revisar también el número de correspondencias y la transformación. Un RMSE igual a cero cuando no hay correspondencias no indica una alineación perfecta: no hay residuos inlier que calcular. Incluso con fitness alto y RMSE bajo, una región pequeña o repetida puede explicar los datos; cuando se conoce la pose verdadera, el error de rotación y traslación aporta una comprobación adicional.
+
+#### Experimento: RANSAC e ICP sobre capturas parciales
+
+Se reproducen las dos nubes sintéticas de 4.1: 884 puntos de origen; 720 identificadores compartidos y 70 distractores en destino. La transformación verdadera, una rotación y traslación conocidas, genera la segunda captura y se reserva para evaluar la pose estimada. El registro no recibe esa transformación. RANSAC trabaja con nubes voxelizadas a 0,03 m; la evaluación de cada etapa usa las nubes completas y umbral fijo de 0,03 m.
+
+| Etapa | Implementación | Fitness | RMSE inlier (m) | Error de pose |
+|---|---|---:|---:|---:|
+| Etapa | Fitness | RMSE inlier (m) | Error de pose |
+|---|---:|---:|---:|
+| Pose identidad e ICP desde mala inicialización | 0,000 | 0,00000 | 32,549° / 0,42919 m; cero correspondencias |
+| RANSAC global | 0,819 | 0,01730 | 1,730° / 0,05680 m |
+| ICP point-to-point fino | 0,867 | 0,01176 | 1,993° / 0,03866 m |
+| ICP point-to-plane grueso | 0,840 | 0,00487 | 0,238° / 0,00096 m |
+| ICP point-to-plane fino | 0,839 | 0,00458 | 0,016° / 0,00010 m |
+
+Desde la identidad, ICP no encuentra pares dentro del umbral y no logra salir de esa pose. RANSAC encuentra una inicialización global; point-to-point aumenta fitness, pero en esta escena su error de pose no mejora frente a la verdad conocida. Point-to-plane llega más cerca de la pose real y reduce RMSE, mientras su fitness queda algo por debajo del point-to-point: por eso ninguna métrica aislada basta. El RMSE cero de la identidad es el caso límite sin inliers, no un buen resultado. En esta ejecución de Open3D 0.19, los CSV y las transformaciones de Python y C++ coinciden. RANSAC es estocástico y otra ejecución puede elegir una hipótesis distinta incluso con la semilla fijada; los valores de la tabla son el resultado de esta corrida validada, no constantes del algoritmo.
+
+![Comparación visual de la pose inicial, RANSAC y los refinamientos ICP point-to-point y point-to-plane](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/nubes-de-puntos-con-open3d/figuras/04-descriptores-y-registro-de-nubes/2_Comparativa_Registro_CoarseFine.png)
+
+Los programas [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/04-descriptores-y-registro-de-nubes/2_registrar_nubes_ransac_icp.py) y [C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/04-descriptores-y-registro-de-nubes/2_registrar_nubes_ransac_icp.cpp) generan PLY por etapa y CSV de métricas y matrices. El [README de ejecución](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/04-descriptores-y-registro-de-nubes/README.md) documenta radios, umbrales, comandos y resultados. Se usan las APIs de Open3D 0.19 para registro global y point-to-point/point-to-plane; no hacen falta datos descargados.
+
+**Colored ICP** combina un residuo geométrico point-to-plane con información fotométrica. Puede restringir deslizamiento tangencial cuando el color entre capturas está bien registrado y es comparable. Sigue siendo un refinamiento local y depende de la calidad del color; se mantiene aquí como extensión conceptual, fuera del experimento geométrico principal. [Tutorial de Colored ICP en Open3D 0.19](https://www.open3d.org/docs/0.19.0/tutorial/pipelines/colored_pointcloud_registration.html)
+
+**Resumen.** RANSAC busca una transformación global apoyada por correspondencias consistentes; ICP refina localmente desde esa pose. Valorar el resultado requiere métricas con umbral común, cantidad de inliers y, si está disponible, error frente a una transformación verdadera.
 
 #### ⚠️ Errores frecuentes
 
@@ -543,6 +568,8 @@ La firma exacta y parámetros pueden variar con interfaz/versiones; este ejemplo
 | Leer RMSE como puntuación absoluta | Revisar fitness, solapamiento y residuos. |
 | Invertir fuente/destino | Comprobar a qué marco transforma la matriz. |
 | Confiar en visualización sola | Medir y revisar correspondencias/validez geométrica. |
+| Interpretar RMSE cero como ajuste perfecto | Comprobar que existan correspondencias inlier y revisar fitness y recuento. |
+| Comparar fitness con umbrales distintos | Evaluar todas las etapas con la misma distancia de correspondencia. |
 
 #### 🔗 Contenido relacionado
 
@@ -555,9 +582,9 @@ La firma exacta y parámetros pueden variar con interfaz/versiones; este ejemplo
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [Open3D: Global Registration](https://www.open3d.org/docs/latest/tutorial/pipelines/global_registration.html) | FPFH y RANSAC para alineación global. |
-| [Open3D: ICP Registration](https://www.open3d.org/docs/latest/tutorial/pipelines/icp_registration.html) | Refinamiento ICP, point-to-point y point-to-plane. |
-| [Open3D: Colored ICP](https://www.open3d.org/docs/latest/tutorial/pipelines/colored_pointcloud_registration.html) | Combina evidencia geométrica y de color en un refinamiento local. |
+| [Open3D 0.19: Global Registration](https://www.open3d.org/docs/0.19.0/tutorial/pipelines/global_registration.html) | Correspondencias FPFH, RANSAC, chequeos geométricos y convergencia. |
+| [Open3D 0.19: ICP Registration](https://www.open3d.org/docs/0.19.0/tutorial/pipelines/icp_registration.html) | Evaluación, `fitness`, `inlier_rmse`, point-to-point y point-to-plane. |
+| [Open3D 0.19: Colored ICP](https://www.open3d.org/docs/0.19.0/tutorial/pipelines/colored_pointcloud_registration.html) | Combina evidencia geométrica y de color en un refinamiento local. |
 | [Park, Zhou y Koltun (2017)](https://openaccess.thecvf.com/content_ICCV_2017/papers/Park_Colored_Point_Cloud_ICCV_2017_paper.pdf) | Formulación de registro de nubes coloreadas. |
 
 <a id="5-reconstruccion-y-evaluacion"></a>
