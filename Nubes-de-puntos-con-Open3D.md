@@ -249,17 +249,27 @@ Los programas [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/bl
 <a id="2-2-filtros-de-ruido-y-outliers"></a>
 ### 2.2. Filtros de ruido y outliers
 
-Un outlier es un punto que no concuerda con vecindarios o límites esperados; puede ser ruido, reflejo, medición ambigua o un objeto pequeño real. El filtro estadístico examina distancias medias a vecinos y retira puntos con distancias atípicas. El filtro de radio conserva puntos que tienen suficientes vecinos dentro de una esfera. Un recorte espacial elimina fuera de una región de interés sin usar estadística local.
+Un outlier es un punto que no concuerda con vecindarios o límites esperados; puede ser ruido, reflejo, medición ambigua o un objeto pequeño real. No todo punto aislado es ruido: también puede pertenecer a una estructura fina o a una superficie lejana.
 
-Los filtros asumen distribuciones distintas. Un filtro de radio puede eliminar una superficie lejana legítima porque allí la nube es menos densa. El estadístico puede confundir bordes finos con ruido. Por eso se comparan la nube antes/después y los puntos rechazados. El preprocesamiento debe preservar lo que la tarea necesita, no producir una nube visualmente lisa a cualquier precio.
+El filtro **estadístico** calcula para cada punto la distancia media a un número elegido de vecinos y compara esos valores con el promedio y la desviación global de la nube. `nb_neighbors` cambia el tamaño de la vecindad; un `std_ratio` menor fija un criterio más estricto. El filtro **de radio** cuenta vecinos dentro de una esfera y rechaza el punto si no alcanza `nb_points`; `radius` fija la escala espacial del conteo. Ambos dependen de la densidad: una zona lejana y válida puede tener menos vecinos que otra cercana.
+
+El recorte por profundidad o por una región de interés aplica límites espaciales explícitos. Es útil cuando se conoce qué parte de la escena importa, pero no estima si cada punto es ruido y elimina geometría válida que quede fuera de esos límites. Los tres procedimientos responden a criterios diferentes:
+
+| Operación | Cuándo puede servir | Parámetros que controlan la decisión | Riesgo principal |
+|---|---|---|---|
+| Estadístico | Puntos anómalos respecto a una densidad aproximadamente comparable en la nube | Número de vecinos y `std_ratio` | Un umbral global puede rechazar superficies válidas más dispersas o bordes. |
+| Radio | Vecindarios que deberían alcanzar una densidad local mínima conocida | Radio de búsqueda y mínimo de vecinos | Puede borrar regiones lejanas, finas o muestreadas con menor densidad. |
+| Recorte espacial (ROI) | La tarea solo necesita un volumen delimitado | Límites de profundidad o de la caja espacial | Elimina todo lo que cae fuera, aunque sea una observación válida. |
+
+Por eso se comparan la nube antes y después y los puntos rechazados; conviene comprobar qué clases de geometría conserva cada configuración. El preprocesamiento debe preservar lo que la tarea necesita, no producir una nube visualmente lisa a cualquier precio.
 
 **Resumen.** El rechazo de puntos aislados es una decisión basada en supuestos de densidad y ruido; evalúa qué geometría se descarta.
 
-> **Imagen principal — TODO:** representar vecindarios, puntos aislados y puntos válidos a distintas distancias; comparará filtro de radio y estadístico.
->
-> **Vídeo — TODO:** activar/desactivar filtros sobre una nube desigual en densidad, destacando estructuras finas que podrían borrarse.
->
-> **Código principal — TODO:** implementar comparación Python/C++ de filtros con visualización de puntos eliminados y parámetros documentados.
+#### 🧪 Ejemplo integrado
+
+Los programas [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/02-limpieza-y-reduccion-de-datos/2_filtrar_outliers.py) y [C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/02-limpieza-y-reduccion-de-datos/2_filtrar_outliers.cpp) construyen una misma escena sintética de 1771 puntos: una superficie densa, una continuación dispersa válida, una estructura lineal fina y 24 outliers inyectados. Comparan dos valores de `std_ratio`, dos radios del filtro de radio y una caja ROI. Cada programa guarda una nube PLY por decisión con los retenidos en verde y los rechazados en rojo, otra PLY solo con los retenidos y un CSV con recuentos por clase. Las instrucciones están en el [README de recursos](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/02-limpieza-y-reduccion-de-datos/README.md).
+
+En esta escena, todas las configuraciones estadísticas y de radio eliminan los 24 outliers inyectados, pero no conservan la misma geometría válida. Con `std_ratio = 1`, el filtro estadístico rechaza también los 45 puntos de la zona dispersa; con `std_ratio = 2`, conserva 9. El radio de 0,07 m con mínimo de 8 vecinos elimina la estructura fina, mientras que 0,12 m la conserva y retiene 7 puntos de la superficie dispersa. El recorte ROI conserva las tres clases válidas y elimina esos 24 outliers porque se colocaron fuera de la caja. Son resultados de esta escena sintética, no una recomendación universal de parámetros.
 
 #### ⚠️ Errores frecuentes
 
@@ -280,7 +290,8 @@ Los filtros asumen distribuciones distintas. Un filtro de radio puede eliminar u
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [Open3D: Point Cloud Outlier Removal](https://www.open3d.org/docs/latest/tutorial/geometry/pointcloud_outlier_removal.html) | Filtros estadístico y de radio. |
+| [Open3D 0.19: Point Cloud Outlier Removal](https://www.open3d.org/docs/0.19.0/tutorial/geometry/pointcloud_outlier_removal.html) | Parámetros y supuestos de los filtros estadístico y de radio. |
+| [Open3D 0.19: API C++ de `geometry::PointCloud`](https://www.open3d.org/docs/0.19.0/cpp_api/classopen3d_1_1geometry_1_1_point_cloud.html) | Firmas C++ de `RemoveStatisticalOutliers` y `RemoveRadiusOutliers`. |
 
 <a id="3-geometria-local-y-segmentacion"></a>
 ## 3. Geometría local y segmentación
