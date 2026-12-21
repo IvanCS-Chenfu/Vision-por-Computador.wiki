@@ -312,17 +312,35 @@ flowchart LR
 
 Una normal describe la orientación local de una superficie. Para estimarla se reúnen vecinos alrededor de un punto y se ajusta un plano por mínimos cuadrados. La matriz de covarianza resume la dispersión del vecindario; su autovector asociado al menor autovalor aproxima la dirección normal al plano.
 
-El vecindario puede seleccionarse con radio físico o cantidad fija de vecinos. Radio pequeño conserva esquinas pero amplifica ruido; radio grande suaviza la normal y puede mezclar superficies diferentes. La normal tiene dos sentidos posibles; orientarla de manera coherente exige una referencia, como posición del sensor o propagación entre vecinos.
+Conceptualmente, si los puntos vecinos centrados son $q_i=p_i-\bar p$, la covarianza local es $C=\frac{1}{k}\sum_i q_iq_i^T$. La PCA obtiene tres autovectores; en una superficie aproximadamente plana, el asociado al menor autovalor apunta en la dirección de menor dispersión y aproxima la normal. Si el vecindario cae en una arista, dos caras pueden contribuir a la covarianza y producir una normal intermedia.
+
+El vecindario puede seleccionarse con un radio físico o un número fijo de vecinos. Open3D también ofrece una búsqueda híbrida: usa un radio y limita la cantidad máxima de puntos examinados. Un radio pequeño conserva mejor los cambios locales, pero en zonas dispersas puede dejar pocos vecinos y dar una estimación inestable. Uno grande reduce sensibilidad al ruido, aunque puede suavizar una esquina y mezclar superficies. Un límite `max_nn` acota el coste, pero en zonas densas puede hacer que no se usen todos los puntos dentro del radio.
+
+| Búsqueda | Qué mantiene fijo | Qué cambia con la densidad | Precaución |
+|---|---|---|---|
+| Radio | Escala física del entorno | Cantidad de vecinos | Puede reunir muy pocos puntos en regiones dispersas. |
+| K vecinos | Cantidad de muestras | Alcance físico del vecindario | En zonas poco densas, se extiende más lejos y puede cruzar una arista. |
+| Híbrida | Radio y máximo de vecinos | La cantidad usada, hasta el máximo | El radio define la escala, pero `max_nn` puede limitar la muestra en zonas densas. |
+
+La PCA obtiene un eje sin distinguir entre $n$ y $-n$. Orientar las normales con respecto a la cámara o a una convención puede resolver el signo para una captura concreta; propagar orientaciones consistentes por una nube no garantiza por sí solo que todas apunten hacia fuera de un objeto.
 
 Las normales apoyan descriptores locales y estimadores punto-a-plano. Una normal errónea contamina ambas etapas. Después de filtrar o transformar la nube, revisa si las normales siguen siendo válidas y están expresadas en el mismo marco.
 
 **Resumen.** Estimar una normal implica escoger escala, vecindario y orientación; no es una propiedad exacta derivada de un único punto.
 
-> **Imagen principal — TODO:** dibujar vecindario de puntos, plano ajustado, normal y dos radios distintos; explicará escala local.
->
-> **Vídeo — TODO:** variar el radio de búsqueda y visualizar orientaciones, señalando mezcla de superficies y ruido.
->
-> **Código principal — TODO:** estimar normales en Python/C++ con radio configurable y visualización por color/orientación.
+![Esquema de vecindarios pequeños y grandes alrededor de una esquina y de la normal obtenida con PCA](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/nubes-de-puntos-con-open3d/figuras/03-geometria-local-y-segmentacion/1_Concepto_Normal.svg)
+
+*Un vecindario pequeño puede describir una sola cara; uno mayor puede cruzar la esquina. La normal estimada depende de las muestras que entran en el ajuste local.*
+
+![Comparación renderizada de normales estimadas con tres radios](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/nubes-de-puntos-con-open3d/figuras/03-geometria-local-y-segmentacion/1_Comparativa_Radios_Normales.png)
+
+*El color RGB muestra los valores absolutos de las componentes; los trazos indican el sentido de las normales. Las tres vistas usan `max_nn = 60` y solo cambia el radio.*
+
+En esta escena sintética, la mediana angular global baja de 1,41° a 0,64° al ampliar el radio de 0,05 a 0,20 m, pero el percentil 90 sube de 2,53° a 13,04°. En la banda próxima a la arista, el percentil 90 queda entre 31,04° y 34,06°. La mediana global por sí sola oculta el error localizado donde el vecindario mezcla las caras.
+
+#### 🧪 Ejemplo integrado
+
+Los programas [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/03-geometria-local-y-segmentacion/1_estimar_normales.py) y [C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/03-geometria-local-y-segmentacion/1_estimar_normales.cpp) generan el mismo suelo y pared perpendiculares, con zonas de densidad distinta y una perturbación pequeña conocida. Estiman normales con radios de 0,05, 0,10 y 0,20 m, `max_nn = 60`, y las orientan hacia una cámara sintética. Escriben PLY con los vectores y colores derivados de sus componentes; un CSV compara error angular medio, mediano y percentil 90 por superficie y banda de arista. El script Python permite regenerar la comparativa con `OffscreenRenderer`. Las instrucciones están en el [README de recursos](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/03-geometria-local-y-segmentacion/README.md).
 
 #### ⚠️ Errores frecuentes
 
@@ -343,7 +361,8 @@ Las normales apoyan descriptores locales y estimadores punto-a-plano. Una normal
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [Open3D: Point Cloud](https://www.open3d.org/docs/latest/tutorial/geometry/pointcloud.html) | Estimación de normales y parámetros de vecindario. |
+| [Open3D 0.19: Point Cloud](https://www.open3d.org/docs/0.19.0/tutorial/geometry/pointcloud.html) | Búsqueda híbrida, análisis de covarianza y ambigüedad de orientación. |
+| [Open3D 0.19: API C++ de `geometry::PointCloud`](https://www.open3d.org/docs/0.19.0/cpp_api/classopen3d_1_1geometry_1_1_point_cloud.html) | Estimación y orientación de normales en C++. |
 
 <a id="3-2-ajuste-de-modelos-y-ransac"></a>
 ### 3.2. Ajuste de modelos y RANSAC
