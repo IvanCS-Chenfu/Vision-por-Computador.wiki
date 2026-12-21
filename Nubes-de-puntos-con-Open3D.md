@@ -670,25 +670,35 @@ En Open3D 0.19 se acumulan 1.674 puntos (884 de A y 790 de B); el voxel de 0,035
 <a id="5-2-validacion-y-diagnostico-del-registro"></a>
 ### 5.2. Validación y diagnóstico del registro
 
-La inspección visual detecta fallos evidentes, pero no basta para comparar métodos. El **fitness** aproxima proporción de puntos fuente con correspondencia dentro de un umbral; el RMSE resume distancias de esas correspondencias. Ambos dependen del umbral, densidad, marco y solapamiento. Métricas de nube contra referencia pueden incluir distancia Chamfer, Hausdorff o comparación con ground truth si se conoce.
+La inspección visual detecta fallos evidentes, pero no basta para comparar métodos. `evaluate_registration` cuenta las correspondencias cuyo vecino más cercano queda dentro del umbral y calcula el RMSE sobre ellas. El *fitness* es direccional: se interpreta respecto a la nube fuente de esa evaluación. Invertir origen y destino permite medir cobertura en el otro sentido. La función de distancias de nube también es direccional: para cada punto fuente devuelve su distancia al punto destino más cercano. El RMSE y la cobertura dependen del umbral, densidad, marco y solapamiento.
+
+La distancia punto-superficie requiere una superficie de referencia. En los ejemplos de este tema no se trata la malla estimada de [5.1](#5-1-fusion-de-capturas-y-superficies) como verdad geométrica; se usan residuos punto a punto al vecino más cercano. Si existe *ground truth*, el error de pose se informa por separado del residuo geométrico: son comprobaciones distintas.
 
 La evaluación debe declarar qué nube se transforma, umbral, resolución, unidades y si hubo filtrado. Un resultado puede tener error bajo en una región pequeña pero dejar gran parte sin alinear. Inspecciona residuos espacialmente: errores concentrados en bordes, superficies planas o zonas lejanas cuentan historias distintas.
 
 **Resumen.** Ninguna métrica única resume alineamiento. Combina cobertura, residuos, solapamiento, visualización y una referencia si existe.
 
-> **Imagen principal — TODO:** graficar residuos sobre la nube y comparar alineamiento completo con solapamiento parcial; enseñará límites del promedio.
->
-> **Vídeo — TODO:** recorrer síntomas de mala transformación, poco solapamiento y umbral incorrecto, indicando comprobación para cada uno.
->
-> **Código principal — TODO:** calcular/representar métricas y residuos Python/C++, con un caso de referencia reproducible.
+![Mapas de residuos para la alineación correcta, una inicialización incorrecta y un solapamiento limitado](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/nubes-de-puntos-con-open3d/figuras/05-reconstruccion-y-evaluacion/4_Comparativa_Diagnostico_Registro.png)
+
+*El color muestra el residuo origen→destino con umbral τ = 0,030 m: verde hasta τ/2, amarillo hasta τ y rojo por encima. La figura muestra el sentido de ida; las métricas también se calculan invirtiendo las nubes.*
+
+#### 🧪 Ejemplo integrado
+
+Los programas [Python](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/05-reconstruccion-y-evaluacion/4_diagnosticar_registro_y_residuos.py) y [C++17](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/05-reconstruccion-y-evaluacion/4_diagnosticar_registro_y_residuos.cpp) reutilizan la escena sintética de 4.1/4.2 y comparan tres casos controlados. Evalúan los umbrales de 0,015, 0,030 y 0,060 m en ambos sentidos, guardan métricas y distancias por punto en CSV y escriben nubes coloreadas en PLY. El [README del ejemplo](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/nubes-de-puntos-con-open3d/ejercicios/05-reconstruccion-y-evaluacion/README.md) contiene los comandos y define los casos.
+
+Con τ = 0,030 m, la alineación correcta obtiene cobertura origen→destino 0,838 y destino→origen 0,911, con RMSE de 0,00446 m en el primer sentido. La inicialización identidad no tiene correspondencias; el RMSE se informa como no disponible, aunque Open3D devuelva cero. En el caso de solapamiento limitado, los 64 puntos del parche se corresponden todos (cobertura 1,000), pero al invertir la evaluación solo se corresponden 81 de los 790 puntos de la captura completa (0,103). Así, una cobertura direccional alta no implica que ambas capturas cubran la misma escena. Estos números describen la geometría sintética del ejemplo, no un registro real.
+
+![Esquema de residuos al vecino más cercano, umbral y cobertura en los dos sentidos](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/nubes-de-puntos-con-open3d/figuras/05-reconstruccion-y-evaluacion/4_Diagnostico_Residuos_Cobertura.svg)
 
 #### ⚠️ Errores frecuentes
 
-| Error | Criterio de corrección |
-|---|---|
-| Comparar RMSE con umbrales distintos | Fijar y documentar umbral/resolución. |
-| Confundir fitness alto con alineamiento completo | Revisar cobertura en ambas direcciones y visualmente. |
-| Medir nubes en marcos/unidades diferentes | Transformar primero al marco compartido. |
+| Síntoma | Causas posibles | Comprobación |
+|---|---|---|
+| RMSE = 0 y cero correspondencias | No hay inliers; el cero es el valor centinela de la API. | Consultar el número de correspondencias y mostrar RMSE como no disponible. |
+| *Fitness* alto en una dirección y bajo al invertirlas | Solapamiento parcial o tamaños/coberturas diferentes. | Calcular ambas direcciones y revisar los mapas de residuos. |
+| RMSE crece al aumentar el umbral | Se han admitido pares más alejados. | Comparar umbrales explícitos y mantener uno fijo al comparar casos. |
+| Residuos grandes agrupados en bordes o zonas concretas | Oclusión, poco solapamiento, densidad desigual o pose localmente incorrecta. | Localizar el patrón en el mapa y contrastarlo con la escena y la pose. |
+| Residuos altos en casi toda la nube | Transformación, unidades o marco inconsistentes. | Confirmar el sentido de la transformación, escala y marco común. |
 
 #### 🔗 Contenido relacionado
 
@@ -701,7 +711,9 @@ La evaluación debe declarar qué nube se transforma, umbral, resolución, unida
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [Open3D: ICP Registration](https://www.open3d.org/docs/latest/tutorial/pipelines/icp_registration.html) | Fitness, RMSE y criterios de convergencia ICP. |
+| [Open3D 0.19: ICP Registration](https://www.open3d.org/docs/0.19.0/tutorial/pipelines/icp_registration.html) | Correspondencias, umbral, *fitness* y RMSE de inliers. |
+| [Open3D 0.19: PointCloud API](https://www.open3d.org/docs/0.19.0/python_api/open3d.geometry.PointCloud.html) | Distancia desde cada punto fuente al vecino más cercano del destino. |
+| [Open3D 0.19: Registration.cpp](https://github.com/isl-org/Open3D/blob/v0.19.0/cpp/open3d/pipelines/registration/Registration.cpp) | La API devuelve fitness y RMSE iguales a cero cuando el conjunto de correspondencias está vacío. |
 
 <a id="6-trabajo-final"></a>
 ## 6. Trabajo Final

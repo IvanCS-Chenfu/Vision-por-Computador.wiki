@@ -81,7 +81,7 @@ Cada tema termina con un Trabajo Final propio: reconstrucción estéreo, registr
 | Tema | Estado de los recursos | Siguiente paso |
 |---|---|---|
 | [Visión 2D y reconstrucción geométrica](Vision-2D-y-reconstruccion-geometrica) | Los subapartados 1–8 tienen recursos publicados. | Revisar el cierre integrado del tema y desarrollar los recursos del Trabajo Final. |
-| [Nubes de puntos con Open3D](Nubes-de-puntos-con-Open3D) | Recursos publicados hasta el subapartado 5.1. | Desarrollar 5.2, «Validación y diagnóstico del registro», y después el Trabajo Final. |
+| [Nubes de puntos con Open3D](Nubes-de-puntos-con-Open3D) | Recursos publicados hasta el subapartado 5.2. | Desarrollar el Trabajo Final. |
 | [Detección visual con YOLO](Deteccion-visual-con-YOLO) | La primera versión teórica está en revisión; aún no comienza la fase práctica. | Aceptar el texto antes de preparar recursos. |
 | [SLAM visual con ORB-SLAM3](SLAM-visual-con-ORB-SLAM3) | La primera versión teórica está en revisión; aún no comienza la fase práctica. | Aceptar el texto antes de preparar recursos. |
 | [Scene understanding](Scene-understanding) | La primera versión teórica está en revisión; aún no comienza la fase práctica. | Aceptar el texto antes de preparar recursos. |
