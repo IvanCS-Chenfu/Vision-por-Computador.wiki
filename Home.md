@@ -2,7 +2,7 @@
 
 > Aprende a adquirir y analizar imágenes, recuperar geometría 3D, detectar objetos y combinar percepción espacial.
 
-Esta wiki conecta cinco temas de visión clásica, percepción 3D, detección aprendida y SLAM visual. Está dirigida a personas con programación básica en Python/C++ y fundamentos de vectores, matrices y geometría. La primera versión teórica está en revisión; los ejercicios completos, figuras y vídeos siguen pendientes para la fase posterior.
+Esta wiki conecta cinco temas de visión clásica, percepción 3D, detección aprendida y SLAM visual. Está dirigida a personas con programación básica en Python/C++ y fundamentos de vectores, matrices y geometría. Visión 2D y Nubes de puntos con Open3D ya tienen su primera versión aceptada y están en fase de recursos prácticos; YOLO, SLAM visual y Scene understanding siguen en revisión de su primera versión teórica.
 
 ## 🎯 Qué encontrarás
 
@@ -13,7 +13,7 @@ Esta wiki conecta cinco temas de visión clásica, percepción 3D, detección ap
 - **Scene understanding:** imagen aislada, cámara fija con cambios, cámara móvil estática y cámara móvil dinámica.
 
 > [!IMPORTANT]
-> Los códigos prácticos completos, imágenes y vídeos se producirán tras aceptar los textos. Los protocolos de cámara y las funciones de OpenCV se contrastan con sus especificaciones y documentación correspondientes.
+> Los recursos se incorporan subapartado a subapartado después de aceptar el texto. Cada tema indica qué recursos están disponibles y cuáles siguen pendientes; los vídeos se preparan solo si aportan valor y el usuario realiza las grabaciones. Los protocolos de cámara y las funciones de OpenCV se contrastan con sus especificaciones y documentación correspondientes.
 
 ## 🧭 Explorar la wiki
 
@@ -74,16 +74,19 @@ flowchart LR
 
 ## 🧪 Prácticas y Trabajos Finales
 
-Cada tema termina con un Trabajo Final propio: reconstrucción estéreo, registro de capturas, evaluación/despliegue de detector, análisis de una secuencia SLAM y descripción de una escena. Sus recursos prácticos se desarrollarán después de revisar y aceptar sus explicaciones.
+Cada tema termina con un Trabajo Final propio: reconstrucción estéreo, registro de capturas, evaluación/despliegue de detector, análisis de una secuencia SLAM y descripción de una escena. Las hojas explican esos trabajos; sus materiales prácticos se desarrollan dentro de la fase de recursos de cada tema.
 
 ## 🛠️ Recursos pendientes
 
-> [!NOTE]
-> TODO — Códigos: preparar ejemplos completos por subapartado en Python y C++ cuando corresponda; permitirán ejecutar y comparar los métodos.
->
-> TODO — Figuras: crear recursos didácticos para captura/iluminación, procesamiento, calibración, flujo, disparidad, registro 3D y mapas.
->
-> TODO — Vídeos: preparar guiones breves por subapartado y Trabajo Final; mostrarán ejecución, resultados y fallos observables. El usuario realiza las grabaciones.
+| Tema | Estado de los recursos | Siguiente paso |
+|---|---|---|
+| [Visión 2D y reconstrucción geométrica](Vision-2D-y-reconstruccion-geometrica) | Los subapartados 1–8 tienen recursos publicados. | Revisar el cierre integrado del tema y desarrollar los recursos del Trabajo Final. |
+| [Nubes de puntos con Open3D](Nubes-de-puntos-con-Open3D) | Recursos publicados hasta el subapartado 5.1. | Desarrollar 5.2, «Validación y diagnóstico del registro», y después el Trabajo Final. |
+| [Detección visual con YOLO](Deteccion-visual-con-YOLO) | La primera versión teórica está en revisión; aún no comienza la fase práctica. | Aceptar el texto antes de preparar recursos. |
+| [SLAM visual con ORB-SLAM3](SLAM-visual-con-ORB-SLAM3) | La primera versión teórica está en revisión; aún no comienza la fase práctica. | Aceptar el texto antes de preparar recursos. |
+| [Scene understanding](Scene-understanding) | La primera versión teórica está en revisión; aún no comienza la fase práctica. | Aceptar el texto antes de preparar recursos. |
+
+Los vídeos no se dan por pendientes en bloque: se incluyen cuando tienen un objetivo demostrativo concreto. El usuario realiza las grabaciones.
 
 ## 🔗 Conexiones con otras wikis
 
