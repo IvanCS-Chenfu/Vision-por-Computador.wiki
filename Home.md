@@ -45,7 +45,9 @@ Esta wiki conecta cinco temas de visión clásica, percepción 3D, detección ap
 
 | Hoja | Qué aprenderás | Nivel | Enlace |
 |---|---|---|---|
-| SLAM visual con ORB-SLAM3 | Ejecutar y analizar SLAM visual, visual-inercial y mapas | Intermedio → avanzado | [Abrir](SLAM-visual-con-ORB-SLAM3) |
+| Fundamentos y arquitectura de ORB-SLAM3 | Pose, deriva, tracking, mapas, wrapper y visualización | Intermedio | [Abrir](SLAM-visual-con-ORB-SLAM3) |
+| ROS 2, Gazebo Harmonic y pruebas por modalidad | Preparar el laboratorio y estudiar entradas monocular, estéreo, RGB-D y visual-inercial | Intermedio → avanzado | [Abrir](ORB-SLAM3-ROS2-Gazebo-Harmonic) |
+| Diagnóstico, evaluación y Trabajo Final | Calibración, fallos, trayectorias, métricas y práctica integradora | Avanzado | [Abrir](ORB-SLAM3-evaluacion-y-trabajo-final) |
 
 ## 🧠 Mapa global de conocimiento
 
