@@ -114,6 +114,10 @@ Un mapa de SLAM basado en características suele ser **disperso**: keyframes, la
 
 Con una cámara monocular y sin otra referencia, la geometría reconstruida normalmente queda determinada solo hasta una escala global. Por ejemplo, duplicar todas las distancias de la reconstrucción monocular puede producir las mismas proyecciones ideales. Una baseline estéreo calibrada o una profundidad registrada aporta una referencia métrica; una IMU puede ayudar a observar escala bajo movimiento y calibración adecuados, pero no la garantiza en todo movimiento.
 
+![Esquema conceptual de deriva en odometría visual y de restricciones entre keyframes y landmarks en SLAM](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/slam-visual-con-orbslam3/Figuras/1_El_Problema_De_Slam_Visual/1_deriva_y_correccion_slam.svg)
+
+El esquema separa el error acumulado de la odometría incremental de las relaciones de observación que un mapa de SLAM puede mantener. La trayectoria corregida es ilustrativa: una revisita solo ayuda si se reconoce y verifica, y no implica que toda ejecución de ORB-SLAM3 cierre un bucle.
+
 La trayectoria de Gazebo podrá servir de ground truth para evaluar una corrida. Se conservará separada de la entrada visual e inercial. Así se podrá comparar la estimación sin que el algoritmo reciba la respuesta que se quiere medir.
 
 **TODO — Prueba Gazebo:** recorrer una ruta en la casa y mostrar en RViz2 la estimación y la referencia del simulador como series identificadas por separado. Su objetivo será observar deriva y diferencias de marco, no demostrar que ORB-SLAM3 siempre cierra un bucle.
