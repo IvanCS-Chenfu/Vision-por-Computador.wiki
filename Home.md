@@ -9,7 +9,7 @@ Esta wiki conecta cinco temas de visión clásica, percepción 3D, detección ap
 - **Visión 2D y reconstrucción geométrica:** adquisición, procesamiento clásico, segmentación, características, movimiento, calibración y estéreo.
 - **Nubes de puntos con Open3D:** representación, filtros, voxelización, normales, RANSAC, registro e integración.
 - **Detección visual con YOLO:** tarea, funcionamiento, inferencia Python/C++ y evaluación de modelos existentes.
-- **SLAM visual con ORB-SLAM3:** modos de sensor, arquitectura, configuración, ejecución y evaluación.
+- **SLAM visual con ORB-SLAM3:** fundamentos, arquitectura, integración con ROS 2 y Gazebo Harmonic, modalidades de sensor y evaluación.
 - **Scene understanding:** imagen aislada, cámara fija con cambios, cámara móvil estática y cámara móvil dinámica.
 
 > [!IMPORTANT]
@@ -83,7 +83,7 @@ Cada tema termina con un Trabajo Final propio: reconstrucción estéreo, registr
 | [Visión 2D y reconstrucción geométrica](Vision-2D-y-reconstruccion-geometrica) | Los subapartados 1–8 tienen recursos publicados. | Revisar el cierre integrado del tema y desarrollar los recursos del Trabajo Final. |
 | [Nubes de puntos con Open3D](Nubes-de-puntos-con-Open3D) | Recursos publicados hasta el subapartado 5.2. | Desarrollar el Trabajo Final. |
 | [Detección visual con YOLO](Deteccion-visual-con-YOLO) | La primera versión teórica está en revisión; aún no comienza la fase práctica. | Aceptar el texto antes de preparar recursos. |
-| [SLAM visual con ORB-SLAM3](SLAM-visual-con-ORB-SLAM3) | La primera versión teórica está en revisión; aún no comienza la fase práctica. | Aceptar el texto antes de preparar recursos. |
+| [SLAM visual con ORB-SLAM3](SLAM-visual-con-ORB-SLAM3) | La primera versión reestructurada está publicada para revisión; la fase práctica aún no comienza. | Revisar las tres hojas y acordar el inicio de recursos subapartado por subapartado. |
 | [Scene understanding](Scene-understanding) | La primera versión teórica está en revisión; aún no comienza la fase práctica. | Aceptar el texto antes de preparar recursos. |
 
 Los vídeos no se dan por pendientes en bloque: se incluyen cuando tienen un objetivo demostrativo concreto. El usuario realiza las grabaciones.

@@ -1,467 +1,484 @@
-# 🧭 SLAM visual con ORB-SLAM3
+# 🧭 SLAM visual con ORB-SLAM3 — Fundamentos y arquitectura
 
-> Cómo un sistema visual estima el movimiento de una cámara y construye/reutiliza un mapa; qué papel cumplen los componentes de ORB-SLAM3 y cómo ejecutar y evaluar una secuencia.
+> Esta hoja introduce el problema, qué estado mantiene ORB-SLAM3 y cómo se ve la frontera entre su biblioteca y ROS 2. La parte práctica prevista usa Gazebo Harmonic; la adaptación todavía no se ha implementado.
 
 ## 📌 Ficha rápida
 
 | Campo | Información |
 |---|---|
 | Nivel | Intermedio → avanzado |
-| Requisitos | C++/terminal básicos, cámara/calibración, keypoints y transformaciones; [Programación](https://github.com/IvanCS-Chenfu/Programacion/wiki), [Visión 2D](Vision-2D-y-reconstruccion-geometrica) y [Métodos Matemáticos](https://github.com/IvanCS-Chenfu/M-todos-Matem-ticos/wiki) |
-| Resultado | Configurar ORB-SLAM3, ejecutarlo en un conjunto compatible y analizar su trayectoria y estado de tracking |
-| Sistema | ORB-SLAM3 del [repositorio oficial](https://github.com/UZ-SLAMLab/ORB_SLAM3); verificar revisión y dependencias antes de instalar |
+| Requisitos | Cámara, calibración, keypoints y estéreo de [Visión 2D](Vision-2D-y-reconstruccion-geometrica); marcos y transformaciones de [Nubes de Puntos](Nubes-de-puntos-con-Open3D) |
+| Resultado | Explicar pose, deriva, mapa disperso, tracking, keyframes y el papel de ROS 2/RViz2 |
+| Entorno previsto | Ubuntu 24.04, ROS 2 Jazzy y Gazebo Sim 8.15.0 Harmonic; el bridge `ros_gz` aún no está compilado en la instalación local |
 
 ## 🧭 Antes de leer
 
-SLAM significa *Simultaneous Localization and Mapping*: estimar dónde está el sensor mientras se construye o actualiza una representación del entorno. En visión, el sistema obtiene evidencia de imágenes; en la variante visual-inercial también utiliza medidas de una IMU.
+Una cámara no observa directamente su posición: registra intensidades y el sistema estima movimiento a partir de cambios en la imagen. Conviene conocer calibración, características y geometría estéreo de Visión 2D. Para comprender un mapa de puntos y compararlo con la salida de RViz2, sirven los marcos rígidos y la representación de Nubes de Puntos.
 
-ORB-SLAM3 es una implementación concreta, no una definición universal de SLAM. Su repositorio oficial describe operación visual, visual-inercial y multi-map, con sensores monocular, estéreo y RGB-D y modelos pinhole/fisheye. Los detalles de interfaces, compilación y configuraciones deben referirse a una revisión concreta. El README aún enumera como plataformas probadas Ubuntu 16.04/18.04, dato histórico que no garantiza una compilación directa en sistemas actuales.
+El tema no implementa SLAM desde cero. Distingue el problema general de la solución concreta de ORB-SLAM3, y esa solución de lo que hace el wrapper ROS 2. El mundo, el dron y el movimiento de referencia del proyecto [Mapeado-con-Drones](https://github.com/IvanCS-Chenfu/Mapeado-con-Drones) se consultarán solo para adaptar las piezas necesarias. La ground truth del simulador se mantendrá separada de las entradas de ORB-SLAM3.
 
-## 📑 Índice maestro
+## 📑 Índice maestro del tema
 
 - [1. El problema de SLAM visual](#1-el-problema-de-slam-visual)
 
-  - [1.1. Odometría visual, mapa y deriva](#1-1-odometria-visual-mapa-y-deriva)
+  - [1.1. Odometría visual, mapa y deriva](#11-odometria-visual-mapa-y-deriva)
 
-  - [1.2. Modos de sensor y observabilidad](#1-2-modos-de-sensor-y-observabilidad)
+  - [1.2. Sensores, escala y observabilidad](#12-sensores-escala-y-observabilidad)
 
-- [2. Arquitectura de ORB-SLAM3](#2-arquitectura-de-orb-slam3)
+- [2. Qué hace ORB-SLAM3](#2-que-hace-orb-slam3)
 
-  - [2.1. Tracking y características ORB](#2-1-tracking-y-caracteristicas-orb)
+  - [2.1. Cadena de procesamiento](#21-cadena-de-procesamiento)
 
-  - [2.2. Mapeado, cierre de bucle y Atlas](#2-2-mapeado-cierre-de-bucle-y-atlas)
+  - [2.2. Características ORB y tracking](#22-caracteristicas-orb-y-tracking)
 
-- [3. Configuración y ejecución](#3-configuracion-y-ejecucion)
+  - [2.3. Keyframes, MapPoints y mapa disperso](#23-keyframes-mappoints-y-mapa-disperso)
 
-  - [3.1. Calibración, configuración y datos](#3-1-calibracion-configuracion-y-datos)
+  - [2.4. Relocalización, cierre de bucle y Atlas](#24-relocalizacion-cierre-de-bucle-y-atlas)
 
-  - [3.2. Instalación, compilación y ejecución](#3-2-instalacion-compilacion-y-ejecucion)
+- [3. Integración con ROS 2](#3-integracion-con-ros-2)
 
-- [4. Resultados y diagnóstico](#4-resultados-y-diagnostico)
+  - [3.1. Wrapper, nodos y flujo de datos](#31-wrapper-nodos-y-flujo-de-datos)
 
-  - [4.1. Trayectorias, mapas y métricas](#41-trayectorias-mapas-y-metricas)
+  - [3.2. Visualización en RViz2 y GUI de ORB-SLAM3](#32-visualizacion-en-rviz2-y-gui-de-orb-slam3)
 
-  - [4.2. Fallos y límites de uso](#4-2-fallos-y-limites-de-uso)
+- [4. Laboratorio en Gazebo Harmonic](ORB-SLAM3-ROS2-Gazebo-Harmonic#4-laboratorio-en-gazebo-harmonic)
 
-- [5. Trabajo Final](#5-trabajo-final)
+  - [4.1. Dron, casa y trayectoria de referencia](ORB-SLAM3-ROS2-Gazebo-Harmonic#41-dron-casa-y-trayectoria-de-referencia)
+
+  - [4.2. Cámaras, IMU y sincronización simuladas](ORB-SLAM3-ROS2-Gazebo-Harmonic#42-camaras-imu-y-sincronizacion-simuladas)
+
+- [5. Pruebas por modalidad](ORB-SLAM3-ROS2-Gazebo-Harmonic#5-pruebas-por-modalidad)
+
+  - [5.1. Monocular](ORB-SLAM3-ROS2-Gazebo-Harmonic#51-monocular)
+
+  - [5.2. Estéreo](ORB-SLAM3-ROS2-Gazebo-Harmonic#52-estereo)
+
+  - [5.3. RGB-D](ORB-SLAM3-ROS2-Gazebo-Harmonic#53-rgb-d)
+
+  - [5.4. Visual-inercial](ORB-SLAM3-ROS2-Gazebo-Harmonic#54-visual-inercial)
+
+- [6. Calibración y diagnóstico](ORB-SLAM3-evaluacion-y-trabajo-final#6-calibracion-y-diagnostico)
+
+  - [6.1. Parámetros y calibración por modalidad](ORB-SLAM3-evaluacion-y-trabajo-final#61-parametros-y-calibracion-por-modalidad)
+
+  - [6.2. Fallos visuales y sensoriales controlados](ORB-SLAM3-evaluacion-y-trabajo-final#62-fallos-visuales-y-sensoriales-controlados)
+
+- [7. Evaluación de trayectoria y mapa](ORB-SLAM3-evaluacion-y-trabajo-final#7-evaluacion-de-trayectoria-y-mapa)
+
+  - [7.1. Marcos y archivos de trayectoria](ORB-SLAM3-evaluacion-y-trabajo-final#71-marcos-y-archivos-de-trayectoria)
+
+  - [7.2. Alineamiento, ATE y RPE](ORB-SLAM3-evaluacion-y-trabajo-final#72-alineamiento-ate-y-rpe)
+
+  - [7.3. Tracking y mapa disperso](ORB-SLAM3-evaluacion-y-trabajo-final#73-tracking-y-mapa-disperso)
+
+- [8. Trabajo Final](ORB-SLAM3-evaluacion-y-trabajo-final#8-trabajo-final)
 
 ## 🧠 Mapa del tema
 
 ```mermaid
 flowchart LR
-    A["1. Problema, sensores y mapa"] --> B["2. Tracking y mapeado"]
-    B --> C["Relocalización y cierre de bucle"]
-    A --> D["3. Calibración y configuración"]
-    D --> E["Ejecución"]
-    C --> F["4. Trayectoria y evaluación"]
-    E --> F
-    click A "#1-el-problema-de-slam-visual" "SLAM visual"
-    click B "#2-arquitectura-de-orb-slam3" "Arquitectura"
-    click D "#3-configuracion-y-ejecucion" "Uso"
-    click F "#4-resultados-y-diagnostico" "Evaluación"
+    A["Problema: pose, mapa y deriva"] --> B["ORB-SLAM3: tracking y mapa"]
+    C["Sensores y calibración"] --> B
+    B --> D["Wrapper ROS 2 y visualización"]
+    D --> E["Pruebas en Gazebo"]
+    E --> F["Diagnóstico y evaluación"]
+    click A "#1-el-problema-de-slam-visual" "Ir a fundamentos"
+    click B "#2-que-hace-orb-slam3" "Ir a arquitectura"
+    click D "#3-integracion-con-ros-2" "Ir a integración"
+    click E "ORB-SLAM3-ROS2-Gazebo-Harmonic#4-laboratorio-en-gazebo-harmonic" "Ir al laboratorio"
+    click F "ORB-SLAM3-evaluacion-y-trabajo-final#7-evaluacion-de-trayectoria-y-mapa" "Ir a evaluación"
 ```
 
-<a id="1-el-problema-de-slam-visual"></a>
 ## 1. El problema de SLAM visual
 
-SLAM combina estimación de pose con un mapa que ayuda a interpretar observaciones nuevas y a corregir errores acumulados.
+¿Cómo se estima el movimiento de una cámara y se usa una representación del entorno para corregir errores? Primero se distingue odometría de SLAM; después se comparan las restricciones que ofrecen las modalidades de sensor.
 
 ### 🧠 Grafo del apartado
 
 ```mermaid
 flowchart LR
-    A["1.1 Odometría, mapa y deriva"] --> B["1.2 Sensores y observabilidad"]
-    click A "#1-1-odometria-visual-mapa-y-deriva" "Pose y mapa"
-    click B "#1-2-modos-de-sensor-y-observabilidad" "Sensores"
+    A["1.1 Odometría, mapa y deriva"] --> B["1.2 Sensores, escala y observabilidad"]
+    click A "#11-odometria-visual-mapa-y-deriva" "Pose, mapa y error acumulado"
+    click B "#12-sensores-escala-y-observabilidad" "Qué mide cada modalidad"
 ```
 
-<a id="1-1-odometria-visual-mapa-y-deriva"></a>
 ### 1.1. Odometría visual, mapa y deriva
 
-La **pose** expresa posición y orientación del sensor en un marco de referencia. La odometría visual estima cambios entre cuadros apoyándose en correspondencias de imagen. Si cada estimación tiene un error pequeño, al componer muchos movimientos el error se acumula: es la **deriva**.
+La **pose** describe posición y orientación en un marco de coordenadas. La odometría visual estima cambios de pose entre imágenes, usando la apariencia de la escena y correspondencias entre observaciones. Esos cambios se componen a lo largo del tiempo; pequeños errores de posición y orientación pueden acumularse como **deriva**.
 
-SLAM añade landmarks/mapa y mecanismos para mantener consistencia. Una cámara vuelve a observar lugares conocidos; el sistema puede reconocer esa región y corregir parte de la trayectoria. Un mapa es una estructura de estado, no necesariamente una reconstrucción densa: puede contener keyframes, puntos 3D y relaciones entre observaciones.
+SLAM conserva una representación del entorno y relaciona observaciones actuales con anteriores. Si el sistema reconoce una zona ya visitada y verifica que las observaciones son geométricamente coherentes, puede añadir restricciones que mejoran la consistencia global. Esto no garantiza trayectoria perfecta: una revisita puede no detectarse, una asociación puede ser falsa o la incertidumbre puede seguir creciendo.
 
-Con una cámara monocular sin referencia métrica, la reconstrucción suele tener una ambigüedad de escala global. El movimiento y la estructura pueden ser consistentes salvo un factor de escala. Estéreo, RGB-D o información inercial/calibración apropiada pueden aportar escala, aunque cada configuración tiene supuestos y errores propios.
+Un mapa de SLAM basado en características suele ser **disperso**: keyframes, landmarks y relaciones de observación. No es automáticamente una nube densa ni una malla. La posición de un landmark solo tiene significado junto al marco, escala y estado del mapa donde se expresa.
 
-**Resumen.** La odometría estima movimiento incremental; SLAM mantiene además una representación del entorno y corrige consistencia cuando dispone de evidencia suficiente.
+#### Escala monocular
 
-> **Imagen principal — TODO:** dibujar trayectoria estimada, landmarks, observaciones y cierre de bucle; mostrará deriva y corrección global.
->
-> **Vídeo — TODO:** visualizar una secuencia con revisita y comparar trayectoria antes/después de cerrar un bucle.
->
-> **Código principal — TODO:** crear analizador Python que muestre poses y puntos de una salida verificable, sin reimplementar el algoritmo.
+Con una cámara monocular y sin otra referencia, la geometría reconstruida normalmente queda determinada solo hasta una escala global. Por ejemplo, duplicar todas las distancias de la reconstrucción monocular puede producir las mismas proyecciones ideales. Una baseline estéreo calibrada o una profundidad registrada aporta una referencia métrica; una IMU puede ayudar a observar escala bajo movimiento y calibración adecuados, pero no la garantiza en todo movimiento.
+
+La trayectoria de Gazebo podrá servir de ground truth para evaluar una corrida. Se conservará separada de la entrada visual e inercial. Así se podrá comparar la estimación sin que el algoritmo reciba la respuesta que se quiere medir.
+
+**TODO — Prueba Gazebo:** recorrer una ruta en la casa y mostrar en RViz2 la estimación y la referencia del simulador como series identificadas por separado. Su objetivo será observar deriva y diferencias de marco, no demostrar que ORB-SLAM3 siempre cierra un bucle.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Confundir odometría con mapa global | Preguntar si el método reutiliza observaciones anteriores y corrige deriva. |
-| Suponer trayectoria métrica en monocular | Revisar fuente de escala y alineamiento con referencia. |
-| Interpretar el mapa como nube densa | Identificar estructura concreta guardada por el sistema. |
+| Llamar SLAM a cualquier trayectoria visual | Comprobar si mantiene mapa/estado y puede reutilizar observaciones previas. |
+| Esperar escala métrica monocular sin ancla | Identificar de dónde procede la escala y qué alineamiento permite la evaluación. |
+| Confundir MapPoints con nube densa | Revisar qué representa cada punto y qué observaciones/keyframes lo sostienen. |
+
+#### 💡 Resumen
+
+- Odometría visual estima movimiento incremental y puede acumular deriva.
+- SLAM mantiene mapa y relaciones con observaciones previas; correcciones dependen de evidencia válida.
+- Monocular no determina escala métrica global por sí solo.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Sensores](#1-2-modos-de-sensor-y-observabilidad) | Determinan restricciones y escala disponible. |
-| [Trayectorias y métricas](#41-trayectorias-mapas-y-metricas) | Evalúan deriva y consistencia. |
+| [Keypoints y correspondencias](Vision-2D-geometria-y-caracteristicas#6-caracteristicas-locales-y-correspondencias) | Base visual para asociar observaciones de distintos cuadros. |
+| [Marcos y transformaciones](Nubes-de-puntos-con-Open3D) | Permite interpretar en qué sistema se expresan pose y mapa. |
+| [Alineamiento y métricas](ORB-SLAM3-evaluacion-y-trabajo-final#72-alineamiento-ate-y-rpe) | Compara estimación con ground truth según modalidad. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [ORB-SLAM3 paper](https://arxiv.org/abs/2007.11898) | Sistemas visual, visual-inercial y multi-map. |
-| [ORB-SLAM paper](https://arxiv.org/abs/1502.00956) | SLAM monocular basado en características y reconocimiento de lugar. |
+| [ORB-SLAM3, artículo](https://arxiv.org/abs/2007.11898) | Sistema visual, visual-inercial y multi-map basado en features. |
+| [ORB-SLAM, artículo](https://arxiv.org/abs/1502.00956) | Tracking, mapas basados en keyframes y reconocimiento visual en SLAM. |
 
 <a id="1-2-modos-de-sensor-y-observabilidad"></a>
-### 1.2. Modos de sensor y observabilidad
+### 1.2. Sensores, escala y observabilidad
 
-En modo **monocular**, cada cuadro aporta una imagen. En **estéreo**, se procesan imágenes sincronizadas de dos cámaras y se obtiene profundidad por disparidad/calibración. En **RGB-D**, se asocia profundidad por píxel con imagen de color. En modo **visual-inercial**, la cámara se combina con lecturas IMU, que informan aceleración y velocidad angular entre cuadros.
+Las modalidades determinan qué mediciones recibe el estimador. En la biblioteca ORB-SLAM3, `System::eSensor` enumera `MONOCULAR`, `STEREO`, `RGBD`, `IMU_MONOCULAR`, `IMU_STEREO` e `IMU_RGBD`. Que exista una modalidad en la API no significa que un wrapper ROS 2 concreto tenga un nodo o launch para ella.
 
-La calidad de datos importa tanto como el modo. Cámaras estéreo deben sincronizarse y calibrarse; ORB-SLAM3 documenta que `TrackStereo` espera imágenes sincronizadas y rectificadas. El mapa de profundidad RGB-D debe estar registrado al color. Un sistema visual-inercial necesita extrínsecos cámara-IMU, escala, sesgos y desfase temporal coherentes.
+| Modalidad | Mediciones visuales/de sensor | Información útil | Condición importante |
+|---|---|---|---|
+| Monocular | Una imagen por instante | Cambios de apariencia y movimiento | Escala global ambigua sin información adicional |
+| Estéreo | Par de imágenes | Disparidad y profundidad condicionadas por baseline | Sincronización, rectificación y calibración |
+| RGB-D | Imagen de color y profundidad | Profundidad asociada a píxeles | Profundidad registrada al color y unidades correctas |
+| Visual-inercial | Una de las entradas visuales anteriores e IMU | Rotación/aceleración de alta frecuencia junto a evidencia visual | Extrínsecos, sesgos, escalas y tiempos coherentes |
 
-Más sensores no garantizan mejor resultado. La IMU mal sincronizada puede degradar estimación; estéreo con baseline pequeño o imágenes borrosas reduce información de profundidad. Hay que escoger modo según datos reales, movimiento, calibración y objetivo.
+Una IMU informa aceleración específica y velocidad angular, no una trayectoria absoluta. Integrar sus mediciones acumula error de bias; la visión ayuda a acotarlo. La ganancia depende del movimiento y de la calidad temporal/espacial de las calibraciones.
 
-**Resumen.** Cada modalidad aporta restricciones diferentes. La configuración debe corresponder exactamente a forma, unidades y sincronización de las entradas.
+Los requisitos de entrada de la API son concretos: `TrackStereo` espera imágenes sincronizadas y rectificadas; `TrackRGBD` espera depth registrado al RGB y expresado como `CV_32F`; `TrackMonocular` puede recibir mediciones IMU cuando el sistema se configura en modo visual-inercial. Estos requisitos describen la biblioteca; el wrapper debe además convertir y sincronizar mensajes ROS correctamente.
 
-> **Imagen principal — TODO:** tabla visual de monocular, estéreo, RGB-D e IMU con mediciones que aporta cada uno y ambigüedades restantes.
->
-> **Vídeo — TODO:** mostrar imágenes estéreo rectificadas y flujo IMU sincronizado; explicará entradas válidas, sin simular datos inexistentes.
->
-> **Código principal — TODO:** preparar una comprobación de timestamps/formatos para una secuencia de sensor elegida; no sustituirá calibración.
+**TODO — Figura SVG:** comparar las líneas temporales de mono, estéreo, RGB-D e IMU y marcar qué medición llega en cada instante. Servirá para anticipar la ambigüedad de escala y la necesidad de sincronización.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Pasar estéreo no sincronizado o no rectificado | Comprobar timestamps y reproyección antes de ejecutar. |
-| Usar depth sin registro al RGB | Verificar alineamiento de píxeles y unidades. |
-| Añadir IMU sin calibración temporal/extrínseca | Calibrar y validar sincronización antes de comparar. |
+| Suponer que dos cámaras crean profundidad válida automáticamente | Confirmar calibración, rectificación, sincronía y baseline. |
+| Entregar depth no alineado a color | Comprobar correspondencia de píxeles, marco y unidades. |
+| Afirmar que “ORB-SLAM3 soporta X” implica que el wrapper también | Separar biblioteca, ejemplos upstream y nodos realmente presentes en el wrapper fijado. |
+
+#### 💡 Resumen
+
+- Sensor y calibración forman juntos la entrada efectiva.
+- Estéreo/RGB-D aportan restricciones de profundidad; IMU aporta movimiento de alta frecuencia con incertidumbre propia.
+- La API y el wrapper tienen capacidades distintas y se deben verificar por separado.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Calibración estéreo](Vision-2D-movimiento-y-estereo#82-calibracion-estereo-y-rectificacion) | Prepara cámaras estéreo. |
-| [ORB-SLAM3 System API](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | Define enum de sensor y contratos de entrada de `TrackStereo`, `TrackRGBD` y `TrackMonocular`. |
+| [Calibración estéreo y rectificación](Vision-2D-movimiento-y-estereo#8-geometria-multivista-estereo-y-profundidad) | Explica la geometría que permite usar disparidad. |
+| [Cámaras e IMU en Gazebo](ORB-SLAM3-ROS2-Gazebo-Harmonic#42-camaras-imu-y-sincronizacion-simuladas) | Convertirá cada modalidad en streams comprobables. |
+| [Configuración por modalidad](ORB-SLAM3-evaluacion-y-trabajo-final#61-parametros-y-calibracion-por-modalidad) | Relaciona mediciones con los parámetros requeridos. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [Repositorio oficial ORB-SLAM3](https://github.com/UZ-SLAMLab/ORB_SLAM3) | Modos, sensores y ejemplos oficiales. |
-| [System.h](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | Requisitos de entradas de las llamadas principales. |
+| [API `System.h` de ORB-SLAM3](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | Enumeración de modos y contratos de `TrackStereo`, `TrackRGBD` y `TrackMonocular`. |
+| [README oficial de ORB-SLAM3](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/README.md) | Ejemplos y configuraciones de sensor documentadas por upstream. |
 
-<a id="2-arquitectura-de-orb-slam3"></a>
-## 2. Arquitectura de ORB-SLAM3
+## 2. Qué hace ORB-SLAM3
 
-ORB-SLAM3 se organiza como componentes concurrentes con estado compartido controlado. Esta arquitectura explica por qué una pose de cámara depende de más que el cuadro actual.
+ORB-SLAM3 es una implementación concreta de SLAM visual, visual-inercial y multi-map. La siguiente estructura separa el flujo principal, las observaciones visuales, el mapa y la recuperación.
 
 ### 🧠 Grafo del apartado
 
 ```mermaid
 flowchart LR
-    A["2.1 Tracking y ORB"] --> B["2.2 Local Mapping y Atlas"]
-    B --> C["Loop Closing y relocalización"]
-    C --> A
-    click A "#2-1-tracking-y-caracteristicas-orb" "Tracking"
-    click B "#2-2-mapeado-cierre-de-bucle-y-atlas" "Mapa"
+    A["2.1 Cadena de procesamiento"] --> B["2.2 ORB y tracking"]
+    B --> C["2.3 Keyframes y MapPoints"]
+    C --> D["2.4 Relocalización, loop y Atlas"]
+    D --> B
+    click A "#21-cadena-de-procesamiento" "Entrada y componentes"
+    click B "#22-caracteristicas-orb-y-tracking" "Observaciones y pose"
+    click C "#23-keyframes-mappoints-y-mapa-disperso" "Estado persistente del mapa"
+    click D "#24-relocalizacion-cierre-de-bucle-y-atlas" "Recuperación y mapas"
 ```
+
+### 2.1. Cadena de procesamiento
+
+La clase `System` recibe el vocabulario, la configuración, el modo de sensor y la opción de visualización. Para cada medición, el cliente llama a `TrackMonocular`, `TrackStereo` o `TrackRGBD`; los métodos pueden devolver pose vacía si no hay tracking válido. Con una modalidad inercial se pasan también muestras IMU asociadas a la ventana temporal pertinente.
+
+La llamada de tracking no equivale a todo el sistema. ORB-SLAM3 crea componentes para tracking, mapeado local, cierre de bucle y visualización. Estos componentes comparten y actualizan estructuras del mapa; por eso una pose visualizada puede cambiar después de una optimización global. El wrapper es una capa externa que entrega las medidas y decide qué estados/salidas ROS publica.
+
+```text
+sensores → wrapper → System/Tracking → pose y estado visual
+                                  ↘ Local Mapping → keyframes/MapPoints
+                                  ↘ Loop Closing → restricciones/corrección
+```
+
+Este esquema resume responsabilidades, no el orden exacto de cada thread. Las decisiones concretas dependen del modo, inicialización, estado de tracking y versión del código.
+
+**TODO — Diagrama:** separar biblioteca ORB-SLAM3, wrapper, tópicos ROS y visualizadores; permitirá localizar qué proceso calcula, transporta y presenta cada salida.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Tratar `Track*` como API de todo el pipeline | Identificar también los módulos concurrentes y el estado del mapa. |
+| Usar siempre el valor de pose como válido | Comprobar el resultado/estado de tracking antes de publicarlo o evaluarlo. |
+| Atribuir salidas ROS a la biblioteca | Seguir cada mensaje hasta el wrapper que lo publica. |
+
+#### 💡 Resumen
+
+- `System` configura y coordina componentes; las llamadas `Track*` consumen mediciones.
+- Tracking, mapeado, cierre y visualización tienen responsabilidades relacionadas pero distintas.
+- El wrapper define la frontera con ROS 2.
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Wrapper ROS 2](SLAM-visual-con-ORB-SLAM3#31-wrapper-nodos-y-flujo-de-datos) | Explica cómo llegan los mensajes a las llamadas de ORB-SLAM3. |
+| [Keyframes y MapPoints](#23-keyframes-mappoints-y-mapa-disperso) | Describe el mapa que alimentan los componentes. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [API `System.h`](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | Constructor, entradas, modos y ciclos de vida del sistema. |
+| [Artículo ORB-SLAM3](https://arxiv.org/abs/2007.11898) | Arquitectura del sistema visual-inercial y multi-map. |
 
 <a id="2-1-tracking-y-caracteristicas-orb"></a>
-### 2.1. Tracking y características ORB
+### 2.2. Características ORB y tracking
 
-El hilo principal recibe imágenes y hace **tracking**: extrae características ORB, busca asociaciones con el cuadro anterior, keyframe de referencia o mapa local, estima una pose y decide si la observación tiene calidad suficiente. Si pierde seguimiento, puede intentar relocalizar mediante reconocimiento de lugar y verificación geométrica.
+ORB detecta puntos de interés y describe su vecindad mediante bits. Una pirámide de escalas permite tratar cambios de tamaño; la orientación ayuda a describir puntos bajo rotación. La selección distribuida espacialmente evita concentrar todos los puntos en una sola zona, aunque una escena lisa o borrosa puede seguir aportando poca evidencia.
 
-ORB representa keypoints con descriptores binarios. La base visual está relacionada con el tema [Keypoints y descriptores](Vision-2D-geometria-y-caracteristicas#61-detectores-de-esquinas-y-puntos-clave), aunque el sistema añade pirámide de escalas, distribución, asociación con mapa y máquina de estados. No basta con detectar ORB en dos imágenes para realizar SLAM: falta estimar estado, mantener mapa, resolver optimización y gestionar fallos.
+En cada cuadro, tracking extrae características, establece asociaciones y estima una pose compatible con el mapa y el movimiento esperado. Los descriptores permiten proponer asociaciones; la geometría y optimización ayudan a validar cuáles son consistentes. El número bruto de keypoints no equivale al número de inliers ni a la calidad de pose.
 
-La clase pública `System` crea los componentes y ofrece métodos de entrada como `TrackMonocular`, `TrackStereo` y `TrackRGBD`. El ejemplo oficial construye `System`, lee cuadros con timestamps y llama al método apropiado. Los métodos devuelven una pose vacía si el tracking falla, por lo que un cliente debe atender ese estado.
+Un keypoint es una observación 2D en una imagen. Puede asociarse a un MapPoint, pero no es por sí mismo una coordenada 3D. Si hay muy pocas correspondencias válidas o el movimiento es difícil de observar, tracking puede degradarse o perderse; el sistema mantiene estados internos y puede intentar recuperación.
 
-**Resumen.** Tracking transforma observaciones visuales en una hipótesis de pose y decide cuándo sostenerla, actualizarla o recuperar seguimiento.
-
-> **Imagen principal — TODO:** mostrar cuadro, keypoints, correspondencias, puntos del mapa local y pose; separará etapas de tracking.
->
-> **Vídeo — TODO:** visualizar una ejecución donde varía el número de puntos seguidos y se recupera tracking; enseñará estados observables.
->
-> **Código principal — TODO:** analizar estados y keypoints expuestos por `System` en un ejemplo C++ oficial adaptado y un visualizador Python de salida.
+**TODO — Captura/ejercicio:** mostrar sobre cuadros de la casa los puntos detectados y seguidos, y registrar una ruta por zonas texturadas y poco texturadas. El objetivo es relacionar apariencia y continuidad del tracking, no atribuir un umbral universal a la cantidad de features.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Reducir ORB-SLAM3 a detector ORB | Reconocer tracking, mapa, optimización y recuperación como partes acopladas. |
-| Ignorar pose vacía/fallo de tracking | Comprobar estado antes de usar la pose. |
-| Interpretar keypoints como landmarks 3D | Distinguir observación de imagen y punto del mapa asociado. |
+| Considerar todos los keypoints correspondencias correctas | Distinguir detecciones, matches candidatos e inliers geométricos. |
+| Interpretar feature 2D como landmark 3D | Buscar si existe asociación y estimación de profundidad/triangulación. |
+| Asumir que más puntos siempre mejoran pose | Revisar distribución, repetibilidad y consistencia geométrica. |
+
+#### 💡 Resumen
+
+- ORB aporta observaciones y descriptores; tracking estima pose usando asociaciones verificadas.
+- La pose depende de inliers y mapa/contexto, no del recuento bruto de detecciones.
+- Una falla de tracking debe propagarse como estado inválido, no convertirse en una pose ficticia.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Matching y geometría](Vision-2D-geometria-y-caracteristicas#63-matching-y-criterios-de-correspondencia) | Prerrequisito visual del tracking. |
-| [Mapeado y Atlas](#2-2-mapeado-cierre-de-bucle-y-atlas) | Tracking consulta y alimenta el mapa. |
+| [Detectores, descriptores y matching](Vision-2D-geometria-y-caracteristicas#6-caracteristicas-locales-y-correspondencias) | Presenta los fundamentos de las características ORB. |
+| [Diagnóstico de degradación](ORB-SLAM3-evaluacion-y-trabajo-final#62-fallos-visuales-y-sensoriales-controlados) | Relaciona observaciones visuales con condiciones de escena. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [ORB-SLAM3 `System.h`](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | Métodos de tracking, estados y estructura general. |
-| [ORB-SLAM3 mono EuRoC example](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/Examples/Monocular/mono_euroc.cc) | Flujo de lectura, timestamp y llamada `TrackMonocular`. |
+| [ORB, artículo original](https://doi.org/10.1109/ICCV.2011.6126544) | FAST orientado y descriptor binario BRIEF rotado. |
+| [ORB-SLAM3, artículo](https://arxiv.org/abs/2007.11898) | Uso de ORB dentro de tracking y mapeado. |
+
+### 2.3. Keyframes, MapPoints y mapa disperso
+
+No todos los cuadros se guardan como estado persistente. El sistema selecciona **keyframes** cuando una observación aporta información al mapa. Un **MapPoint** representa una posición 3D asociada a observaciones en keyframes. Con suficientes observaciones, el sistema puede estimar y revisar su posición y calidad.
+
+La covisibilidad conecta keyframes que observan landmarks comunes y ayuda a elegir una zona local relevante. El mapeado local crea/actualiza puntos y optimiza un subconjunto. Esa estructura sirve para localizar y mantener consistencia; no es una reconstrucción superficial completa del edificio.
+
+La comparación con Nubes de Puntos ayuda a evitar confusiones: ambas pueden contener coordenadas 3D, pero sus criterios de creación, densidad y uso difieren. Además, puntos/poses deben dibujarse en un marco común. Un Marker sin `frame_id` correcto puede aparentar un salto, inversión de eje o escala errónea aunque el dato original sea correcto.
+
+**TODO — Prueba Gazebo/RViz2:** visualizar keyframes y MapPoints publicados por el wrapper sobre la casa, con una leyenda de capas y marco fijo explícitos. Verificar primero que el wrapper realmente expone esos datos.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Llamar nube densa a un mapa de MapPoints | Comprobar densidad, cobertura y semántica de cada punto. |
+| Confundir Frame con KeyFrame | Frame es observación temporal; KeyFrame se retiene como parte persistente del mapa. |
+| Dibujar datos en un frame arbitrario | Revisar `frame_id`, transformaciones TF y unidades antes de interpretar RViz2. |
+
+#### 💡 Resumen
+
+- Keyframes y MapPoints forman una representación escasa orientada a tracking/optimización.
+- Covisibilidad ayuda a delimitar la vecindad del mapa.
+- Visualizar requiere conservar la semántica y los marcos de cada dato.
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Representación de nubes](Nubes-de-puntos-con-Open3D) | Compara representación dispersa, atributos y visualización 3D. |
+| [Salidas en RViz2](SLAM-visual-con-ORB-SLAM3#32-visualizacion-en-rviz2-y-gui-de-orb-slam3) | Explica cómo presentar poses y puntos publicados. |
+| [Frames ROS 2](https://github.com/ros2/ros2_documentation/blob/rolling/source/ROS-Framework/interfaces/About-Tf2/About-Tf2.rst) | Describe relaciones temporales entre marcos. |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [ORB-SLAM3, artículo](https://arxiv.org/abs/2007.11898) | Keyframes, landmarks, mapas y optimización. |
+| [ORB-SLAM3 `Atlas.h`](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/Atlas.h) | Estructuras de mapas administradas por Atlas. |
 
 <a id="2-2-mapeado-cierre-de-bucle-y-atlas"></a>
-### 2.2. Mapeado, cierre de bucle y Atlas
+### 2.4. Relocalización, cierre de bucle y Atlas
 
-Un **keyframe** es una observación persistente seleccionada para representar información útil del entorno. Los **MapPoints** son landmarks asociados a observaciones de keyframes. Un grafo de covisibilidad conecta keyframes que comparten puntos; el mapa local permite buscar correspondencias y optimizar una porción relevante sin recalcular todo el historial.
+**Relocalización** intenta recuperar la pose cuando el tracking se pierde, buscando una región previamente observada y comprobando correspondencias. **Cierre de bucle** detecta que la cámara volvió a una zona anterior y añade una restricción que puede corregir deriva global. Son tareas relacionadas, pero no iguales: la primera recupera estado local; la segunda ajusta consistencia entre partes del mapa.
 
-El *Local Mapping* procesa nuevos keyframes, crea/actualiza puntos y aplica optimización local. El módulo *Loop Closing* busca lugares visitados antes; si verifica una coincidencia, estima una corrección y optimiza relaciones del mapa. Reconocer un sitio no basta: apariencia similar debe confirmarse con geometría.
+El reconocimiento visual genera candidatos; no debe aceptarse una coincidencia por apariencia solamente. La verificación geométrica reduce falsos positivos antes de modificar el mapa. DBoW2 usa un vocabulario visual para organizar y consultar descriptores. Un ejemplo didáctico de BoW no representa cada paso del verificador concreto de ORB-SLAM3.
 
-ORB-SLAM3 usa **Atlas** para manejar varios mapas. Si el seguimiento se pierde, puede empezar otro mapa; más tarde, reconocimiento y geometría pueden unir mapas que corresponden al mismo entorno. Esto ayuda a sesiones largas y recuperación, pero no significa que toda pérdida vaya a recuperarse ni que mapas separados siempre puedan fusionarse.
+Atlas organiza varios mapas y puede cambiar de mapa activo; reconocimiento y geometría pueden permitir fusionar mapas compatibles. Esta capacidad propia del sistema se explica separada de la arquitectura multidron del proyecto Mapeado-con-Drones, que queda fuera del tema.
 
-**Resumen.** Keyframes y puntos forman mapa local; cierre de bucle corrige deriva; Atlas organiza mapas múltiples y su posible unión.
-
-> **Imagen principal — TODO:** representar System, Tracking, Local Mapping, Loop Closing, Atlas, keyframes y MapPoints; aclarará relaciones entre módulos.
->
-> **Vídeo — TODO:** mostrar una secuencia que vuelve a zona conocida y visualiza corrección o cambio de mapa en una ejecución comprobada.
->
-> **Código principal — TODO:** inspeccionar keyframes/trayectorias de una secuencia y visualizar submapas; no modificar algoritmo en esta fase.
+**TODO — Figura/captura opcional:** esquema de candidato, verificación, relocalización/corrección y mapa activo. Solo se añadirá una secuencia visual de cierre si una prueba reproducible muestra el evento y el before/after sin ambigüedad.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Creer que toda revisita produce cierre de bucle | Revisar si hay candidato y verificación geométrica suficiente. |
-| Tratar Atlas como una nube única | Distinguir mapas activos/no activos y marco de cada uno. |
-| Asumir que optimización elimina todo error | Evaluar residuos y deriva que permanece. |
+| Tratar candidato BoW como cierre confirmado | Exigir verificación geométrica y estado aceptado por el sistema. |
+| Confundir relocalización con loop closure | Preguntar si el tracking estaba perdido o si se corrige una trayectoria activa. |
+| Atribuir a ORB-SLAM3 el servidor de mapas del proyecto | Separar Atlas local de ORB-SLAM3 de las capas multidron externas. |
+
+#### 💡 Resumen
+
+- Reconocimiento propone lugares; geometría debe verificar la asociación.
+- Relocalización recupera tracking; loop closure añade consistencia global.
+- Atlas gestiona mapas de ORB-SLAM3, no sustituye un backend multidron externo.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Deriva](#1-1-odometria-visual-mapa-y-deriva) | Explica por qué el cierre puede ayudar. |
-| [Hydra y Scene graphs](Scene-understanding#3-2-sistemas-de-scene-graph-y-percepcion-semantica-3d) | Sistema de percepción espacial distinto que puede consumir mapas/sensores. |
+| [Deriva](#11-odometria-visual-mapa-y-deriva) | Motiva las restricciones de revisita. |
+| [Evaluación de trayectoria y mapa](ORB-SLAM3-evaluacion-y-trabajo-final#7-evaluacion-de-trayectoria-y-mapa) | Permite valorar cambios globales sin depender solo de capturas. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [ORB-SLAM3 paper](https://arxiv.org/abs/2007.11898) | Multi-map, reconocimiento de lugar y visual-inercial. |
-| [ORB-SLAM3 official repository](https://github.com/UZ-SLAMLab/ORB_SLAM3) | Componentes y alcance de la implementación. |
+| [ORB-SLAM3, artículo](https://arxiv.org/abs/2007.11898) | Atlas, reconocimiento de lugar, relocalización y cierre de bucle. |
+| [ORB-SLAM3, código upstream](https://github.com/UZ-SLAMLab/ORB_SLAM3) | Implementación versionada y componentes del sistema. |
 
-<a id="3-configuracion-y-ejecucion"></a>
-## 3. Configuración y ejecución
+## 3. Integración con ROS 2
 
-Para que una ejecución sea interpretable, sensor, calibración, secuencia y archivo de settings deben corresponder. Los comandos/dependencias concretos se fijarán al validar un entorno actual.
+La biblioteca ORB-SLAM3 no define por sí sola el contrato de un nodo ROS 2. El wrapper conecta sensores, configuración y ciclo de vida; otro nodo o el propio wrapper decide qué publica para RViz2.
 
 ### 🧠 Grafo del apartado
 
 ```mermaid
 flowchart LR
-    A["3.1 Calibración y datos"] --> B["3.2 Compilar y ejecutar"]
-    click A "#3-1-calibracion-configuracion-y-datos" "Configuración"
-    click B "#3-2-instalacion-compilacion-y-ejecucion" "Ejecución"
+    A["3.1 Wrapper y mensajes"] --> B["3.2 Visualización"]
+    C["Biblioteca ORB-SLAM3"] --> A
+    A --> D["Tópicos de salida"]
+    D --> B
+    click A "#31-wrapper-nodos-y-flujo-de-datos" "Contrato ROS 2"
+    click B "#32-visualizacion-en-rviz2-y-gui-de-orb-slam3" "Presentación en RViz2/GUI"
 ```
 
-<a id="3-1-calibracion-configuracion-y-datos"></a>
-### 3.1. Calibración, configuración y datos
+### 3.1. Wrapper, nodos y flujo de datos
 
-El archivo de configuración enlaza sensores con el sistema: modelo de cámara, resolución, intrínsecos, distorsión, baseline o extrínsecos IMU, frecuencia y parámetros ORB. Cada valor tiene unidades y marco. Un nombre de campo válido con un valor de otra cámara puede producir una ejecución aparentemente normal pero geométricamente incorrecta.
+Un wrapper adapta mensajes ROS a las llamadas de la biblioteca. Puede convertir imágenes con `cv_bridge`, emparejar izquierda/derecha o cámara/IMU, cargar vocabulario/configuración y gestionar `System`. La calidad del resultado depende de esa frontera además del estimador.
 
-La secuencia debe describir formato de imágenes, timestamps y sincronización. En EuRoC, los ejemplos oficiales recorren estructura de dataset y guardan trayectorias en formato asociado a ese conjunto. Los datos TUM-VI tienen cámaras fisheye y sincronización visual-inercial; el ground truth está disponible solo en ciertos tramos según README. No mezclar herramientas de evaluación o archivos de calibración entre conjuntos sin revisar convención.
+Cada mensaje espaciotemporal necesita timestamp y marco coherentes. El tiempo de llegada al callback no sustituye necesariamente al tiempo de captura. Estéreo necesita pares temporalmente compatibles; RGB-D necesita registro; visual-inercial depende de una ventana IMU correctamente relacionada con la imagen. En ROS 2, QoS incompatible puede impedir que dos extremos intercambien datos aunque sus nombres de tópico coincidan.
 
-Antes de ejecutar, verifica que resolución y modelo óptico coinciden, estéreo está rectificado cuando la API lo requiere y profundidad está registrada en RGB. Para visual-inercial, comprueba sincronización temporal y transformación cámara-IMU. Un chequeo de YAML puede verificar presencia de campos, no verdad física de una calibración.
+El wrapper ROS 2 legado del proyecto enlazado se anuncia como probado con Ubuntu 20.04, Foxy y OpenCV 4.2 y enumera monocular, estéreo, RGB-D y estéreo-inercial. Es una base histórica de lectura, no una garantía de funcionamiento con Jazzy/Harmonic ni de soporte de mono-inercial o RGB-D-inercial. Antes de fijar instrucciones se inspeccionarán commit, interfaces, build y pruebas del wrapper elegido.
 
-**Resumen.** Una configuración es un contrato entre datos y sistema; comprueba valores, unidades y sincronización antes de investigar parámetros del algoritmo.
-
-> **Imagen principal — TODO:** tabla de modalidad y campos de configuración que determinan geometría/sincronización; incluir marcos y unidades.
->
-> **Vídeo — TODO:** inspeccionar YAML y secuencia, marcando campos y verificaciones antes de iniciar SLAM.
->
-> **Código principal — TODO:** crear validador de estructura/unidades plausibles y timestamps, declarando explícitamente qué no puede validar.
+**TODO — Ejercicio ROS 2:** lanzar cada nodo disponible y registrar nombre/tipo/frecuencia de tópicos, headers, QoS, parámetros y mensajes recibidos. Servirá para documentar la interfaz efectiva, no solo el README del wrapper.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Reusar YAML de otra cámara | Comparar resolución, intrínsecos, lente y extrínsecos. |
-| Mezclar timestamps o unidades | Validar orden, escala temporal y frecuencia esperada. |
-| Creer que YAML presente implica calibración válida | Revisar captura y reproyección independientemente. |
-| Suponer rectificación universal | Consultar contrato del modo y modelo de cámara. |
+| Emparejar imágenes por llegada | Asociar por timestamp y medir diferencias temporales. |
+| Elegir distro por el README viejo | Verificar dependencias y compilar en Jazzy antes de publicar comandos. |
+| Dar por implementado un modo por existir en `System.h` | Buscar nodo, conversión, parámetros y prueba de extremo a extremo en el wrapper. |
+
+#### 💡 Resumen
+
+- El wrapper es código funcional con contratos propios, no un pasamuros transparente.
+- Timestamps, marcos, QoS, encoding y sincronización son parte de la entrada.
+- La matriz de modos tiene que documentar upstream y wrapper por separado.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Calibración y estéreo](Vision-2D-movimiento-y-estereo#8-geometria-multivista-estereo-y-profundidad) | Prepara parámetros de cámara. |
-| [Ejecución](#3-2-instalacion-compilacion-y-ejecucion) | Usa los datos/configuración ya comprobados. |
+| [Interfaces ROS-Gazebo](ORB-SLAM3-ROS2-Gazebo-Harmonic#42-camaras-imu-y-sincronizacion-simuladas) | Describe cómo llegan sensores desde la simulación. |
+| [Frames y trayectorias](ORB-SLAM3-evaluacion-y-trabajo-final#71-marcos-y-archivos-de-trayectoria) | Evita mezclar sistemas de referencia. |
+| [Wrapper del proyecto de referencia](https://github.com/IvanCS-Chenfu/Mapeado-con-Drones/tree/main/dron/orbslam3_ros2) | Código y configuraciones que se auditarán selectivamente. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [ORB-SLAM3 Calibration Tutorial](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/Calibration_Tutorial.pdf) | Calibración y campos de configuración del sistema. |
-| [ORB-SLAM3 README](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/README.md) | Datasets, modos y guía oficial de uso. |
+| [ROS 2: `tf2`](https://docs.ros.org/en/rolling/Concepts/Intermediate/About-Tf2.html) | Transformaciones entre marcos con información temporal. |
+| [Wrapper del proyecto](https://github.com/IvanCS-Chenfu/Mapeado-con-Drones/blob/main/dron/orbslam3_ros2/README.md) | Base histórica, dependencias declaradas y modos que enumera. |
+| [Gazebo Harmonic: integración ROS 2](https://gazebosim.org/docs/harmonic/ros2_integration/) | Función y límites del bridge `ros_gz`. |
 
-<a id="3-2-instalacion-compilacion-y-ejecucion"></a>
-### 3.2. Instalación, compilación y ejecución
+### 3.2. Visualización en RViz2 y GUI de ORB-SLAM3
 
-El repositorio oficial contiene biblioteca, ejemplos C++, vocabulario visual, dependencias integradas y scripts. El README muestra un proceso de compilación con CMake y dependencias como OpenCV, Eigen y Pangolin, pero también describe versiones/plataformas antiguas. Antes de ejecutar instrucciones actuales se debe fijar una revisión y comprobar documentación de build, versiones instaladas y compatibilidad real; no copiar sin revisar instrucciones antiguas.
+La GUI asociada a ORB-SLAM3 puede enseñar cuadros, features y relaciones del mapa conforme al estado interno. RViz2 presenta mensajes ROS: trayectoria, `Pose`, `PointCloud2` o markers, según publique el wrapper. La segunda herramienta no obtiene automáticamente todas las estructuras internas.
 
-Un ejemplo típico construye `System` con archivo de vocabulario, settings y tipo de sensor; carga imágenes/timestamps; llama a `TrackMonocular`, `TrackStereo` o `TrackRGBD`; finalmente pide detener hilos y exporta trayectoria. Los cuadros deben llegar con tiempos y formatos correctos. Las imágenes estéreo se sincronizan/rectifican; depth se registra a color.
+Para mostrar MapPoints, keyframes o trayectoria se necesita una interfaz de salida. Puede existir ya, o requerir un nodo visualizador que convierta la salida del wrapper en mensajes estándar. Ese conversor debe conservar timestamp, frame, escala e identidad de cada entidad. Una lista incremental también necesita manejar borrados, correcciones de pose y cambios de mapa.
 
-```cpp
-ORB_SLAM3::System slam(vocabulary, settings, ORB_SLAM3::System::STEREO);
-auto pose = slam.TrackStereo(left, right, timestamp);
-slam.Shutdown();  // Espera al cierre de los hilos del sistema.
-```
+La comparación de ambas vistas permite formular preguntas diferentes: “¿qué puntos sigue la cámara en la imagen?” frente a “¿qué pose/mapa expone ROS?”. Una visualización convincente no sustituye la evaluación ni prueba precisión métrica.
 
-El extracto ilustra el ciclo de API, pero no compila aislado: faltan inicialización de matrices, gestión de frames, control de fallos y dependencias. El `System.h` oficial indica que la trayectoria debe guardarse tras `Shutdown`; también documenta qué formatos de trayectoria son compatibles con cada modalidad.
-
-**Resumen.** Instalar, configurar y alimentar correctamente el programa forma parte del uso; identifica upstream y entorno antes de atribuir fallos al método.
-
-> **Imagen principal — TODO:** diagramar datos → vocabulario/settings → System → Tracking → archivos de trayectoria; mostrará el flujo de uso.
->
-> **Vídeo — TODO:** grabar una secuencia oficial reproducible en el entorno elegido y mostrar logs, visualización y archivos de salida.
->
-> **Código principal — TODO:** preparar comandos y cliente mínimo C++ o Python de análisis, una vez comprobados versiones y compilación disponibles.
+**TODO — Capturas anotadas:** una captura de GUI con features/tracking y otra de RViz2 con capas publicadas, fixed frame y leyenda. **TODO — Ejercicio:** comparar qué observación está disponible en una, en otra o en ambas.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Ejecutar con vocabulario/settings de rutas distintas | Confirmar cada argumento y modo del sensor. |
-| Guardar trayectoria antes de detener sistema | Llamar a `Shutdown()` y comprobar escritura. |
-| Tomar README histórico por receta actual | Fijar revisión y probar dependencias en plataforma elegida. |
-| Interpretar ejecución sin crash como tracking correcto | Inspeccionar estado, trayectoria y datos. |
+| Suponer que RViz2 muestra todo el estado interno | Inspeccionar qué mensajes publica el wrapper. |
+| Ver puntos desplazados y concluir que el algoritmo falló | Comprobar frame fijo, TF, unidad y timestamp. |
+| Tratar screenshot como medida de error | Usar trayectorias exportadas y protocolo métrico explícito. |
+
+#### 💡 Resumen
+
+- GUI y RViz2 pueden mostrar capas distintas del mismo sistema.
+- Para cada visualización hay que identificar productor, mensaje, marco y momento.
+- La vista sirve para inspección, mientras que métricas y logs responden otras preguntas.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [System API](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | Contrato de llamadas y guardado. |
-| [Trayectorias](#41-trayectorias-mapas-y-metricas) | Analiza artefactos de ejecución. |
+| [MapPoints y keyframes](#23-keyframes-mappoints-y-mapa-disperso) | Da semántica a los elementos del mapa. |
+| [Frames ROS 2](https://docs.ros.org/en/rolling/Concepts/Intermediate/About-Tf2.html) | Define cómo transformar visualizaciones. |
+| [Evaluar el mapa](ORB-SLAM3-evaluacion-y-trabajo-final#73-tracking-y-mapa-disperso) | Complementa la lectura visual con estados cuantificables. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [ORB-SLAM3 README](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/README.md) | Dependencias, modos, datasets y ciclo de build/run. |
-| [System.h](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | Contratos de entrada, shutdown y exportación. |
-
-<a id="4-resultados-y-diagnostico"></a>
-## 4. Resultados y diagnóstico
-
-Una trayectoria tiene marco, unidad, timestamps y estado de seguimiento. Compararla exige alinear convenciones y comprender qué representa cada fila.
-
-### 🧠 Grafo del apartado
-
-```mermaid
-flowchart LR
-    A["4.1 Trayectoria y métricas"] --> B["4.2 Fallos y diagnóstico"]
-    click A "#41-trayectorias-mapas-y-metricas" "Evaluación"
-    click B "#4-2-fallos-y-limites-de-uso" "Diagnóstico"
-```
-
-<a id="4-1-trayectorias-mapas-y-metricas"></a>
-### 4.1. Trayectorias, mapas y métricas
-
-La trayectoria exportada puede representar poses de cámara o keyframes y utiliza convenciones de formato específicas. ORB-SLAM3 ofrece guardado en formatos como TUM, EuRoC y KITTI, con restricciones por modalidad. El marco de cámara puede diferir del cuerpo/IMU o ground truth del dataset. Alinear incorrectamente referencias produce métricas sin sentido.
-
-ATE (Absolute Trajectory Error) compara poses tras asociación temporal y posible alineamiento global; muestra error acumulado respecto de referencia. RPE (Relative Pose Error) compara movimiento relativo en intervalos; puede resaltar error local aunque la trayectoria global esté desplazada. En monocular puede requerirse alineamiento que estime escala, y eso debe indicarse. No mezclar ATE/RPE sin aclarar protocolo y referencia.
-
-Para interpretar resultado, dibuja trayectoria estimada/referencia en el mismo marco, examina timestamps asociados y localiza intervalos de pérdida. La evaluación depende de ground truth; en algunos datasets solo existe para regiones concretas.
-
-**Resumen.** La métrica solo es significativa si unidades, marcos, alineamiento y asociación temporal corresponden.
-
-> **Imagen principal — TODO:** comparar trayectoria estimada/referencia, ATE/RPE en el tiempo y zonas de deriva; mostrará qué mide cada vista.
->
-> **Vídeo — TODO:** recorrer una secuencia, mapa y gráfica de error sincronizados, señalando tramo de pérdida.
->
-> **Código principal — TODO:** analizar trayectoria y calcular métricas con herramienta documentada; incluir variante monocular alineada en escala cuando corresponda.
-
-#### ⚠️ Errores frecuentes
-
-| Error | Criterio de corrección |
-|---|---|
-| Comparar marcos distintos | Transformar referencia y estimación con protocolo declarado. |
-| Calcular error sin asociación temporal | Sincronizar timestamps/interpolar apropiadamente. |
-| Omitir alineamiento/escala | Declarar si se estimó y por qué. |
-| Reportar un promedio sin trayectoria de error | Inspeccionar evolución temporal y pérdidas. |
-
-#### 🔗 Contenido relacionado
-
-| Contenido | Relación |
-|---|---|
-| [Configuración/datos](#3-1-calibracion-configuracion-y-datos) | Define marcas temporales y marco del sensor. |
-| [Validación de nubes](Nubes-de-puntos-con-Open3D#5-2-validacion-y-diagnostico-del-registro) | Comparte disciplina de métricas dependientes del marco. |
-
-#### 📚 Fuentes
-
-| Fuente | Concepto respaldado |
-|---|---|
-| [ORB-SLAM3 README: Evaluation](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/README.md) | Evaluación EuRoC/TUM-VI y condiciones de ground truth. |
-| [evo toolkit](https://github.com/MichaelGrupp/evo) | Herramientas de evaluación de odometría y SLAM. |
-
-<a id="4-2-fallos-y-limites-de-uso"></a>
-### 4.2. Fallos y límites de uso
-
-Pérdida de tracking puede deberse a movimiento rápido, desenfoque, poca textura, repetición visual, exposición, calibración incorrecta o timestamps. Si falla desde el inicio, revisa entrada, calibración y modalidad; si funciona y deriva lentamente, examina escala, cobertura, cierres y calidad de correspondencias.
-
-El *viewer* permite inspeccionar cámara y mapa, pero no prueba exactitud. Las métricas requieren referencia y la ejecución depende de hardware, dataset y revisión de software. ORB-SLAM3 resuelve SLAM visual/inercial; no hace detección semántica general ni produce necesariamente una nube densa para navegación. Para integrar detecciones y relaciones, consulta Scene understanding.
-
-**Resumen.** Diagnosticar separa errores de datos/configuración, observabilidad, algoritmo y evaluación. Reproducir condiciones es necesario para comparar cambios.
-
-> **Imagen principal — TODO:** mapa de síntomas con estado de tracking, cámara, keyframes y tipos de fallo; guiará un orden de comprobación.
->
-> **Vídeo — TODO:** mostrar una secuencia estable y otra degradada, sin atribuir causalidad no verificada.
->
-> **Código principal — TODO:** generar informe de configuración, frames, estados y tiempos para apoyar diagnóstico.
-
-#### ⚠️ Errores frecuentes
-
-| Error | Criterio de corrección |
-|---|---|
-| Cambiar muchos parámetros a la vez | Aislar una hipótesis y comparar misma secuencia. |
-| Usar viewer como métrica | Añadir ground truth o análisis cuantitativo. |
-| Culpar al algoritmo sin revisar sincronización | Verificar timestamps y entrada cruda primero. |
-| Esperar semántica o nube densa | Escoger herramienta adicional según el objetivo. |
-
-#### 🔗 Contenido relacionado
-
-| Contenido | Relación |
-|---|---|
-| [Sensores](#1-2-modos-de-sensor-y-observabilidad) | Límites de cada modalidad. |
-| [YOLO](Deteccion-visual-con-YOLO) | Proporciona detecciones semánticas que SLAM no sustituye. |
-
-#### 📚 Fuentes
-
-| Fuente | Concepto respaldado |
-|---|---|
-| [ORB-SLAM3 paper](https://arxiv.org/abs/2007.11898) | Alcance del sistema y configuración multi-map/visual-inercial. |
-| [ORB-SLAM3 official repository](https://github.com/UZ-SLAMLab/ORB_SLAM3) | Modos de sensor y ejemplos oficiales. |
-
-<a id="5-trabajo-final"></a>
-## 5. Trabajo Final
-
-### Ejecutar y evaluar una secuencia visual
-
-Seleccionar un conjunto de datos y modalidad compatible; comprobar calibración, timestamps y settings; ejecutar ORB-SLAM3; inspeccionar tracking, mapa y trayectoria; y comparar con referencia si existe. Integrará [sensores](#1-el-problema-de-slam-visual), [arquitectura](#2-arquitectura-de-orb-slam3), [configuración](#3-configuracion-y-ejecucion) y [evaluación](#4-resultados-y-diagnostico).
-
-El informe registrará revisión, dependencias, sistema operativo, parámetros, fuente de datos, modalidad, estado de seguimiento y protocolo de métricas. Si no hay ground truth para toda la secuencia, se indicará explícitamente y no se extrapolará una cifra.
-
-> **Imagen principal — TODO:** presentar secuencia, mapa y trayectoria/error; permitirá revisar el producto final.
->
-> **Vídeo — TODO:** el usuario graba ejecución, visualización y análisis de una limitación; se preparará guion cuando apruebe esa fase.
->
-> **Código principal — TODO:** preparar comandos y análisis de trayectoria para el dataset elegido tras confirmar plataforma y ejecución.
-
-## 📚 Fuentes del tema
-
-| Fuente | Conceptos respaldados |
-|---|---|
-| [Campos et al., ORB-SLAM3 paper](https://arxiv.org/abs/2007.11898) | Sistema visual, visual-inercial, multi-map y modalidades de cámara. |
-| [Repositorio oficial ORB-SLAM3](https://github.com/UZ-SLAMLab/ORB_SLAM3) | Implementación, ejemplos, configuración, dependencias y evaluación. |
-| [System.h](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | API pública, requisitos de entrada y exportación de trayectorias. |
+| [RViz2](https://github.com/ros2/rviz) | Visualizador ROS 2 alimentado por displays y mensajes configurados. |
+| [API `System.h`](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | Opción de viewer y métodos de sistema; las salidas ROS dependen del wrapper. |
 
 ---
 
-**Siguiente tema:** [Scene understanding](Scene-understanding), que añade semántica y relaciones espaciales a la percepción.
+<a id="3-1-calibracion-configuracion-y-datos"></a>
+<a id="4-1-trayectorias-mapas-y-metricas"></a>
+<a id="41-trayectorias-mapas-y-metricas"></a>
+<a id="4-2-fallos-y-limites-de-uso"></a>
+
+Los enlaces de versiones anteriores que lleguen aquí pueden continuar por [calibración y diagnóstico](ORB-SLAM3-evaluacion-y-trabajo-final#61-parametros-y-calibracion-por-modalidad), [evaluación de trayectoria y mapa](ORB-SLAM3-evaluacion-y-trabajo-final#7-evaluacion-de-trayectoria-y-mapa) o [fallos visuales y sensoriales](ORB-SLAM3-evaluacion-y-trabajo-final#62-fallos-visuales-y-sensoriales-controlados).
+
+## ➡️ Continuar
+
+- [ROS 2, Gazebo Harmonic y pruebas por modalidad](ORB-SLAM3-ROS2-Gazebo-Harmonic) — adaptación del laboratorio y entradas de sensores.
+- [Evaluación y Trabajo Final](ORB-SLAM3-evaluacion-y-trabajo-final) — calibración, diagnóstico y comparación con ground truth.
+- [Volver al inicio de esta wiki](Home)
