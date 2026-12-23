@@ -221,7 +221,11 @@ La activación expone dependencias y prefijos, CMake configura los enlaces, `col
 
 ### 1.3. Primera ejecución y comprobación visual
 
-Se prueban seis modos con la casa y la misma pasada exterior, desde aproximadamente `x=-10` hasta `x=8.5`: `mono`, `stereo`, `rgbd`, `mono_imu`, `stereo_imu` y `rgbd_imu`. Se mantiene Pangolin visible y se ocultan las ventanas de Gazebo y RViz2 para centrar la evidencia.
+El launch `lab.launch.py` arranca Gazebo Harmonic, el modelo dinámico del dron, el bridge, ORB-SLAM3 y RViz2. En RViz se elige `Publish Point` y se hace clic en el destino. El controlador usa X/Y del punto, conserva altura y yaw, genera un perfil cúbico y manda velocidades corporales; los sistemas nativos `MulticopterVelocityControl` y `MulticopterMotorModel` calculan actitud, velocidades de rotor y empuje. No se usa `SetEntityPose`.
+
+La realimentación de posición usa `/orbslam3_drone/odometry`, la odometría de Gazebo. Es ground truth de simulación y no la estimación ORB-SLAM3. En una prueba física con `mono`, el dron llegó desde aproximadamente `(-10,-10)` al punto seleccionado `(-8,-8)` y el wrapper pasó a `Tracking::OK` (2). El punto conserva la altura alcanzada durante el arranque; en esa ejecución fue aproximadamente `0,82 m`.
+
+Las capturas y resultados siguientes son de la **prueba inicial anterior**, cuyo modelo cinemático se movía con `SetEntityPose`. Se conservan como evidencia histórica de que los seis modos arrancaban y procesaban las imágenes, pero no describen el movimiento físico actual. Hay que repetir las capturas con la nueva dinámica para comparar modos bajo la misma prueba.
 
 La tabla resume el último estado de tracking observado al terminar la pasada. En ORB-SLAM3, el valor `2` corresponde a `Tracking::OK` en la [revisión fijada](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/4452a3c4ab75b1cde34e5505a36ec3f9edcdc4c4/include/Tracking.h).
 
@@ -234,7 +238,7 @@ La tabla resume el último estado de tracking observado al terminar la pasada. E
 | Visual-inercial | `stereo_imu` | Terminó la pasada en `Tracking::OK` (2). |
 | Visual-inercial | `rgbd_imu` | Reinició el mapa, informó `not enough acceleration` y acabó en estado 1. |
 
-El controlador mueve el dron con `SetEntityPose`, sin simular dinámica de vuelo. Por eso, los resultados de `mono_imu` y `rgbd_imu` evidencian el límite de esta trayectoria para inicializar y mantener esas configuraciones; no demuestran que ORB-SLAM3 carezca de esos modos. La pasada es una comprobación de ejecución, no una evaluación de precisión, deriva ni cierre de bucle.
+La prueba inicial no simulaba dinámica de vuelo. Sus resultados de `mono_imu` y `rgbd_imu` no demuestran que ORB-SLAM3 carezca de esos modos. La nueva prueba física tampoco es una evaluación de precisión, deriva ni cierre de bucle: la referencia de control procede de Gazebo y los frames de la ruta SLAM aún no se alinean con el mundo.
 
 Cada captura combina las ventanas reales `Current Frame` y `Map Viewer` de Pangolin. Muestra los puntos dibujados en la imagen y la visualización del mapa de esa ejecución. Los contadores que aparecen en la interfaz son contexto visual de una corrida, no métricas comparables de precisión.
 
@@ -287,6 +291,7 @@ La primera prueba acredita que las configuraciones arrancan y muestran salida; n
 |---|---|
 | [README del laboratorio](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/slam-visual-con-orbslam3/Ejercicios/1_El_Problema_De_Slam_Visual/README.md) | Comandos, ruta común y resultados de esta comprobación. |
 | [Tracking.h de la revisión fijada](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/4452a3c4ab75b1cde34e5505a36ec3f9edcdc4c4/include/Tracking.h) | Nombres y valores de los estados que interpreta el wrapper. |
+| [Controlador de trayectorias del laboratorio](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/slam-visual-con-orbslam3/Ejercicios/1_El_Problema_De_Slam_Visual/Gazebo/src/orbslam3_ros2/scripts/trajectory_controller.py) | Perfil cúbico y selección de destino desde RViz. |
 
 ## 2. Fundamentos y funcionamiento de ORB-SLAM3
 

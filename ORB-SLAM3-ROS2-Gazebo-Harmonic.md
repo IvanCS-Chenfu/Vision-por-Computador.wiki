@@ -37,50 +37,42 @@ flowchart LR
     click C "#5-pruebas-por-modalidad" "Probar sensores"
 ```
 
-### 4.1. Dron, casa y trayectoria de referencia
+### 4.1. Dron, edificio y trayectoria de referencia
 
-Se separan dos funciones que suelen mezclarse en una simulación. El control hace que el modelo del dron recorra una trayectoria conocida; ORB-SLAM3 estima su estado a partir de las imágenes y/o IMU que recibe. El estado de referencia se guarda para evaluación y visualización comparativa, no se conecta al estimador.
+Gazebo simula un dron dinámico de cuatro rotores y ORB-SLAM3 estima pose usando imagen y/o IMU. La odometría del simulador sirve para controlar y registrar ground truth, pero no se entrega al estimador. La ruta se elige con `Publish Point` en RViz; el controlador conserva altura/yaw y crea una referencia cúbica hacia el destino. Para cerrar un bucle hará falta una ruta que vuelva a una región observada.
 
-Una ruta útil debe incluir traslación, cambios de orientación y zonas reconocibles suficientes para las modalidades probadas. Si se busca estudiar revisita, la ruta puede volver a un lugar. Eso no fuerza al algoritmo a detectar ni aceptar un loop. El resultado depende de imágenes, calibración, configuración y movimiento.
+Se adaptan House 1 y sensores del laboratorio a Gazebo Harmonic. El dron integra los sistemas nativos `MulticopterVelocityControl`, `MulticopterMotorModel` y `OdometryPublisher`; no se usa el plugin Classic del proyecto Mapeado-con-Drones. El launch, el bridge y el controlador están en el paquete existente `orbslam3_ros2` y no se agrega otro paquete. Una prueba con ORB-SLAM3 en modo monocular llegó al punto seleccionado `(-8,-8)` desde el inicio aproximado `(-10,-10)`; Gazebo reportó al final `(-8.01,-8.01,0.82)` y el wrapper observó tracking 2. Esto comprueba esa corrida, no precisión de SLAM ni todos los modos.
 
-Gazebo Classic y Gazebo Harmonic no comparten necesariamente los mismos plugins, nombres, sistemas de simulación ni formas de exponer sensores. El portado se dividirá: inspeccionar el mundo/modelo, resolver meshes y recursos, adaptar plugins/control, luego comprobar sensores y el bridge. Solo se transportarán los componentes del escenario y trayectoria que apoyen la prueba.
+El [README del laboratorio](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/slam-visual-con-orbslam3/Ejercicios/1_El_Problema_De_Slam_Visual/README.md) explica el launch y cómo seleccionar destinos. La odometría de `/orbslam3_drone/odometry` es ground truth; las publicaciones `/orbslam3/pose` y `/orbslam3/trajectory` son salidas del estimador.
 
-En la estructura prevista, este apartado tendrá su workspace en `repo/slam-visual-con-orbslam3/Ejercicios/4_Laboratorio_En_Gazebo_Harmonic/gazebo/`. El workspace se creará y validará durante su fase práctica; por ahora es una propuesta, no un paquete existente.
-
-**TODO — Workspace ROS 2:** lanzar la casa y el dron, ejecutar una ruta determinista con referencia de simulador y guardar la pose de referencia con timestamps. El criterio será poder repetir la misma ruta y distinguir referencia de estimación.
-
-**TODO — Figura:** captura anotada de casa, posición de cámara, ruta de referencia y fixed frame de RViz2. Se añadirá una imagen real solo después de comprobar el escenario portado.
+**TODO — Figura del escenario:** anotar edificio, fachada, posición de cámara, ruta de prueba y frames para comprobar que el movimiento queda fuera de la casa.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Conectar pose de ground truth al nodo SLAM | Mantener topics/nodos de referencia y estimación separados y registrar el grafo ROS. |
-| Suponer que los plugins Classic funcionan en Harmonic | Identificar cada plugin y sustituir/adaptar con sistemas compatibles con Gazebo Sim. |
-| Tratar ruta repetible como corrida determinista completa | Registrar también seed, configuración, reloj, rates, versión y condiciones de imagen. |
+| Conectar ground truth al estimador | Mantener productores separados |
+| Copiar plugins Classic directamente | Adaptar y probar cada sistema en Harmonic |
+| Llamar cierre de bucle a una ruta sin revisita | Volver a una zona observada y verificar el evento |
 
 #### 💡 Resumen
 
-- Gazebo da un entorno y una referencia para experimentar; el estimador recibe solo sensores.
-- La migración del mundo y control es una tarea de portado, no una copia literal.
-- El escenario se valida por capas antes de medir ORB-SLAM3.
+Gazebo aporta escena, sensores y referencia independiente. La ruta lineal de smoke test no demuestra cierre.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Odometría, mapa y deriva](SLAM-visual-con-ORB-SLAM3#11-odometria-visual-mapa-y-deriva) | Explica qué se contrastará con la referencia. |
-| [Mundo `house_1.world`](https://github.com/IvanCS-Chenfu/Mapeado-con-Drones/blob/main/simulacion/simulacion_dron/worlds/house_1.world) | Punto de partida para el escenario de la casa; referencia modelos mediante `model://` y usa SDF 1.6, por lo que habrá que comprobar recursos y compatibilidad al portarlo a Harmonic. |
-| [Perfil `trajectory_gt_orb.yaml`](https://github.com/IvanCS-Chenfu/Mapeado-con-Drones/blob/main/simulacion/simulacion_dron/config/mission_profiles/trajectory_gt_orb.yaml) | Muestra la selección de una ruta con `navigation_source: gt`; sirve como referencia para separar control y ground truth de la estimación de ORB-SLAM3. |
-| [Evaluación en este tema](ORB-SLAM3-evaluacion-y-trabajo-final#7-evaluacion-de-trayectoria-y-mapa) | Define alineamiento y medidas posteriores. |
+| [House 1](https://app.gazebosim.org/OpenRobotics/fuel/models/House%201) | Modelo seleccionado |
+| [Mapeado-con-Drones](https://github.com/IvanCS-Chenfu/Mapeado-con-Drones) | Referencia selectiva del dron y movimiento |
+| [Evaluación](ORB-SLAM3-evaluacion-y-trabajo-final#7-evaluacion-de-trayectoria-y-mapa) | Compara estimación y referencia |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [Gazebo Harmonic: comparación con Classic](https://gazebosim.org/docs/harmonic/comparison/) | Estado de migración de sensores y plugins entre Classic y Gazebo Sim. |
-| [Mapeado-con-Drones: mundo de la casa](https://github.com/IvanCS-Chenfu/Mapeado-con-Drones/blob/main/simulacion/simulacion_dron/worlds/house_1.world) | World Gazebo Classic que se usará como referencia para preparar el escenario de Harmonic. |
-| [Mapeado-con-Drones: perfil de trayectoria con GT](https://github.com/IvanCS-Chenfu/Mapeado-con-Drones/blob/main/simulacion/simulacion_dron/config/mission_profiles/trajectory_gt_orb.yaml) | Configuración de misión que declara `navigation_source: gt`; ayuda a planificar la referencia de evaluación. |
+| [Gazebo Harmonic: comparación con Classic](https://gazebosim.org/docs/harmonic/comparison/) | Diferencias de versiones |
+| [House 1 de Gazebo Fuel](https://app.gazebosim.org/OpenRobotics/fuel/models/House%201) | Modelo fuente |
 
 ### 4.2. Cámaras, IMU y sincronización simuladas
 
