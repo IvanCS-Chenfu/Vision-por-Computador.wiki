@@ -239,23 +239,29 @@ RGB-D entrega profundidad asociada a imagen, pero el registro y las unidades for
 
 Visual-inercial combina una modalidad visual con muestras IMU. La IMU aporta movimiento angular y aceleración a mayor frecuencia; la cámara observa estructura y restringe deriva. El estado incluye variables adicionales y los sensores deben calibrarse en espacio y tiempo.
 
-La biblioteca upstream declara `IMU_MONOCULAR`, `IMU_STEREO` e `IMU_RGBD` y permite pasar medidas IMU a las llamadas `Track*`. El README oficial describe ejemplos ROS para mono-inercial y estéreo-inercial, entre otros. Esto no significa que el wrapper de referencia implemente los tres modos: su README solo enumera MONO, STEREO, RGBD y STEREO-INERTIAL, y su árbol actual contiene nodos mono, estéreo, RGB-D y estéreo-inercial. Mono-inercial o RGB-D-inercial podrían requerir adaptación. La matriz final se fijará después de inspeccionar y compilar el wrapper en Jazzy.
+El wrapper local implementa y carga los tres modos visual-inerciales. En las pruebas con Gazebo y movimiento dinámico, todos llegaron a tracking `OK (2)` durante parte de la ejecución, pero reiniciaron el mapa repetidamente cuando la aceleración no bastó para inicializar el IMU. Mono-inercial terminó una ejecución en estado 1; RGB-D-inercial informó `not enough acceleration`; estéreo-inercial mantuvo tracking durante la ruta probada, con reinicios por movimiento insuficiente. No se consideran validados de forma estable.
 
-**TODO — Workspace `gazebo`:** probar primero el caso visual-inercial que el wrapper pueda ejecutar sin ambigüedad; registrar IMU, cámara, transformaciones y sincronización. Extender a otros modos solo tras acordar cambios del wrapper y validar la cadena completa.
+El wrapper espera al menos dos medidas IMU entre imágenes antes de llamar a ORB-SLAM3 y descarta pares de cámara con timestamps no crecientes. La preintegración necesita muestras adyacentes; este filtro evita intervalos vacíos en el wrapper, pero no sustituye una trayectoria con excitación suficiente.
+
+| Modo | Resultado observado | Captura Pangolin |
+|---|---|---|
+| `mono_imu` | Tracking 2 intermitente; pérdida/reinicio del mapa y estado 1 al final de una corrida. | [Ver captura](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/slam-visual-con-orbslam3/Figuras/1_El_Problema_De_Slam_Visual/3_mono_imu_pangolin.png) |
+| `stereo_imu` | Tracking 2 durante la ruta; reinicios repetidos por movimiento insuficiente. | [Ver captura](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/slam-visual-con-orbslam3/Figuras/1_El_Problema_De_Slam_Visual/3_stereo_imu_pangolin.png) |
+| `rgbd_imu` | Reinicio del mapa, mensaje `not enough acceleration` y estado 1. | [Ver captura](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/slam-visual-con-orbslam3/Figuras/1_El_Problema_De_Slam_Visual/3_rgbd_imu_pangolin.png) |
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Integrar aceleración como pose absoluta | Tratar IMU como medición con bias/incertidumbre y fusionarla con visión. |
-| Usar rates altos como sustituto de sincronización | Revisar timestamps y cámara-IMU extrinsics. |
-| Dar por disponible RGB-D-inercial por existir enum | Verificar implementación de tracking, wrapper, launch y configuración. |
+| Dar por validado el modo al ver tracking 2 unos instantes | Mantener movimiento excitante y observar reinicios/estado durante todo el recorrido. |
+| Usar rates altos como sustituto de sincronización | Revisar timestamps y extrínsecos cámara-IMU. |
+| Interpretar la preintegración como navegación robusta | Validar calibración, excitación y continuidad del mapa. |
 
 #### 💡 Resumen
 
 - La IMU complementa observaciones visuales, pero añade variables y calibraciones.
-- Upstream, ejemplos ROS y wrapper pueden soportar conjuntos distintos de modos.
-- Se probarán únicamente combinaciones ejecutables con entradas y referencias coherentes.
+- Las tres combinaciones compilan y procesan datos, aunque la trayectoria probada no sostiene una inicialización estable.
+- Cada variante necesita validación independiente con movimiento suficiente.
 
 #### 🔗 Contenido relacionado
 
