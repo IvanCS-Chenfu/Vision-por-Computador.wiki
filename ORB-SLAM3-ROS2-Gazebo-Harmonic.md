@@ -1,40 +1,46 @@
-# 🧪 ORB-SLAM3 — ROS 2, Gazebo Harmonic y pruebas por modalidad
+# 🧪 ORB-SLAM3 — Gazebo Harmonic, sensores y pruebas
 
-> Esta hoja describe el laboratorio acordado. Cada apartado práctico que use simulación tendrá su workspace ROS 2 `gazebo` dentro de la carpeta de ejercicios del apartado principal; no se creará ese workspace para explicar conceptos que una figura resuelva mejor.
+> Esta hoja describe escenario, sensores, YAML y experimentos. La teoría enlaza con [Fundamentos y funcionamiento](SLAM-visual-con-ORB-SLAM3); la calibración se explica aquí, antes de las pruebas.
 
-⬅️ [Fundamentos y arquitectura](SLAM-visual-con-ORB-SLAM3) · ➡️ [Evaluación y Trabajo Final](ORB-SLAM3-evaluacion-y-trabajo-final)
+⬅️ [Instalación, fundamentos e integración](SLAM-visual-con-ORB-SLAM3) · ➡️ [Diagnóstico y evaluación](ORB-SLAM3-evaluacion-y-trabajo-final)
 
 ## 📑 Índice de esta hoja
 
 - [4. Laboratorio en Gazebo Harmonic](#4-laboratorio-en-gazebo-harmonic)
 
-  - [4.1. Dron, casa y trayectoria de referencia](#41-dron-casa-y-trayectoria-de-referencia)
+  - [4.1. Dron, edificio y trayectoria de referencia](#41-dron-edificio-y-trayectoria-de-referencia)
 
-  - [4.2. Cámaras, IMU y sincronización simuladas](#42-camaras-imu-y-sincronizacion-simuladas)
+  - [4.2. Sensores simulados, tópicos y sincronización](#42-sensores-simulados-topicos-y-sincronizacion)
 
-- [5. Pruebas por modalidad](#5-pruebas-por-modalidad)
+  - [4.3. YAML de cámara, estéreo, profundidad e IMU](#43-yaml-de-camara-estereo-profundidad-e-imu)
 
-  - [5.1. Monocular](#51-monocular)
+- [5. Pruebas por modalidad y cierre de bucle](#5-pruebas-por-modalidad-y-cierre-de-bucle)
 
-  - [5.2. Estéreo](#52-estereo)
+  - [5.1. Prueba monocular](#51-prueba-monocular)
 
-  - [5.3. RGB-D](#53-rgb-d)
+  - [5.2. Prueba estéreo](#52-prueba-estereo)
 
-  - [5.4. Visual-inercial](#54-visual-inercial)
+  - [5.3. Prueba RGB-D](#53-prueba-rgb-d)
+
+  - [5.4. Pruebas visual-inerciales](#54-pruebas-visual-inerciales)
+
+  - [5.5. Revisitación y cierre de bucle](#55-revisitacion-y-cierre-de-bucle)
 
 ## 4. Laboratorio en Gazebo Harmonic
 
-El laboratorio pretende mantener constante el escenario y cambiar de forma controlada los sensores. El material de `Mapeado-con-Drones` se consultará para localizar modelo del dron, casa y seguimiento de trayectoria con ground truth; su configuración Gazebo Classic y la integración ROS 2 Foxy no se asumirán compatibles con Harmonic/Jazzy. Habrá que adaptar y probar los elementos necesarios.
+El laboratorio mantiene edificio y dron mientras cambia las entradas del estimador. El mundo del proyecto de referencia es de Gazebo Classic y debe adaptarse; no se presuponen compatibles sus plugins, nombres ni interfaces Foxy.
 
 ### 🧠 Grafo del apartado
 
 ```mermaid
 flowchart LR
-    A["4.1 Escenario, dron y ground truth"] --> B["4.2 Sensores y ROS-Gazebo"]
-    B --> C["5.1–5.4 Corridas por modalidad"]
-    click A "#41-dron-casa-y-trayectoria-de-referencia" "Preparar recorrido"
-    click B "#42-camaras-imu-y-sincronizacion-simuladas" "Comprobar entradas"
-    click C "#5-pruebas-por-modalidad" "Probar sensores"
+    A["4.1 Casa, dron y referencia"] --> B["4.2 Sensores, topics y tiempo"]
+    B --> C["4.3 YAML y geometría"]
+    C --> D["5 Pruebas"]
+    click A "#41-dron-edificio-y-trayectoria-de-referencia" "Escenario"
+    click B "#42-sensores-simulados-topicos-y-sincronizacion" "Entradas ROS"
+    click C "#43-yaml-de-camara-estereo-profundidad-e-imu" "Parámetros"
+    click D "#5-pruebas-por-modalidad-y-cierre-de-bucle" "Experimentos"
 ```
 
 ### 4.1. Dron, edificio y trayectoria de referencia
@@ -74,174 +80,210 @@ Gazebo aporta escena, sensores y referencia independiente. La ruta lineal de smo
 | [Gazebo Harmonic: comparación con Classic](https://gazebosim.org/docs/harmonic/comparison/) | Diferencias de versiones |
 | [House 1 de Gazebo Fuel](https://app.gazebosim.org/OpenRobotics/fuel/models/House%201) | Modelo fuente |
 
-### 4.2. Cámaras, IMU y sincronización simuladas
+### 4.2. Sensores simulados, tópicos y sincronización
 
-Gazebo Harmonic puede producir imágenes, profundidad y mediciones IMU mediante sensores y sistemas de simulación. ROS 2 no consume automáticamente todos los tópicos de Gazebo Transport: el bridge `ros_gz` traduce mensajes compatibles, y cada tipo debe comprobarse en la versión instalada.
+La cadena que se valida es sensor SDF → Gazebo Transport → bridge → tópico ROS 2 → wrapper. En el laboratorio los nombres de entrada previstos son:
 
-Para monocular se necesita una stream de imagen. Estéreo requiere dos cámaras calibradas con una relación espacial conocida y datos temporalmente compatibles. RGB-D exige que depth corresponda a la imagen RGB y tenga encoding/unidades que el wrapper pueda convertir a la entrada esperada. Visual-inercial suma una stream de IMU con marco, timestamp, tasa y unidades. Configurar cada sensor en SDF no prueba que ORB-SLAM3 reciba datos válidos.
+| Familia | Tópicos ROS 2 |
+|---|---|
+| Monocular | /camera/mono/image_raw |
+| Estéreo | /camera/left/image_raw y /camera/right/image_raw |
+| RGB-D | /camera/rgbd/image y /camera/rgbd/depth_image |
+| IMU | /camera/imu, junto con una entrada visual |
 
-El ordenador tiene ROS 2 Jazzy y Gazebo Sim 8.15.0 Harmonic instalados. La documentación local indica que `ros_gz` aún no está compilado en esta instalación; por ello el puente y sus launch/spawn tools no están disponibles todavía. La primera fase práctica tendrá que resolver esa dependencia y verificar los mensajes antes de ejecutar el wrapper. No se dan comandos o resultados como si esa ruta ya funcionara.
+El estéreo necesita frames y timestamps compatibles; RGB-D requiere que profundidad corresponda a píxeles de color y conserve encoding/unidades; la IMU necesita marco, ejes, frecuencia y tiempo coherentes. Que un sensor exista en Gazebo no demuestra que ORB-SLAM3 reciba datos válidos. El reloj simulado debe usarse consistentemente.
 
-El reloj de simulación puede avanzar en `use_sim_time`; los nodos deben usarlo consistentemente cuando se comparan headers y TF. `frame_id` debe identificar el marco real del sensor y corresponder a la transformación estática montada en el dron. Un mensaje con frecuencia plausible aún puede contener una fecha, optical frame o escala incorrectos.
+**TODO — Inspección ROS:** registrar tipo, frecuencia real, header.stamp, frame_id, encoding/QoS y diferencia temporal entre pares antes de ejecutar SLAM.
 
-**TODO — Workspace ROS 2:** configurar sensors/bridge y probar visualización aislada de imagen, estéreo, depth e IMU. El ejercicio registrará `header.stamp`, `frame_id`, encoding, frecuencia y diferencias temporales de los pares antes de arrancar SLAM.
-
-**TODO — Figura de flujo temporal:** cámara izquierda/derecha, depth/color e IMU con sus timestamps y marcos; mostrará qué mediciones se agrupan para cada llamada.
+**TODO — Diagrama temporal:** mostrar imágenes izquierda/derecha, color/depth e IMU con tiempos y frames para explicar cómo se agrupan las entradas.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Que Gazebo publique implica que ROS lo recibe | Comprobar bridge, tipo ROS, contenido del mensaje y QoS. |
-| Reutilizar frame de una cámara genérica | Comparar `frame_id` y TF con el modelo y orientación óptica real. |
-| Emparejar cámaras o depth por frecuencia nominal solamente | Comparar timestamps por mensaje y validar registro/calibración. |
-| Confiar en IMU simulada porque aparece en un topic | Revisar marco, unidades, orientación/axes, timestamps y tasas efectivas. |
+| Ver tópico Gazebo y suponer que ROS lo recibe | Comprobar bridge y muestras ROS |
+| Emparejar cámaras por frecuencia nominal | Revisar timestamps |
+| Suponer depth registrado porque coincide resolución | Validar geometría |
+| Considerar calibrada una IMU publicada | Revisar ejes, unidades, frame y tiempo |
 
 #### 💡 Resumen
 
-- Definir sensores, exponerlos a ROS y alimentar el wrapper son pasos diferentes.
-- Sincronización, encoding, escala y TF forman parte de la validez del experimento.
-- Primero se verifica la interfaz del sensor; después se evalúa SLAM.
+Publicar en Gazebo, transportar por ROS y entregar entradas válidas al estimador son pasos distintos.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Sensores y observabilidad](SLAM-visual-con-ORB-SLAM3#12-sensores-escala-y-observabilidad) | Razona qué información aporta cada modalidad. |
-| [Wrapper ROS 2](SLAM-visual-con-ORB-SLAM3#31-wrapper-nodos-y-flujo-de-datos) | Explica quién sincroniza y convierte los mensajes. |
-| [TF2](https://docs.ros.org/en/rolling/Concepts/Intermediate/About-Tf2.html) | Mantiene transformaciones entre frames en el tiempo. |
+| [Wrapper ROS 2](SLAM-visual-con-ORB-SLAM3#31-biblioteca-wrapper-nodos-y-topicos) | Recibe y convierte mensajes |
+| [YAML de sensores](#43-yaml-de-camara-estereo-profundidad-e-imu) | Describe sensores |
+| [TF2 Jazzy](https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Tf2.html) | Mantiene transformaciones |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [Gazebo Harmonic: sensores](https://gazebosim.org/docs/harmonic/sensors/) | Configuración de sensores en Gazebo Sim, incluido IMU. |
-| [Gazebo Harmonic: integración ROS 2](https://gazebosim.org/docs/harmonic/ros2_integration/) | Función y limitaciones de `ros_gz_bridge`. |
-| [Gazebo/ROS compatibility](https://gazebosim.org/docs/harmonic/ros_installation/) | Combinación recomendada Jazzy–Harmonic. |
+| [Gazebo Harmonic: sensores](https://gazebosim.org/docs/harmonic/sensors/) | Sensores simulados |
+| [Gazebo Harmonic: ROS 2](https://gazebosim.org/docs/harmonic/ros2_integration/) | Bridge y mensajes |
+| [ROS 2 Jazzy](https://docs.ros.org/en/jazzy/) | Interfaces ROS |
 
-## 5. Pruebas por modalidad
+### 4.3. YAML de cámara, estéreo, profundidad e IMU
 
-Una modalidad se considera probada cuando se verifica la cadena completa: sensor en Gazebo → tópico ROS → conversión/sincronización del wrapper → llamada al modo de ORB-SLAM3 → salida inspeccionable. La biblioteca upstream enumera seis valores de sensor; los nodos y launch del wrapper del proyecto de referencia tienen una matriz diferente. Se registrará cada diferencia en vez de asumir equivalencia.
+Los YAML de ORB-SLAM3 describen el modelo que el algoritmo supone. Intrínsecos, distorsión y resolución deben corresponder a la cámara; estéreo requiere baseline/extrínsecos; RGB-D, escala y registro; visual-inercial, extrínsecos cámara-IMU, unidades y sincronización. Los valores deben ser coherentes con SDF, CameraInfo/TF y mensajes recibidos.
+
+No existe un archivo intercambiable entre cámaras o resoluciones. Un YAML parseable no certifica que describa el sensor. Se separa validación estructural de validación geométrica.
+
+**TODO — Tabla YAML:** explicar campo, significado, unidad, modalidad, fuente del valor y comprobación para enseñar qué debe cambiar al modificar la cámara.
+
+**TODO — Verificador:** comprobar estructura, resolución, matrices y campos requeridos; dejar claro que no certifica exactitud física.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Copiar YAML de otra cámara | Asociar archivo, modelo y resolución |
+| Invertir extrínsecos | Declarar marcos y dirección |
+| Mezclar milímetros y metros | Comprobar unidad de profundidad |
+| Dar YAML válido por calibración correcta | Separar parseo, coherencia y validación geométrica |
+
+#### 💡 Resumen
+
+La configuración debe coincidir con SDF, topics y wrapper; los valores se revisan por etapas.
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Calibración en Visión 2D](Vision-2D-geometria-y-caracteristicas#53-calibracion-y-correccion-de-distorsion) | Intrínsecos y distorsión |
+| [Geometría estéreo](Vision-2D-movimiento-y-estereo#8-geometria-multivista-estereo-y-profundidad) | Baseline y rectificación |
+| [Visual-inercial](SLAM-visual-con-ORB-SLAM3#23-funcionamiento-segun-la-modalidad-del-sensor) | Extrínsecos y sincronía |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [Tutorial de calibración ORB-SLAM3](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/Calibration_Tutorial.pdf) | Settings y calibración |
+| [Ejemplos ORB-SLAM3](https://github.com/UZ-SLAMLab/ORB_SLAM3/tree/master/Examples) | Configuración por modalidad |
+| [TF2 Jazzy](https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Tf2.html) | Relaciones entre frames |
+
+## 5. Pruebas por modalidad y cierre de bucle
+
+Todas las pruebas documentan versiones, escena, ruta y entradas. La primera ejecución del apartado 1 solo acredita arranque; aquí se comparan entradas, continuidad y salida.
 
 ### 🧠 Grafo del apartado
 
 ```mermaid
 flowchart LR
-    A["5.1 Monocular"] --> E["5.4 Visual-inercial"]
+    A["5.1 Mono"] --> E["5.5 Revisita"]
     B["5.2 Estéreo"] --> E
     C["5.3 RGB-D"] --> E
-    D["Mismo mundo/ruta"] --> A
-    D --> B
-    D --> C
-    D --> E
-    click A "#51-monocular" "Una cámara"
-    click B "#52-estereo" "Par calibrado"
-    click C "#53-rgb-d" "Color y profundidad"
-    click E "#54-visual-inercial" "Visual más IMU"
+    D["5.4 Visual-inercial"] --> E
+    E --> F["Vídeo RViz2"]
+    click A "#51-prueba-monocular" "Una cámara"
+    click B "#52-prueba-estereo" "Par calibrado"
+    click C "#53-prueba-rgb-d" "Color y depth"
+    click D "#54-pruebas-visual-inerciales" "Combinaciones IMU"
+    click E "#55-revisitacion-y-cierre-de-bucle" "Comprobar loop"
+    click F "#55-revisitacion-y-cierre-de-bucle" "Vídeo"
 ```
 
-### 5.1. Monocular
+### 5.1. Prueba monocular
 
-El modo monocular procesa una imagen cada vez. Durante la inicialización, el sistema necesita suficientes observaciones y paralaje para establecer una estructura útil. La escala global no queda determinada solo por la secuencia monocular; por tanto la comparación con Gazebo debe permitir la alineación de escala apropiada y declararla.
+Se observa inicialización, continuidad de pose, puntos y escala. En la ruta actual mono inicializó 185 MapPoints y mantuvo tracking 2 durante la observación posterior. Es un resultado de esa corrida, no una garantía de precisión.
 
-**TODO — Workspace `gazebo`:** publicar una cámara, ejecutar una trayectoria de la casa y guardar salida del wrapper. Revisar inicialización, continuidad de pose, GUI/RViz2 y estimación frente a ground truth. La prueba no alimentará pose simulada al nodo.
-
-#### ⚠️ Errores frecuentes
-
-| Error | Criterio de corrección |
-|---|---|
-| Comparar coordenadas monoculares directamente con metros de Gazebo | Declarar alineamiento Sim(3) u otro protocolo permitido. |
-| Interpretar ausencia de puntos como trayectoria estacionaria | Tratar tracking perdido como dato ausente/estado de fallo. |
-
-#### 💡 Resumen
-
-Monocular permite estudiar tracking y mapa a partir de una sola vista temporal, con ambigüedad de escala y necesidad de inicialización no degenerada.
-
-#### 🔗 Contenido relacionado
-
-| Contenido | Relación |
-|---|---|
-| [Escala y observabilidad](SLAM-visual-con-ORB-SLAM3#12-sensores-escala-y-observabilidad) | Explica el límite métrico. |
-| [ATE/RPE y alineamiento](ORB-SLAM3-evaluacion-y-trabajo-final#72-alineamiento-ate-y-rpe) | Define una comparación válida. |
-
-#### 📚 Fuentes
-
-| Fuente | Concepto respaldado |
-|---|---|
-| [ORB-SLAM3 `System.h`](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | `MONOCULAR` y `IMU_MONOCULAR`; contrato de `TrackMonocular`. |
-
-### 5.2. Estéreo
-
-El estéreo utiliza dos vistas con calibración conocida. Correspondencias entre imagen izquierda y derecha proporcionan disparidad; con intrínsecos y baseline se estima profundidad. ORB-SLAM3 espera imágenes sincronizadas y rectificadas en `TrackStereo`; un wrapper puede rectificarlas antes o configurar el sistema para hacerlo según la modalidad/cámara.
-
-**TODO — Workspace `gazebo`:** publicar y visualizar el par; comprobar timestamps, dimensiones, rectificación, baseline y configuración. Ejecutar misma ruta y guardar pose/mapa. Una figura de las dos cámaras y sus ejes enlazará con estéreo de Visión 2D.
+**TODO — Evidencia:** captura GUI/RViz2 con entrada, salida, estado y marco identificados, junto con comandos reproducibles.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Intercambiar izquierda/derecha | Comparar nombres, extrínsecos y dirección de disparidad. |
-| Configurar rectificación dos veces o ninguna | Seguir el flujo real desde Gazebo hasta `TrackStereo`. |
-| Interpretar escala métrica como ausencia de error | Revisar calibration, baseline, timestamps y errores de profundidad. |
+| Comparar coordenadas arbitrarias con metros | Declarar alineamiento y escala |
+| Interpretar ausencia de puntos como parada | Consultar estado y mensajes |
 
 #### 💡 Resumen
 
-Estéreo puede aportar profundidad métrica, pero requiere geometría calibrada y pares temporales/geométricos consistentes.
+Monocular estima desde secuencia visual y conserva ambigüedad global de escala.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Calibración estéreo y rectificación](Vision-2D-movimiento-y-estereo#8-geometria-multivista-estereo-y-profundidad) | Fundamento de la entrada estéreo. |
-| [Tópicos y sincronización](#42-camaras-imu-y-sincronizacion-simuladas) | Verifica el stream antes del estimador. |
+| [Modalidad monocular](SLAM-visual-con-ORB-SLAM3#23-funcionamiento-segun-la-modalidad-del-sensor) | Explica la entrada |
+| [ATE/RPE](ORB-SLAM3-evaluacion-y-trabajo-final#72-alineamiento-ate-y-rpe) | Evalúa trayectoria |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [API `System.h`](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | `TrackStereo` requiere imágenes sincronizadas y rectificadas. |
+| [ORB-SLAM3, artículo](https://arxiv.org/abs/2007.11898) | Modos visuales |
 
-### 5.3. RGB-D
+### 5.2. Prueba estéreo
 
-RGB-D aporta imagen de color y un mapa de profundidad registrado a ella. A diferencia del estéreo, la profundidad procede del sensor/configuración RGB-D simulada, no de buscar disparidad entre el par de cámaras en ORB-SLAM3. Registro, encoding y escala deben convertirse al contrato de entrada esperado.
+Se comprueban par temporal, calibración, rectificación, tracking y salida. En la ruta actual estéreo llegó a estado 2 durante la observación posterior; ese estado no mide error de pose.
 
-La API de ORB-SLAM3 documenta depth como matriz `CV_32F`; profundidad mal escalada puede producir un mapa con proporciones incorrectas aunque la imagen parezca normal. Píxeles sin medición y discontinuidades también afectan triangulación/mapa.
-
-**TODO — Workspace `gazebo`:** publicar color/depth, visualizar ambos y comprobar alineación, encoding y unidades antes de ejecutar. Guardar una captura de entrada y salida de mapa disperso.
+**TODO — Evidencia:** captura del par y salida de ORB-SLAM3; registrar configuración y observaciones de la corrida.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Suponer que depth está alineado porque las dimensiones coinciden | Comprobar extrínsecos, proyección y correspondencia en escena. |
-| Pasar milímetros como metros o viceversa | Verificar escala del mensaje y conversión del wrapper. |
-| Confundir missing depth con cero métrico | Identificar la convención de inválidos que usa el sensor y conversor. |
+| Intercambiar cámaras | Verificar nombres y baseline |
+| Evaluar sin rectificación | Comprobar flujo real |
+| Tratar tracking válido como exactitud | Medir frente a referencia |
 
 #### 💡 Resumen
 
-RGB-D entrega profundidad asociada a imagen, pero el registro y las unidades forman parte de la calibración.
+El par aporta restricción métrica si geometría y tiempos son coherentes.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Procesamiento RGB-D en Nubes de Puntos](Nubes-de-puntos-con-Open3D) | Relaciona depth con geometría 3D. |
-| [Contrato `TrackRGBD`](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | Define formato esperado de imagen y depth. |
+| [Estéreo en Visión 2D](Vision-2D-movimiento-y-estereo#8-geometria-multivista-estereo-y-profundidad) | Fundamento |
+| [YAML estéreo](#43-yaml-de-camara-estereo-profundidad-e-imu) | Parámetros |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [API `System.h`](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | Depth debe estar registrado al RGB y se recibe como `CV_32F`. |
-| [Gazebo Harmonic: sensores](https://gazebosim.org/docs/harmonic/sensors/) | Sensores simulados que se pueden incorporar al modelo. |
+| [System.h](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | Contrato estéreo |
 
-### 5.4. Visual-inercial
+### 5.3. Prueba RGB-D
 
-Visual-inercial combina una modalidad visual con muestras IMU. La IMU aporta movimiento angular y aceleración a mayor frecuencia; la cámara observa estructura y restringe deriva. El estado incluye variables adicionales y los sensores deben calibrarse en espacio y tiempo.
+Se comprueban registro de depth, encoding, escala y valores inválidos. En la corrida actual RGB-D creó 1101 MapPoints y se mantuvo en estado 2 durante la observación posterior. El recuento depende de esta escena y configuración.
 
-El wrapper local implementa y carga los tres modos visual-inerciales. En las pruebas con Gazebo y movimiento dinámico, todos llegaron a tracking `OK (2)` durante parte de la ejecución, pero reiniciaron el mapa repetidamente cuando la aceleración no bastó para inicializar el IMU. Mono-inercial terminó una ejecución en estado 1; RGB-D-inercial informó `not enough acceleration`; estéreo-inercial mantuvo tracking durante la ruta probada, con reinicios por movimiento insuficiente. No se consideran validados de forma estable.
+**TODO — Evidencia RGB-D:** imagen de color/depth y salida de tracking en una misma ejecución, con encoding y conversión anotados.
 
-El wrapper espera al menos dos medidas IMU entre imágenes antes de llamar a ORB-SLAM3 y descarta pares de cámara con timestamps no crecientes. La preintegración necesita muestras adyacentes; este filtro evita intervalos vacíos en el wrapper, pero no sustituye una trayectoria con excitación suficiente.
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Depth con otra unidad | Verificar factor de conversión |
+| Profundidad sin registrar | Comprobar geometría |
+| Usar conteo como calidad directa | Añadir tracking y evaluación |
+
+#### 💡 Resumen
+
+RGB-D aporta profundidad registrada cuya semántica debe conservarse hasta el estimador.
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [Nubes de puntos con Open3D](Nubes-de-puntos-con-Open3D) | Profundidad y geometría |
+| [YAML de depth](#43-yaml-de-camara-estereo-profundidad-e-imu) | Escala y registro |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [System.h](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | Entrada RGB-D |
+| [Gazebo sensores](https://gazebosim.org/docs/harmonic/sensors/) | Sensores simulados |
+
+### 5.4. Pruebas visual-inerciales
+
+Se probaron mono+IMU, estéreo+IMU y RGB-D+IMU con el modelo dinámico. Los tres llegan a tracking `OK (2)` durante parte de las ejecuciones, pero las modalidades inerciales reinician el mapa repetidamente cuando la aceleración disponible no basta para inicializar el IMU. Mono+IMU terminó una ejecución en estado 1; RGB-D+IMU informó `not enough acceleration`; estéreo+IMU mantuvo tracking durante la ruta probada, con reinicios por movimiento insuficiente. No se consideran validados de forma estable.
+
+El wrapper descarta pares de cámara con timestamps no crecientes y espera a tener al menos dos medidas IMU entre imágenes antes de llamar a ORB-SLAM3, porque su preintegrador necesita muestras adyacentes. La corrección evita pasar intervalos IMU vacíos al arranque; no sustituye una trayectoria con excitación suficiente.
 
 | Modo | Resultado observado | Captura Pangolin |
 |---|---|---|
@@ -249,40 +291,72 @@ El wrapper espera al menos dos medidas IMU entre imágenes antes de llamar a ORB
 | `stereo_imu` | Tracking 2 durante la ruta; reinicios repetidos por movimiento insuficiente. | [Ver captura](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/slam-visual-con-orbslam3/Figuras/1_El_Problema_De_Slam_Visual/3_stereo_imu_pangolin.png) |
 | `rgbd_imu` | Reinicio del mapa, mensaje `not enough acceleration` y estado 1. | [Ver captura](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/slam-visual-con-orbslam3/Figuras/1_El_Problema_De_Slam_Visual/3_rgbd_imu_pangolin.png) |
 
+Las modalidades visuales `mono`, `stereo` y `rgbd` mantuvieron tracking `OK (2)` durante las pasadas probadas. El README del laboratorio enlaza sus seis capturas y sus resultados observados.
+
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Dar por validado el modo al ver tracking 2 unos instantes | Mantener movimiento excitante y observar reinicios/estado durante todo el recorrido. |
-| Usar rates altos como sustituto de sincronización | Revisar timestamps y extrínsecos cámara-IMU. |
-| Interpretar la preintegración como navegación robusta | Validar calibración, excitación y continuidad del mapa. |
+| Suponer soporte porque existe un enum | Verificar biblioteca, wrapper y launch |
+| Dar por calibrada una IMU porque arranca | Comprobar extrínsecos y tiempos |
+| Dar por validado el modo al ver tracking 2 unos instantes | Mantener una trayectoria excitante y observar reinicios/estado durante todo el recorrido |
 
 #### 💡 Resumen
 
-- La IMU complementa observaciones visuales, pero añade variables y calibraciones.
-- Las tres combinaciones compilan y procesan datos, aunque la trayectoria probada no sostiene una inicialización estable.
-- Cada variante necesita validación independiente con movimiento suficiente.
+Cada combinación visual-inercial necesita excitación suficiente y validación independiente.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Observabilidad de IMU](SLAM-visual-con-ORB-SLAM3#12-sensores-escala-y-observabilidad) | Explica qué aporta y bajo qué límites. |
-| [Configuración cámara-IMU](ORB-SLAM3-evaluacion-y-trabajo-final#61-parametros-y-calibracion-por-modalidad) | Da marco, extrínsecos y tiempos. |
-| [EuRoC MAV](https://projects.asl.ethz.ch/datasets/euroc-mav/) | Referencia externa con estéreo, IMU sincronizada y ground truth. |
+| [Visual-inercial](SLAM-visual-con-ORB-SLAM3#23-funcionamiento-segun-la-modalidad-del-sensor) | Teoría |
+| [Fallos sensoriales](ORB-SLAM3-evaluacion-y-trabajo-final#62-problemas-de-sensores-y-sincronizacion) | Diagnóstico |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [API `System.h`](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | Enumera variantes IMU y firmas para pasar medidas. |
-| [README oficial de ORB-SLAM3](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/README.md) | Ejemplos y modos ROS que documenta upstream. |
-| [README wrapper de referencia](https://github.com/IvanCS-Chenfu/Mapeado-con-Drones/blob/main/dron/orbslam3_ros2/README.md) | Modos anunciados por la adaptación del proyecto. |
+| [ORB-SLAM3, artículo](https://arxiv.org/abs/2007.11898) | Integración visual-inercial |
+| [System.h](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/System.h) | Modos upstream |
+| [Wrapper de referencia](https://github.com/IvanCS-Chenfu/Mapeado-con-Drones/tree/main/dron/orbslam3_ros2) | Alcance de esa implementación |
+
+### 5.5. Revisitación y cierre de bucle
+
+Una ruta de revisitación debe regresar a un lugar observado después de recorrer suficiente distancia. Volver al punto inicial no demuestra que el algoritmo haya aceptado el cierre. Se debe verificar detección, comprobación geométrica y cambio de mapa/pose con evidencia del sistema.
+
+El vídeo previsto en RViz2 mostrará trayectoria, puntos/keyframes disponibles y revisita. Mantendrá separadas pose estimada y referencia Gazebo; solo afirmará cierre si el evento está confirmado.
+
+**TODO — Ruta y vídeo:** diseñar ruta exterior que vuelva a la fachada, verificar si ORB-SLAM3 cierra el bucle y preparar guion. Si no se confirma, describir la revisita sin atribuir una corrección.
+
+#### ⚠️ Errores frecuentes
+
+| Error | Criterio de corrección |
+|---|---|
+| Declarar cierre por volver al inicio | Comprobar evento y geometría |
+| Inferir corrección por aspecto de RViz | Revisar evidencia de ORB-SLAM3 |
+| Mezclar estimación y GT en una trayectoria | Separar estilos y productores |
+
+#### 💡 Resumen
+
+Una ruta cerrada permite intentar loop closure; el cierre es una decisión verificada del estimador.
+
+#### 🔗 Contenido relacionado
+
+| Contenido | Relación |
+|---|---|
+| [BoW y Atlas](SLAM-visual-con-ORB-SLAM3#25-bow-reconocimiento-de-lugares-y-atlas) | Explicación teórica |
+| [Evaluación](ORB-SLAM3-evaluacion-y-trabajo-final#7-evaluacion-de-trayectoria-y-mapa) | Mide el cambio |
+
+#### 📚 Fuentes
+
+| Fuente | Concepto respaldado |
+|---|---|
+| [ORB-SLAM3, artículo](https://arxiv.org/abs/2007.11898) | Reconocimiento y corrección de mapas |
 
 ---
 
 ## 🧭 Navegación
 
-- ⬅️ [Fundamentos y arquitectura](SLAM-visual-con-ORB-SLAM3)
-- ➡️ [Evaluación y Trabajo Final](ORB-SLAM3-evaluacion-y-trabajo-final)
+- ⬅️ [Instalación, fundamentos e integración](SLAM-visual-con-ORB-SLAM3)
+- ➡️ [Diagnóstico y evaluación](ORB-SLAM3-evaluacion-y-trabajo-final)
 - 🏠 [Inicio de esta wiki](Home)
