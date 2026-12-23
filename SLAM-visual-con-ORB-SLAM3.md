@@ -221,13 +221,46 @@ La activación expone dependencias y prefijos, CMake configura los enlaces, `col
 
 ### 1.3. Primera ejecución y comprobación visual
 
-Se prueban cuatro familias de entrada: monocular, estéreo, RGB-D y visual-inercial. La familia visual-inercial contiene tres configuraciones concretas —mono+IMU, estéreo+IMU y RGB-D+IMU—, así que el wrapper tiene seis modos de lanzamiento. Se mantiene la misma casa y una pasada breve por el exterior de la fachada.
+Se prueban seis modos con la casa y la misma pasada exterior, desde aproximadamente `x=-10` hasta `x=8.5`: `mono`, `stereo`, `rgbd`, `mono_imu`, `stereo_imu` y `rgbd_imu`. Se mantiene Pangolin visible y se ocultan las ventanas de Gazebo y RViz2 para centrar la evidencia.
 
-Las capturas de Pangolin mostrarán una ejecución de cada familia y señalarán dónde aparecen observaciones, MapPoints y keyframes. Su propósito es confirmar que se ven resultados; la explicación de cómo se producen queda en 2 y la inspección de la interfaz, en 3.
+La tabla resume el último estado de tracking observado al terminar la pasada. En ORB-SLAM3, el valor `2` corresponde a `Tracking::OK` en la [revisión fijada](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/4452a3c4ab75b1cde34e5505a36ec3f9edcdc4c4/include/Tracking.h).
 
-En las corridas locales con la ruta unidireccional de x=-10 a x=8.5, las seis configuraciones alcanzaron estado de tracking 2 durante la observación posterior. Mono creó 185 MapPoints y RGB-D 1101 en las corridas registradas; mono+IMU se reinició inicialmente y luego recuperó estado 2. Son resultados puntuales, no métricas de precisión. SetEntityPose no modela dinámica de vuelo.
+| Familia | Modo | Resultado observado |
+|---|---|---|
+| Monocular | `mono` | Terminó la pasada en `Tracking::OK` (2). |
+| Estéreo | `stereo` | Terminó la pasada en `Tracking::OK` (2). |
+| RGB-D | `rgbd` | Terminó la pasada en `Tracking::OK` (2). |
+| Visual-inercial | `mono_imu` | Alcanzó 2 antes de terminar; luego reinició el mapa y acabó en `NOT_INITIALIZED` (1). |
+| Visual-inercial | `stereo_imu` | Terminó la pasada en `Tracking::OK` (2). |
+| Visual-inercial | `rgbd_imu` | Reinició el mapa, informó `not enough acceleration` y acabó en estado 1. |
 
-**TODO — Capturas de Pangolin:** imagen por familia, con el modo y la ventana identificados; deben mostrar salida real y no atribuir keyframes a RViz2 cuando aún no se publican allí.
+El controlador mueve el dron con `SetEntityPose`, sin simular dinámica de vuelo. Por eso, los resultados de `mono_imu` y `rgbd_imu` evidencian el límite de esta trayectoria para inicializar y mantener esas configuraciones; no demuestran que ORB-SLAM3 carezca de esos modos. La pasada es una comprobación de ejecución, no una evaluación de precisión, deriva ni cierre de bucle.
+
+Cada captura combina las ventanas reales `Current Frame` y `Map Viewer` de Pangolin. Muestra los puntos dibujados en la imagen y la visualización del mapa de esa ejecución. Los contadores que aparecen en la interfaz son contexto visual de una corrida, no métricas comparables de precisión.
+
+**Monocular — `mono`**
+
+![Captura de Pangolin en modo monocular: imagen actual y Map Viewer al completar la pasada](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/slam-visual-con-orbslam3/Figuras/1_El_Problema_De_Slam_Visual/3_mono_pangolin.png)
+
+**Estéreo — `stereo`**
+
+![Captura de Pangolin en modo estéreo: imagen actual y Map Viewer al completar la pasada](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/slam-visual-con-orbslam3/Figuras/1_El_Problema_De_Slam_Visual/3_stereo_pangolin.png)
+
+**RGB-D — `rgbd`**
+
+![Captura de Pangolin en modo RGB-D: imagen actual y Map Viewer al completar la pasada](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/slam-visual-con-orbslam3/Figuras/1_El_Problema_De_Slam_Visual/3_rgbd_pangolin.png)
+
+**Visual-inercial — `mono_imu`**
+
+![Captura final de Pangolin en modo monocular con IMU después del reinicio del mapa](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/slam-visual-con-orbslam3/Figuras/1_El_Problema_De_Slam_Visual/3_mono_imu_pangolin.png)
+
+**Visual-inercial — `stereo_imu`**
+
+![Captura de Pangolin en modo estéreo con IMU al completar la pasada](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/slam-visual-con-orbslam3/Figuras/1_El_Problema_De_Slam_Visual/3_stereo_imu_pangolin.png)
+
+**Visual-inercial — `rgbd_imu`**
+
+![Captura final de Pangolin en modo RGB-D con IMU tras el reinicio del mapa](https://raw.githubusercontent.com/IvanCS-Chenfu/Vision-por-Computador/main/slam-visual-con-orbslam3/Figuras/1_El_Problema_De_Slam_Visual/3_rgbd_imu_pangolin.png)
 
 #### ⚠️ Errores frecuentes
 
@@ -252,8 +285,8 @@ La primera prueba acredita que las configuraciones arrancan y muestran salida; n
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [README del laboratorio](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/slam-visual-con-orbslam3/Ejercicios/1_El_Problema_De_Slam_Visual/Gazebo) | Modos, comandos y resultados locales |
-| [Tracking.h upstream](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/master/include/Tracking.h) | Estados de tracking |
+| [README del laboratorio](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/slam-visual-con-orbslam3/Ejercicios/1_El_Problema_De_Slam_Visual/README.md) | Comandos, ruta común y resultados de esta comprobación. |
+| [Tracking.h de la revisión fijada](https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/4452a3c4ab75b1cde34e5505a36ec3f9edcdc4c4/include/Tracking.h) | Nombres y valores de los estados que interpreta el wrapper. |
 
 ## 2. Fundamentos y funcionamiento de ORB-SLAM3
 
