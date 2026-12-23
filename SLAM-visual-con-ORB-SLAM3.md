@@ -175,6 +175,8 @@ source activar.sh
 "$COLCON_EXECUTABLE" build --symlink-install
 ```
 
+La opción `--symlink-install` hace que `colcon` use enlaces simbólicos en lugar de copiar archivos de fuentes/compilación cuando es posible; no evita compilar el nodo C++.
+
 El script del workspace carga primero `Ejercicios/Comun/activar.sh`. Este exporta, entre otras rutas, `ORB_SLAM3_ROOT` y `PANGOLIN_ROOT`, y configura los prefijos de ROS, `cv_bridge`, `ros_gz` y Gazebo. El activador de Gazebo añade el `install/` del paquete y selecciona `colcon`. Hay que usar `source`: así las variables permanecen en la terminal desde la que se compila y se lanza.
 
 | Archivo | Responsabilidad en la compilación o ejecución |
