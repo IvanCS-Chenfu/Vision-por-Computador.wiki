@@ -166,39 +166,56 @@ Las dependencias compartidas se mantienen fuera del workspace Gazebo y en prefij
 
 ### 1.2. Instalación y compilación del wrapper ROS 2
 
-El wrapper está en el paquete orbslam3_ros2 dentro del workspace Gazebo del apartado. El workspace contiene el paquete ROS 2, launch, configuraciones, mundo, dron y perfil de RViz2. El script activar.sh expone las dependencias comunes y facilita que CMake, el nodo y los launch encuentren las rutas necesarias.
+El paquete `orbslam3_ros2` vive dentro del workspace `Gazebo`. Compilarlo requiere que CMake encuentre tanto las dependencias ROS 2 como la biblioteca de ORB-SLAM3 y Pangolin. La activación prepara ese entorno; `colcon` construye e instala el paquete; después el launch localiza el vocabulario y el YAML del modo seleccionado.
 
-Desde Gazebo, se activa el entorno y se compila con colcon. Los YAML no cumplen todos la misma función: unos indican vocabulario, settings y modo; otros describen propiedades físicas de cámaras e IMU. Esta segunda familia se explica en 4.3.
+Desde la raíz del workspace, el recorrido de compilación es:
 
-En este equipo, la activación seguida de colcon build --symlink-install compiló el paquete. La guía del workspace documenta el orden y los launch. Esto describe la instalación local comprobada; no garantiza que las rutas absolutas sirvan en otro equipo.
+```bash
+source activar.sh
+"$COLCON_EXECUTABLE" build --symlink-install
+```
 
-**TODO — Recorrido por código:** enlazar activar.sh, CMake y launch con las rutas de biblioteca, vocabulario y settings; explicar qué se modifica al cambiar de instalación. Se desarrollará en la fase de recursos de 1.2.
+El script del workspace carga primero `Ejercicios/Comun/activar.sh`. Este exporta, entre otras rutas, `ORB_SLAM3_ROOT` y `PANGOLIN_ROOT`, y configura los prefijos de ROS, `cv_bridge`, `ros_gz` y Gazebo. El activador de Gazebo añade el `install/` del paquete y selecciona `colcon`. Hay que usar `source`: así las variables permanecen en la terminal desde la que se compila y se lanza.
+
+| Archivo | Responsabilidad en la compilación o ejecución |
+|---|---|
+| [`Comun/activar.sh`](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/slam-visual-con-orbslam3/Ejercicios/Comun/activar.sh) | Define rutas de las dependencias compartidas y de ROS 2. |
+| [`Gazebo/activar.sh`](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/slam-visual-con-orbslam3/Ejercicios/1_El_Problema_De_Slam_Visual/Gazebo/activar.sh) | Encadena la activación común y prepara el overlay y recursos del workspace. |
+| [`CMakeLists.txt`](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/slam-visual-con-orbslam3/Ejercicios/1_El_Problema_De_Slam_Visual/Gazebo/src/orbslam3_ros2/CMakeLists.txt) | Comprueba variables y dependencias, compila el nodo y lo enlaza con `libORB_SLAM3.so`, Pangolin y OpenCV. |
+| [`package.xml`](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/slam-visual-con-orbslam3/Ejercicios/1_El_Problema_De_Slam_Visual/Gazebo/src/orbslam3_ros2/package.xml) | Declara el tipo de paquete y sus dependencias ROS. |
+| [`orbslam3.launch.py`](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/slam-visual-con-orbslam3/Ejercicios/1_El_Problema_De_Slam_Visual/Gazebo/src/orbslam3_ros2/launch/orbslam3.launch.py) | Selecciona modo y tópicos; forma las rutas del vocabulario y de `config/<modo>.yaml`. |
+
+En CMake, `ORB_SLAM3_ROOT` conduce a los headers y a la biblioteca compilada; `PANGOLIN_ROOT` conduce a su configuración de CMake y biblioteca. El launch obtiene el vocabulario desde `ORB_SLAM3_ROOT` y los settings desde el directorio `share` instalado del paquete. En este último YAML se agrupan parámetros que consume ORB-SLAM3; los campos que describen intrínsecos, baseline, profundidad o IMU se estudiarán en [4.3](ORB-SLAM3-ROS2-Gazebo-Harmonic#43-yaml-de-camara-estereo-profundidad-e-imu).
+
+La guía de [dependencias compartidas](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/slam-visual-con-orbslam3/Ejercicios/Comun) describe cómo preparar las fuentes y prefijos. El [README del workspace](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/slam-visual-con-orbslam3/Ejercicios/1_El_Problema_De_Slam_Visual/README.md) conserva la secuencia completa para compilar y lanzar el laboratorio. Las rutas por defecto de ROS 2 y Gazebo reflejan este equipo; en otra instalación pueden requerir ajustar `ROS_BASE`, `ROS_WS` o `GZ_ROOT`.
 
 #### ⚠️ Errores frecuentes
 
 | Error | Criterio de corrección |
 |---|---|
-| Compilar sin activar prefijos locales | Cargar activar.sh antes de colcon |
-| Confundir ruta del vocabulario con parámetros de cámara | Seguir cada valor hasta su consumidor |
-| Cambiar una ruta sin comprobar el arranque | Verificar que se cargan biblioteca, vocabulario y settings |
+| Ejecutar `activar.sh` como programa | Usar `source activar.sh` para conservar las variables en la terminal. |
+| Compilar desde una carpeta que no es la raíz del workspace | Entrar en `.../Gazebo`, donde se encuentran `src/` y el activador local. |
+| Confundir el YAML de settings con la instalación del vocabulario | Seguir por separado la ruta que construye el launch para cada recurso. |
+| Cambiar una ruta y asumir que el ejecutable ya la encuentra | Recompilar si cambian dependencias/CMake y verificar el launch después de activar el entorno. |
 
 #### 💡 Resumen
 
-El wrapper se compila en su propio workspace y usa la activación local para hallar biblioteca y dependencias.
+La activación expone dependencias y prefijos, CMake configura los enlaces, `colcon` instala el wrapper y el launch resuelve vocabulario y settings. Los comandos son reproducibles dentro de la instalación documentada, tras ajustar las rutas locales cuando haga falta.
 
 #### 🔗 Contenido relacionado
 
 | Contenido | Relación |
 |---|---|
-| [Workspace Gazebo](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/slam-visual-con-orbslam3/Ejercicios/1_El_Problema_De_Slam_Visual/Gazebo) | Archivos de compilación y launch |
-| [YAML de sensores](ORB-SLAM3-ROS2-Gazebo-Harmonic#43-yaml-de-camara-estereo-profundidad-e-imu) | Parámetros físicos, explicados en el apartado 4 |
+| [Guía del workspace y comandos](https://github.com/IvanCS-Chenfu/Vision-por-Computador/blob/main/slam-visual-con-orbslam3/Ejercicios/1_El_Problema_De_Slam_Visual/README.md) | Secuencia completa para compilar y lanzar el paquete. |
+| [YAML de cámara, estéreo, profundidad e IMU](ORB-SLAM3-ROS2-Gazebo-Harmonic#43-yaml-de-camara-estereo-profundidad-e-imu) | Explica los parámetros físicos que aquí solo se localizan. |
 
 #### 📚 Fuentes
 
 | Fuente | Concepto respaldado |
 |---|---|
-| [ROS 2 Jazzy](https://docs.ros.org/en/jazzy/) | Herramientas y paquetes de la distro |
-| [Guía del workspace](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/slam-visual-con-orbslam3/Ejercicios/1_El_Problema_De_Slam_Visual/Gazebo) | Activación y compilación local |
+| [colcon: `build`](https://colcon.readthedocs.io/en/main/reference/verb/build.html) | Construcción del workspace y significado de `--symlink-install`. |
+| [Guía de dependencias compartidas](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/slam-visual-con-orbslam3/Ejercicios/Comun) | Fuentes, prefijos y activación de dependencias locales. |
+| [Código del paquete y guía del workspace](https://github.com/IvanCS-Chenfu/Vision-por-Computador/tree/main/slam-visual-con-orbslam3/Ejercicios/1_El_Problema_De_Slam_Visual) | Variables, enlaces, launch y secuencia local de compilación. |
 
 ### 1.3. Primera ejecución y comprobación visual
 
